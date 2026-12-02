@@ -1,0 +1,3052 @@
+\documentclass[11pt,a4paper,oneside,openany]{book}
+
+\usepackage{fontspec}
+\usepackage[provide=*]{babel}
+\babelprovide[import, main]{chinese}
+\babelfont{rm}[AutoFakeSlant=0.18]{Noto Serif CJK SC}
+\babelfont{sf}[AutoFakeSlant=0.18]{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\setmainfont[AutoFakeSlant=0.18]{Noto Serif CJK SC}
+\setsansfont[AutoFakeSlant=0.18]{Noto Sans CJK SC}
+\setmonofont{Noto Sans Mono CJK SC}
+\newfontfamily\latinextfont{DejaVu Serif}
+
+\usepackage[top=2.4cm,bottom=2.4cm,left=2.3cm,right=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[
+  bookmarks=true,
+  bookmarksopen=true,
+  bookmarksnumbered=true,
+  unicode=true,
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=teal!70!black,
+  urlcolor=blue!70!black,
+  pdftitle={证明论导论：正规化、切消与一致性证明（第1--3章）},
+  pdfauthor={Paolo Mancosu, Sergio Galvan, Richard Zach（中译本）}
+]{hyperref}
+
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\chaptername}{第}
+\renewcommand{\tablename}{表}
+\renewcommand{\proofname}{证明}
+
+\makeatletter
+\def\@makechapterhead#1{%
+  \vspace*{20\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      \if@mainmatter
+        \large\sffamily\bfseries\color{blue!45!black} 第 \thechapter\ 章
+        \par\nobreak
+        \vskip 8\p@
+      \fi
+    \fi
+    \interlinepenalty\@M
+    \Huge\sffamily\bfseries #1\par\nobreak
+    \vskip 24\p@
+  }}
+\def\@makeschapterhead#1{%
+  \vspace*{20\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \interlinepenalty\@M
+    \Huge\sffamily\bfseries #1\par\nobreak
+    \vskip 24\p@
+  }}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray!70!black}\leftmark}
+\fancyhead[R]{\small\color{gray!70!black}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\linespread{1.32}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\emergencystretch=1.8em
+
+% 统一编号的定理类环境（与原书编号完全一致）
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[chapter]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{lemma}[definition]{引理}
+\newtheorem{corollary}[definition]{推论}
+\newtheorem{example}[definition]{例}
+\newtheorem{problem}[definition]{习题}
+\newtheorem*{remark}{注}
+
+% 零依赖自然演绎与公理推导证明树宏（内部重置 arraystretch=1.0 以防受外层表格影响）
+\newcommand{\inferpremises}[1]{%
+  {\renewcommand{\arraystretch}{1.0}%
+  \begin{array}[b]{@{}c@{\hspace{1.4em}}c@{\hspace{1.4em}}c@{\hspace{1.4em}}c@{}}#1\end{array}}%
+}
+\newcommand{\infer}[3][]{%
+  {\renewcommand{\arraystretch}{1.0}%
+  \begin{array}[b]{@{}c@{}l@{}}%
+    \inferpremises{#3} & \\%
+    \cline{1-1}%
+    \rule{0pt}{2.3ex}#2 & \raisebox{1.45ex}[0pt][0pt]{$\if\relax\detokenize{#1}\relax\else\mkern3mu{\scriptstyle #1}\fi$}%
+  \end{array}}%
+}
+\newcommand{\inferl}[4][]{%
+  {\renewcommand{\arraystretch}{1.0}%
+  \begin{array}[b]{@{}r@{}c@{}l@{}}%
+    & \inferpremises{#4} & \\%
+    \cline{2-2}%
+    \raisebox{1.45ex}[0pt][0pt]{$\if\relax\detokenize{#1}\relax\else{\scriptstyle #1}\mkern3mu\fi$} & \rule{0pt}{2.3ex}#3 & \raisebox{1.45ex}[0pt][0pt]{$\if\relax\detokenize{#2}\relax\else\mkern3mu{\scriptstyle #2}\fi$}%
+  \end{array}}%
+}
+\newcommand{\subderiv}[3]{%
+  {\renewcommand{\arraystretch}{1.0}%
+  \begin{array}[b]{@{}c@{}}%
+    \if\relax\detokenize{#1}\relax\else #1 \\[-0.4ex]\fi%
+    \vdots\if\relax\detokenize{#2}\relax\else\mkern2mu{\scriptstyle #2}\fi \\[0.2ex]%
+    #3%
+  \end{array}}%
+}
+\newcommand{\disch}[2]{[#1]^{#2}}
+\newcommand{\fitmath}[1]{%
+  \sbox0{$\displaystyle #1$}%
+  \ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi%
+}
+
+\begin{document}
+
+\frontmatter
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge\sffamily\bfseries 证明论导论\par}
+  \vspace{0.8cm}
+  {\Large\sffamily 正规化、切消与一致性证明\par}
+  \vspace{0.6cm}
+  {\large\color{gray!65!black}\textit{An Introduction to Proof Theory: Normalization, Cut-Elimination, and Consistency Proofs}\par}
+  \vspace{1.8cm}
+  {\Large 第 1、2、3 章（中文全译本）\par}
+  \vspace{2.5cm}
+  {\large 原著：Paolo Mancosu,\quad Sergio Galvan,\quad Richard Zach\par}
+  \vspace{0.4cm}
+  {\normalsize\color{gray!70!black} Oxford University Press, 2021\par}
+  \vfill
+  {\small\color{gray!60!black} 含层级书签、目录、公式树、真值表、自然演绎证明树与全部习题\par}
+  \vspace*{1.5cm}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\mainmatter
+\chapter{导论}
+\label{ch:1}
+
+\section{希尔伯特的一致性纲领}
+\label{sec:1.1}
+
+尽管对数学证明的反思最早可以追溯到古希腊时期，但直到十九世纪末，随着弗雷格（Frege）和皮亚诺（Peano）率先、随后罗素（Russell）和怀特海（Whitehead）等人对数学证明作出细致的形式化，这一反思才真正走向成熟。而将证明本身作为数学对象进行数学分析，则真正始于大卫·希尔伯特（David Hilbert）及其学派。
+
+大卫·希尔伯特在逻辑领域的工作源于他对基础问题、特别是几何基础的兴趣（Hilbert, 1899）。关于几何基础的研究引导希尔伯特形成了一种关于数学理论的观念：数学理论是形式系统，可以通过任意选取对象域并为基本谓词赋予任意含义（只要该解释满足理论的公理）来给予不同的解释。因此，一个基本谓词如 $L(x)$，在标准解释中可读作“$x$ 是一条直线”，从而具有欧几里得平面上直线集合的预期含义；而在该理论的算术解释中，它又可以被重新解释为实数对的集合。在此语境下，谓词的作用是形式化的，也就是说，它们独立于任何特定的解释，即公理允许不同的解释。然而，在这一早期阶段，希尔伯特尚未使用形式化的逻辑。相反，逻辑在其公理化研究的背景中是被非形式地假定的。特别是，逻辑常项（联结词、量词等）并未被形式化地视为不带解释的纯符号，而是具有标准的非形式含义。直到接触到怀特海和罗素的《数学原理》（\textit{Principia Mathematica}，Whitehead and Russell, 1910–1913），希尔伯特才开始使用形式化逻辑。《数学原理》的影响以及希尔伯特对逻辑的深入钻研，在他 1917/1918 年冬季学期题为《数学原理》（“The principles of mathematics”，Hilbert, 1918）的讲义中体现得淋漓尽致。这份讲义构成了后来教科书《数理逻辑基础》（\textit{Principles of Theoretical Logic}，Hilbert and Ackermann, 1928）的基础。它们包含极为丰富的逻辑内容，涵盖命题逻辑、谓词逻辑以及高阶逻辑（即罗素和怀特海的类型论）。伴随着我们如今所谓元理论（metatheory）的开端（命题逻辑的一致性与完全性研究、公理独立性等），这些讲义之所以重要，还在于希尔伯特此时已能完全形式化数学理论——不仅形式化其非逻辑部分（例如算术、几何或集合论的公理），也形式化其逻辑部分。希尔伯特的助手保罗·贝尔奈斯（Paul Bernays）在其 1918 年的学位论文（Bernays, 1918）中进一步推进了这些研究，明确区分了句法与语义。在那里，我们看到了当代对命题逻辑理解的所有核心要素：一个形式系统、以真值给出的语义解释，以及相对于该语义的可靠性与完全性证明。此外，贝尔奈斯还利用范式证明了命题逻辑是可判定的。
+
+数学（或其片段）的可判定性（decidability）对希尔伯特而言是一个重要问题。希尔伯特对可判定性的关注最早可追溯到 1900 年，尽管当时他完全不知道需要动用何种技术工具来处理这一任务。在 1900 年巴黎国际数学家大会的演讲中，希尔伯特宣称每一个数学问题都有解：
+
+\begin{quote}
+对每一个数学问题皆可解的这一信念，是对研究者的强大激励。我们在内心听到永恒的呼唤：问题就在那里，去寻找它的解答。你可以凭借纯粹理性找到它，因为在数学中没有\textit{不可知}（\textit{ignorabimus}）。（Hilbert, 1900, p.~1102）\footnote{页码均指参考文献中所列译本的页码。}
+\end{quote}
+
+在《公理化思想》（“Axiomatic Thought”，Hilbert, 1917, p.~1113）中，“数学问题在有限步运算中的\textit{可判定性}”被列为公理化方法的基本问题之一。此时，处理这类问题的技术工具已开始发展，1917/18 年讲义以及勒文海姆（Löwenheim）、贝曼（Behmann）等人的同期工作便是明证。\footnote{关于判定问题的起源与发展，参见 Mancosu and Zach (2015)。}
+
+希尔伯特在巴黎大会上提出的另一个问题是数学的一致性（consistency）。各种几何系统（欧几里得几何与非欧几何）的一致性可以通过归约到算术理论（广义上包括实数与部分集合论）来证明，但算术理论本身的一致性问题却迫在眉睫。这就引出了除发现《数学原理》之外，促使希尔伯特投入完全形式化理论并重新关注数学基础的第二个因素。这一因素就是由赫尔曼·外尔（Hermann Weyl）和 L.~E.~J.~布劳威尔（L.~E.~J.~Brouwer）的激进主张强力推向危机顶点的基础之争。外尔和布劳威尔的主张可视为对经典数学发展方式——特别是自十九世纪末以来所采取的非构造性与无穷转向——的回应。
+
+在《连续统》（\textit{Das Kontinuum}，1918）中，外尔批评集合论和经典分析是“建在沙上的房子”，并针对在他看来困扰着大部分经典数学的不确定性提出了补救方案。在该书的第一部分，外尔对当代分析与集合论，以及对经典数学的一些公认重构（如策梅洛集合论和罗素类型论）提出了诸多批评。在建设性部分，外尔发展了自己的算术连续统，这是一个可在其中展开大部分分析学的数系。这一基础立场被称为“直谓主义”（predicativity）。\footnote{外尔方案的核心在于将量化限制于论域中的个体。特别地，外尔排除了对论域中个体子集的量化，从而堵住了所谓“非直谓”（impredicative）定义。非直谓定义是指通过量化包含集合 $X$ 本身的实体集族来定义集合 $X$。一个典型例子是将自然数定义为所有包含某个特定元素（即 $0$）且在某一单射运算（后继）下封闭的集合之交。由于自然数本身具有该性质，我们实际上是通过量化一个包含自然数集本身的集合总体来定义自然数。罗素、庞加莱和外尔认为这构成了一种恶性循环，必须从经典分析的基础中加以消除。}
+
+1921 年，就在《连续统》出版仅三年之后，外尔发现了布劳威尔在此期间倡导的新基础方案：直觉主义（intuitionism）。这是数学基础中最为激进的方案。其激进之处在于，它主张对无穷总体放弃排中律，放弃非构造性数学，从而放弃绝大多数无穷数学。为此付出的代价极其高昂：对数学的直觉主义重构不得不牺牲大量经典数学。然而，这并未阻挡外尔的脚步，他将布劳威尔称为“大革命”（\textit{die Revolution}）。外尔加入了布劳威尔对经典数学的批判，并主要出于认识论的理由放弃了自己先前的“直谓主义”立场。
+
+作为对布劳威尔与外尔立场给经典数学带来威胁的回应，希尔伯特在数学基础领域发起了一项影响深远的纲领。在 1917 年加入并整个二三十年代与之并肩工作的保罗·贝尔奈斯的协助下，希尔伯特的进路拒绝了布劳威尔和外尔所辩护的数学修正主义，旨在为数学奠定一种既能保证数学确定性、又不必放弃任何经典数学部分的基础。数理逻辑中被称作\textbf{证明论}（proof theory）的分支——本书将呈现其基本内容——正是起源于这一基础纲领。
+
+早在 1905 年，希尔伯特就提出了非凡的洞见：我们可以“将证明本身视作一个数学对象”。然而，当时他并未试图详细阐明数学理论背后的逻辑与逻辑语言——他仅仅提及“熟悉的逻辑推理方式”——甚至还缺乏对理论与元理论的清晰区分。尽管如此，希尔伯特在这篇早期论文中已经给出了若干理论一致性的元理论论证。在论证中，他诉诸（关于证明长度的）数学归纳法，以表明某系统中没有任何证明具有特定性质。\footnote{我们将在本书中解释如何对诸如证明之类的对象运用数学归纳法。对于尚未接触过此类归纳论证的读者，这里先作一个初步近似说明：这是一种推理形式，它允许我们证明：如果某性质对长度为 $1$ 的证明成立，并且只要它对长度为 $n$ 的证明成立，就也对长度为 $n+1$ 的证明成立，那么该性质对所有证明都成立，无论其长度如何。}庞加莱（Poincaré）敏锐地抓住了这一点，反驳称希尔伯特的基础进路是循环论证，因为试图证明算术（其中包含归纳原理）的一致性似乎需要借助归纳法来论证！1922 年，希尔伯特通过区分\textit{真正意义上的数学}（mathematics proper）与\textit{元数学}（metamathematics）找到了走出这一困境的出路。无论如何，我们在 1905 年就已看到希尔伯特后来数学基础进路的两个核心特征。第一，逻辑与算术必须同时发展——这可视为排除了如弗雷格逻辑主义纲领那样从纯逻辑发展出数学的路线。第二，一致性证明必须直接研究证明的本质，即必须将数学证明作为数学研究的对象，这一洞见后来结出了丰硕的果实。
+
+如前所述，到二十世纪二十年代初，数学基础的局势已变得十分严峻。布劳威尔已开始沿着直觉主义路线发展替代性的集合论，而外尔先是在《连续统》中提出了分析的替代基础，又在 1921 年加入了直觉主义阵营。在《数学的新奠基》（“New grounding of mathematics”，1922）中，希尔伯特回应了布劳威尔与外尔提出的挑战。在批评了布劳威尔和外尔之后，希尔伯特将自己的新进路描述为需要两个阶段。
+
+第一阶段是发展某一特定数学领域（乃至全部数学）的公理化，其中也包括借助逻辑演算的公理化表述来实现证明的完全形式化。然而，根据希尔伯特早期基础工作中业已确立的观点，一个理论的公理化发展需要对其公理的一致性给出证明。为了回应庞加莱关于此类策略可能存在循环性的异议，希尔伯特区分了三个数学层次：普通数学（ordinary mathematics）、严格意义上的数学（或称“真正数学”，proper mathematics）以及元数学（metamathematics）。普通数学是数学家群体实际从事的数学；真正数学是普通数学的完全形式化版本；而元数学则由认识论上可靠的推理形式组成，用于证明关于真正数学的结果。在进一步谈论被希尔伯特亦定义为证明论的元数学之前，需要补充的是，早在 1923 年，希尔伯特就承认了直觉主义指责的部分合理性，同时坚称自己能够超越直觉主义者。希尔伯特在这一语境下谈到“有穷”（finitary）与“无穷”（infinitary）推理程序：
+
+\begin{quote}
+由此可见，如果我们希望为数学提供严格的基础，我们无权将分析学中常见的推理方式当作逻辑上毫无问题的东西来采纳。相反，我们的任务恰恰在于弄清为何以及在何种程度上，应用分析学与集合论中所出现的超穷推理方式总能得到正确结果。对超穷的自由运用与完全掌控，必须在有穷的领地上实现！（Hilbert, 1923, p.~1140）
+\end{quote}
+
+换言之，经典数学可以仅用直觉主义者也必须接受的有穷推理来加以辩护。\footnote{希尔伯特的立场常被称为“有穷主义”（finitism）。文献中同时使用“finitary reasoning”和“finitistic reasoning”两个术语；本书采用前者（译作“有穷推理”）。}对希尔伯特纲领的全面阐述超出了本章范围（更多参考文献见前言的延伸阅读书目）。以上所述已足以说明希尔伯特证明论的目标。数学系统（包括形式推理规则）的形式化仅仅是希尔伯特纲领的第一部分。除了纯粹形式推进的形式化数学之外，希尔伯特还要求在其证明论中包含一门能够运用\textit{内容性推理}（contentual reasoning）的元数学：\footnote{我们将希尔伯特的德语词 \textit{inhaltlich} 译为“contentual”（中文译作“内容性的”），实属权宜之计。在德语中，\textit{Inhalt} 意为“内容”，因此“内容性的”考量是指那些并非纯形式、而是与其使用相关联地具有含义的考量。}
+
+\begin{quote}
+除了这种真正数学之外，还出现了一种在某种程度上全新的数学，即\textit{元数学}，它用于捍卫［真正数学］，使其免受不必要禁令的恐惧以及悖论的困扰。在这一元数学中——与真正数学中纯粹形式的推理方式形成对比——我们运用内容性推理；特别是用于证明公理的一致性。（Hilbert, 1922, p.~212/1132）
+\end{quote}
+
+在早期处理一致性问题时（例如 1905 年），希尔伯特并未区分形式化理论与元数学研究层次。如今的区分使希尔伯特得以回应庞加莱关于希尔伯特式算术一致性证明陷入恶性循环的质疑。1922 年，希尔伯特断言，元数学层次所涉及的仅仅是算术推理的一小部分，它并不诉诸归纳公理的全部强度；而且，用于元数学目的的那部分算术推理是完全安全的。希尔伯特的基础纲领因此按如下方式推进：要求对算术、分析与集合论进行形式化（在二十年代初，核心关注点似乎是分析，后来数论占据了中心舞台），并借助证明论为这些形式化系统配套给出一致性证明。一致性证明必须通过诉诸完全无可争议的内容性考量，表明在所讨论的形式系统中永远不可能推导出公式 $a \neq a$，或者等价地，不可能同时证明 $a = b$ 与 $a \neq b$。与形式化数学所包含的形式程序形成对比，这些元数学考量被赋予了内容。这样做获得了什么？与数学家所援引的无穷对象不同，形式系统中的公式与证明是符号的有穷组合，对它们进行操作能够达到希尔伯特严格有穷要求所必需的推理确定性。一致性证明因而充当了一项有穷担保，保证普通数学中所考察的无穷对象是可容许的。
+
+究竟哪些方法应当被纳入“有穷方法”，是一个微妙的历史与理论问题，此处不必展开（见 Mancosu, 1998b 和 Zach, 2019a）。在结束本节之前，我们仅提及另一项关键进展。无论人们将有穷观点界定得多么宽泛，大多数逻辑学家似乎都认为，全部有穷推理方式都可以被某些熟知的系统（如皮亚诺算术，或某个更强的理论）所刻画。然而，库尔特·哥德尔（Kurt Gödel）在 1931 年证明：任何能够展开极少量算术的可刻画一致系统，都不能证明自身的一致性。\footnote{哥德尔 1931 年论文中的两条主要结果被称为哥德尔不完全性定理。}这意味着，如果一个系统包含了全部有穷推理方式，就不可能给出该系统一致性的有穷证明。但这并非故事的终点（尽管它是故事的重要组成部分，其后果至今仍为数理逻辑学家所探索）。这就把我们引向了根岑（Gentzen）的贡献。
+
+\section{根岑的证明论}
+\label{sec:1.2}
+
+希尔伯特在数学基础、特别是一致性证明方面的思想得到了其众多学生与合作者的发展，尤其是贝尔奈斯和威廉·阿克曼（Wilhelm Ackermann）。\footnote{早期证明论工作是在称为 $\varepsilon$-演算的系统中展开的，一般背景参见 Avigad and Zach (2020)，该传统中一致性证明的历史参见 Zach (2003; 2004)。}一些并非严格属于希尔伯特学派的数学家也作出了贡献，例如冯·诺依曼（von Neumann, 1927）。埃尔布朗（Herbrand, 1930）从不同视角独立探讨了一致性问题。然而，真正于二十世纪三十年代为我们如今所理解的证明论奠定基础的，是格哈德·根岑（Gerhard Gentzen）。
+
+根岑最早的贡献之一是证明了经典算术中的任何推导都可以翻译为直觉主义算术系统中的推导（1933）。\footnote{由于哥德尔（Gödel, 1933）已经独立获得了相同结果，根岑撤回了该论文的发表。}这并不是希尔伯特纲领意义下对经典算术的直接一致性证明。它没有直接用有穷手段表明矛盾的证明不可能存在，而是表明：如果能在经典算术中推导出矛盾，那么在直觉主义算术中也能推导出矛盾。在希尔伯特提出一致性纲领所面对的辩证局势中，这已经算得上是一项进展。因为如上所述，希尔伯特纲领是对直觉主义批评者（布劳威尔、外尔）向经典数学发起挑战的回应。他们指责经典数学面临不一致的威胁，因而应当以更安全的直觉主义进路取而代之。根岑的结果本身就构成了针对这一主张对经典算术的辩护：它表明经典算术所面临的任何不一致威胁，直觉主义算术同样面临。它还表明希尔伯特的有穷立场比直觉主义数学更为严格，这一事实直到根岑的证明出现之前都未曾被认识到。此前，争论的各方都假定，至少就初等算术而言，有穷推理与直觉主义推理大致相同。因此，根岑的这一结果尚未解决希尔伯特提出的有穷一致性证明问题。我们将在第~\ref{ch:2}~章讨论根岑 1933 年的这一结果。
+
+此前，证明论一直集中于研究公理化演算中的推导。此类推导是形式语言中的公式序列，其中每个公式要么是若干公理之一，要么由前面的公式通过少数几条推理规则得到。在其博士论文《逻辑推演研究》（“Investigations into logical deduction”，1935b,c）中，根岑引入了两种运作方式截然不同的系统。这两种系统被称为\textbf{自然演绎}（natural deduction）与\textbf{相继式演算}（sequent calculus），它们构成了此后几乎所有证明论工作的基础。
+
+在公理化系统中，推导从若干公理出发，使用若干推理规则推进。此类推导中的每一步都确立了该步所证公式是相应逻辑的有效原理，或由相应理论的公理在该逻辑中推出。而自然演绎系统则形式化了从假定前提（hypothetical assumptions）出发的推理。假设（assumption）是被假定为真的公式；自然演绎的规则允许我们推导出这些假设的推论。其中某些规则允许我们“解除”（discharge）假设：这类规则的结论不再依赖于起初假定为真的公式。例如，如果我们能从假设 $A$ 推演出 $B$，那么我们就可以推出 $A \supset B$，而不再假定 $A$。\footnote{证明论学者常使用罗素的符号 $\supset$ 表示实质条件式，以避免与稍后引入的相继式箭头混淆。}当所有假设都被解除时，一个公式就被无条件地证明了。
+
+在根岑的自然演绎中，证明是一棵公式树（而非线性序列）。树中的每个公式要么是一个假设，要么由树中紧邻其上方的一个、两个或三个公式经由某条推理规则得到。与拥有大量公理而仅有极少推理规则的公理化推导系统相反，根岑的自然演绎系统拥有许多推理规则，却没有公理。\footnote{根岑自然演绎系统也存在以线性序列作为证明的变体。公理化证明系统拥有较多公理也并非必然特征；存在仅有一条公理的命题逻辑公理化系统。}这些推理规则旨在模拟数学家在证明结果时实际运用的日常推理模式，如假言证明或分情形讨论。自然演绎将是第~\ref{ch:3}~章的主题。
+
+根岑的另一个逻辑系统是相继式演算。在相继式演算中，证明是由根岑称为\textit{相继式}（sequents）的对象组成的树：即由符号 $\Rightarrow$ 隔开的一对公式列表，\footnote{根岑原始论文使用单箭头 $\to$ 作为分隔符，如今也常用十字转门符号 $\vdash$。}例如 $A, B \Rightarrow A \wedge B, C$。理解相继式的一种方式，是将其视作“左边公式的合取蕴涵右边公式的析取”这一陈述的简写。相继式演算仅具有形如 $A \Rightarrow A$ 的公理，并且像自然演绎一样拥有较多推理规则。人们也可以将相继式演算视作对“从假设出发的可推演性关系”的形式化：左边的公式是右边公式所依赖的假设。与自然演绎不同，相继式演算的规则分别作用于相继式的左侧和右侧。例如，$\wedge\textsc{r}$ 规则允许我们从相继式 $C \Rightarrow A$ 和 $C \Rightarrow B$ 推出 $C \Rightarrow A \wedge B$。$\wedge\textsc{l}$ 规则作用于相继式的左侧，允许我们从 $A \Rightarrow C$ 推出 $A \wedge B \Rightarrow C$。相继式演算的“右规则”直接对应于自然演绎中的推理规则，而“左规则”则不然；不过，它们对应于关于“何物可被推演”的事实：例如，若能从假设 $A$ 推演出 $C$，则也能从假设 $A \wedge B$ 推演出 $C$。我们将在第 5 章介绍相继式演算。
+
+\textsc{cut} 规则（切割规则）允许我们从诸如 $A \Rightarrow B$ 与 $B \Rightarrow C$ 的相继式推出相继式 $A \Rightarrow C$。它是相继式演算中唯一一条使得前提中出现的公式不再出现于结论中的规则。在相继式演算中，矛盾由 $\Rightarrow$ 符号两侧公式列表均为空的相继式表示。由于只有 \textsc{cut} 规则能让公式从证明中消失，而公理都包含公式，因此只有使用该规则的证明才可能是矛盾（即空相继式 $\Rightarrow$）的证明。
+
+根岑证明了关于相继式演算的一条重大定理，如今称为\textbf{切消定理}（cut-elimination theorem）。它表明，对于相继式演算中的任意证明，其中对 \textsc{cut} 规则的任何使用都可以被消除。我们将在第 6 章证明这一结果。这确立了相继式演算本身的一致性，并成为此后大部分证明论研究的基础。正如逻辑的公理化系统可以通过添加公理来扩展为数学理论（如算术或集合论）的系统一样，相继式演算也可以通过添加公理相继式或附加推理规则来形式化数学理论。
+
+如果对这样的系统成立切消定理，我们就得到了它的一致性证明。相继式演算的切消定理仅通过对证明作纯粹组合性的修改而推进，因此其本身是有穷的。当向演算中添加公理时（如在算术中），完全的切消不再成立。如果公理仅包含原子公式，人们可以将切消推广为消除针对复合公式的 \textsc{cut}，但针对原子公式的 \textsc{cut} 仍可能保留。对于皮亚诺算术，除归纳公理外的每一条公理都可以表述为仅由原子公式构成的相继式。归纳公理本身则可以替换为一条推理规则。为了证明算术的一致性，我们证明：从仅含原子公式的相继式（包括空相继式）的证明中，可以消除所有复合 \textsc{cut} 以及归纳规则的所有应用。而由于仅使用原子公式上的 \textsc{cut} 从皮亚诺算术公理出发的证明不可能是矛盾的证明，这就表明皮亚诺算术是一致的。
+
+1936 年，根岑获得了算术的第一个一致性证明；两年后他又给出了另一个不同的证明（Gentzen, 1938）。尽管对证明的操纵仍然是纯句法和组合性的，但要证明消除 \textsc{cut} 和归纳规则应用的过程必然终止，则需要一种新方法。根岑先前的结果依赖于较为简单的复杂度量，即度量证明中切公式的复杂度及出现次数的自然数。而为了证明算术的一致性，必须采用复杂得多的复杂度量。这种复杂度量称为“序数记号”（ordinal notation）。尽管序数记号同样是有限的句法对象，根岑在其上定义的序关系却极为复杂。算术的一致性证明依赖于序数记号是\textit{良序的}（well-ordered）这一事实，也就是说，不存在无穷的序数记号序列，使得其中每一个都（在根岑的复杂序关系下）“小于”前一个。根岑通过给出一个逐步用具有“更小”序数记号的新证明替换原证明的程序，确立了算术的一致性。由于任何递减的序数记号序列最终必将停止，该替换程序也必然最终停止——而当它停止时，证明中所有归纳规则的应用和所有复合 \textsc{cut} 推理都已被消除。我们将在第 7 至 9 章详细研习根岑的证明及其序数记号。
+
+在希尔伯特的证明论进路中，他主要关心的是可推导性（即某命题能否在特定理论中用特定手段推导出来）。到了根岑，我们进入了一个新境界：证明论不再局限于将使用无穷考量的证明归约为有穷证明这一目标。一些逻辑学家将希尔伯特所代表的后者称为\textit{归约证明论}（reductive proof theory）。根岑成功拓展了希尔伯特进路，直接考察数学证明本身、证明的变换等，而不再把对证明的考察局限于认识论归约的手段。根岑的进路在从归约证明论向\textit{一般证明论}（general proof theory）的转变中起到了关键作用（见 Prawitz, 1971）。
+
+根岑的结果诞生于哥德尔不完全性定理之后，彼时人们已经清楚，希尔伯特用有穷手段证明算术一致性的原始纲领无法实现。然而，无法用有穷手段证明算术一致性，并不排除寻找其他虽非严格有穷主义、但仍具充分构造性的原理的可能性。根岑对算术一致性的证明使用了限制于无量词公式的归纳原理。如前所述，这一归纳原理被推广到了比自然数序型更复杂的序型上，即他所引入的序数记号的序型。该序型由一个名为 $\varepsilon_0$ 的序数刻画。为获得这些结果，根岑引入了自然演绎和相继式演算，并进而研究避免任何无谓迂回的证明标准形式。在相继式演算中，此类证明称为无切证明（cut-free）：上述 \textsc{cut} 规则的使用已被消除。这生动体现了\textit{一般证明论}（与归约证明论相对）的结果如何孕育于从归约证明论发端的发展脉络之中。所谓一般证明论，是指不受主导归约证明论——甚至不受根岑工作所体现的广义归约证明论纲领——的认识论目标所束缚的证明研究进路。特别是，它不限制研究证明时可动用的数学工具（从而不将元数学限制为有穷或构造性推理）。证明及其变换是作为本身即具研究兴趣的对象来考察的，而不仅仅作为服务于基础纲领的工具。
+
+\section{根岑之后的证明论}
+\label{sec:1.3}
+
+根岑的工作既孕育了我们如今所谓\textit{结构证明论}（structural proof theory，本书前半部分致力于此），也孕育了\textit{序数证明论}（ordinal proof theory，本书后半部分致力于此）。根岑之后，证明论的这两条脉络都得到了进一步发展。自然演绎和相继式演算被引入到直觉主义逻辑与经典逻辑之外的其他系统中。在结构证明论与序数证明论两方面都建立了新结果。其中一项成果是自然演绎中与切消定理相对应的定理，称为\textbf{正规化定理}（normalization theorem）。该结果由 Raggio (1965) 与 Prawitz (1965) 各自独立证明；我们将在第 4 章加以介绍。\footnote{事实上，近来人们发现根岑生前已经获得了直觉主义谓词演算的正规化证明，但从未发表；参见 Gentzen (2008)。}
+
+归约证明论与一般证明论之间的对照在二十世纪七十年代受到了普拉维茨（Prawitz）和克赖泽尔（Kreisel）的特别强调（Prawitz, 1971）。如前所述，普拉维茨于 1965 年证明了一阶直觉主义逻辑的正规化定理，并将其推广到经典逻辑及更强逻辑。经典一阶逻辑的正规化定理不仅推广了直觉主义逻辑的正规化定理，还与根岑本人关于一阶逻辑相继式演算切消的结果密切相关。
+
+最后，我们再补充几点关于有穷观点拓展的细节。首先应当提及，二十世纪五十年代出现了关于超越算术的系统一致性的首批重要结果。特别地，证明论学者研究了带有集合存在公理的数学分析系统（逻辑学家称之为“二阶算术”），并试图推广根岑的一致性证明。集合存在公理（“概括公理”，comprehension）断言：对于某类任意公式 $A(x)$，存在一个对象集合，它包含所有且仅包含满足 $A(x)$ 的对象。完全二阶算术是对 $A(x)$ 不加任何限制的系统——特别地，$A(x)$ 本身可以包含对集合的量词。如果将 $A(x)$ 限制为仅含对数的量词而不含对对象集合的量词的公式，我们便得到一个称为 $\mathbf{ACA}_0$ 的系统。它能证明与 $\mathbf{PA}$ 相同的算术陈述（即不涉及集合量词的陈述），并且其一致性同样可以通过沿 $\varepsilon_0$ 的归纳法证明。但基于更强集合存在公理的系统要强大得多。为了证明它们的一致性，我们需要沿着比 $\varepsilon_0$ 所刻画的良序复杂得多的良序进行的归纳原理。其中一种这样的序型称为 $\Gamma_0$。Feferman (1964) 和 Schütte (1965) 使用它给出了受前文外尔（Weyl, 1918）所引入的基础立场启发的直谓系统的一致性证明。非直谓系统的第一个一致性证明归功于竹内外史（Takeuti, 1967），针对的是集合存在公理中的公式 $A(x)$ 允许包含前束集合全称量词的系统。
+
+为完成更强系统的一致性证明而对有穷观点所作的拓展，并不仅仅涉及用于证明所讨论系统一致性的归纳原理。许特（Schütte）及随后的学者发现，使用本身包含无穷规则的系统十分便利——即具有无穷多前提和一个结论的规则，例如允许从 $A(0), A(1), A(2), \dots$ 推出 $\forall x\,A(x)$ 的规则。这种“$\omega$-规则”（$\omega$-rule）如今已成为证明论中的标准工具，但显然与希尔伯特在其理论有穷化表述中所设想的相去甚远。
+
+在一般证明论的发展中，对有穷观点的另一项重要拓展是哥德尔于 1958 年发表的算术一致性证明，它借助一个称为 $T$ 的有限类型泛函系统完成。数值函数（numerical function）就是以自然数为自变量、输出自然数作为值的函数。泛函（functional）则是除此之外还可以以函数为自变量并输出函数作为值的函数。哥德尔的系统 $T$ 从若干特定数值函数出发，按照特定原则生成新的函数与泛函。将这些操作重复任意有限次，便得到有限类型泛函类。哥德尔从中挑出了一个称为有限类型递归泛函的类，这类泛函具有如下性质：只要所作用的自变量是可计算的，其结果也是可计算的。随后，他为算术中的每一个陈述 $P$ 关联一个关于特定递归泛函存在性的断言，使得 $P$ 在算术中的证明蕴涵相应泛函存在性断言的成立。接着证明与 $0 = 1$ 对应的有限类型递归泛函存在性陈述为假，从而表明 $0 = 1$ 在算术中不可证，进而证明了算术的一致性。有限类型递归泛函存在性的假设可被证明等价于沿良序 $\varepsilon_0$ 的归纳法，从而揭示了根岑原始一致性证明与哥德尔这一新证明之间的深刻联系。
+
+尽管哥德尔的一致性证明可视为归约证明论的一部分，它内部也蕴含着向一般证明论拓展的萌芽。这一点早在二十世纪七十年代就已通过 $\lambda$-演算在递归泛函与证明之间建立关联而得到发掘。通过恰当定义范式泛函（functional in normal form）的概念，可以证明每个范式证明（即无迂回的证明）都对应一个范式泛函，反之亦然。
+
+前三个自然段所述的发展远超本书所能涵盖的范围。读者将在本书中找到涵盖证明论最基础部分的坚实根基；掌握这些内容之后，我们在前言中列出的进阶教科书将成为探索这些迷人课题的下一步阶梯。
+
+
+\chapter{公理化演算}
+\label{ch:2}
+
+在根岑（Gentzen）于 1935b,c 年引入自然演绎与相继式演算之前，逻辑系统的公理化表述是逻辑代数传统、公设理论家、怀特海与罗素《数学原理》（\textit{Principia Mathematica}）以及希尔伯特学派的典型做法。\footnote{关于这些传统的更多历史细节，参见 Mancosu, Zach, and Badesa (2009)。}此类系统所体现的逻辑观念认为，逻辑由若干被作为起点的逻辑规律——称为公理（axioms）或公设（postulates）——以及若干推理规则（inferential rules）所刻画，后者使人们得以从起点出发推导出新的逻辑有效式。人们既可以将命题部分与量化部分合并起来构建这样的演算，也可以分别加以展开。为了循序渐进，我们将先从命题演算入手，再过渡到谓词演算。最后，我们将定义经典算术与直觉主义算术系统，并证明根岑最早的重要成果之一。这一成果亦由哥德尔独立证明，它表明存在一种将经典算术翻译为直觉主义算术的方法，从而证明：如果直觉主义算术是一致的，那么经典算术也是一致的。
+
+\section{命题逻辑}
+\label{sec:2.1}
+
+尽管根岑仅研究了直觉主义逻辑与经典逻辑，约翰松（Johansson, 1937）引入了比直觉主义逻辑更弱的极小逻辑（minimal logic），它一直在证明论中占据核心地位。\footnote{如果逻辑系统 $T$ 的定理集真包含于逻辑系统 $S$ 的定理集（分别地，$S$ 的定理集真包含于 $T$ 的定理集），则称 $T$ 比 $S$“更弱”（分别地，“更强”）。}因此，我们将以极小逻辑为基础，在其上逐步构建直觉主义逻辑与经典逻辑的公理化。我们的公理化遵循海廷（Heyting, 1930）与约翰松的方案。
+
+\begin{definition}\label{def:2.1}
+命题逻辑的语言由以下部分组成：
+\begin{enumerate}
+  \item 可数无穷个命题变元 $p_1, p_2, p_3, \dots$
+  \item 联结词：$\neg, \vee, \wedge, \supset$
+  \item 括号：$(, )$
+\end{enumerate}
+\end{definition}
+
+公式（formula）的概念是归纳地定义的。归纳定义（inductive definition）是一种刻画某类对象的方法：首先指明哪些“基本”对象属于该类（基础条款，basis clause），然后给出一条或多条规则，允许从业已获得的对象构造出“更复杂”的对象（归纳条款，inductive clause）。最后一条条款称为极小条款（extremal clause），它规定所要刻画的对象类是满足基础条款与归纳条款的所有可能类中最小的一个。
+
+例如，我们可以通过如下方式定义弗雷格的（直系）祖先类：基础条款规定其母亲和父亲是他的祖先；归纳条款规定，如果 $x$ 是他的祖先，那么 $x$ 的母亲和 $x$ 的父亲也是弗雷格的祖先。一种理解方式是，我们有两个函数 $\mathrm{mother}(x)$ 与 $\mathrm{father}(x)$，将它们作用于弗雷格的任意一位祖先 $a$ 时，便输出两位新祖先 $\mathrm{mother}(a)$ 与 $\mathrm{father}(a)$。极小条款则确保我们只取包含弗雷格的父亲和母亲且在函数 $\mathrm{mother}(x)$ 与 $\mathrm{father}(x)$ 下封闭的最小类。\footnote{如果一个类或集合对于其中任意元素经函数 $f$ 作用后的值仍属于该类，则称它“在 $f$ 下封闭”。在本例中，这意味着若某人属于该类，则其父其母也属于该类。}
+
+也可以将这一过程看作分阶段的构造。在第 1 阶段，我们将弗雷格的父亲和母亲放入其祖先集合中。在第 2 阶段，我们再加入其祖父、祖母、外祖父和外祖母。显而易见，在第 3 阶段我们将得到 8 个新元素，在第 4 阶段将加入 16 个新元素，依此类推。现在让我们看看这一方法如何应用于我们语言中公式的定义。
+
+\begin{definition}\label{def:2.2}
+\textbf{公式}（formulas）定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：每个命题变元都是一个公式（称为\textbf{原子公式}，atomic formula）。
+  \item \textbf{归纳条款}：如果 $A$ 和 $B$ 是公式，那么 $\neg A$、$(A \wedge B)$、$(A \vee B)$ 和 $(A \supset B)$ 也是公式。
+  \item \textbf{极小条款}：除此以外再无其他公式。
+\end{enumerate}
+\end{definition}
+
+\begin{remark}
+字母“$A$”和“$B$”（以及后文的“$C$”、“$D$”等）并非我们命题演算中的符号。相反，我们在讨论中用它们来指代任意公式。此类图式字母称为\textbf{元变元}（metavariables），因为它们是我们在用于谈论符号、公式、推导等的元语言（metalanguage）中所使用的变元。后文我们还将对其他符号与表达式使用元变元。
+\end{remark}
+
+可以将上述定义理解为分阶段构造越来越复杂的公式的规则。例如，由基础条款可知 $p_3$ 是公式。利用归纳条款，我们可构造 $\neg p_3$。又由基础条款，$p_5$ 也是公式。再次应用归纳条款，我们得到 $(\neg p_3 \wedge p_5)$、$(p_5 \supset \neg p_3)$、$(\neg p_3 \vee p_3)$ 等（仅举数例）也都是公式。从现在起，我们将省去公式最外层的一对括号，例如 $\neg p_3 \wedge p_5$ 是 $(\neg p_3 \wedge p_5)$ 的简写。当括号数量过多时，我们有时也会使用方括号和花括号替代圆括号，以便于解析公式。例如，
+\[
+  [p_1 \vee (p_2 \wedge p_3)] \supset \{(p_1 \wedge p_2) \vee (p_1 \wedge p_3)\}
+\]
+只是正式写法 $((p_1 \vee (p_2 \wedge p_3)) \supset ((p_1 \wedge p_2) \vee (p_1 \wedge p_3)))$ 的另一种记法。
+
+学生常常忽视极小条款的重要性。极小条款的必要性在于排除其他“外来”或“非预期”元素混入公式类的可能性。事实上，如果不陈述第 3 条款，那么一个除 $p_1, p_2, \dots$ 外还包含某个原始符号（比如说 $\star$）并对其应用归纳条款的集合，同样会满足基础条款和归纳条款：它满足基础条款是因为我们假定 $p_1, p_2, p_3, \dots$ 已在其中（连同 $\star$ 一起）；它满足归纳条款是因为我们允许对所有生成的公式应用归纳条款。但这样定义的类还会包含 $\star, \neg\star, (\neg\star \wedge p_3), \dots$。换言之，仅凭基础条款和归纳条款，若不通过极小条款明确要求公式类必须是包含 $p_1, p_2, \dots$ 且在对已得公式有限次相继应用 $\neg, \wedge, \vee, \supset$ 下封闭的最小类，就无法刻画“预期”的公式类。\footnote{甚至可以用“$)$”来说明这一问题。我们如何知道“$)$”和“$\neg)$”不是公式？因为它们不属于满足条件 (1) 和 (2) 的最小类。}澄清这一点之后，后文在给出归纳定义时，我们往往不再显式写出极小条款。
+
+\section{将公式视作树}
+\label{sec:2.2}
+
+如果将公式视作从原子公式出发、对已有公式反复应用联结词而构造出的产物，就很容易用树（tree）来直观地表示公式的构造。目前我们暂不给出“树”的形式定义，而是非形式地引入这一概念。
+
+考虑公式 $(\neg p_3 \supset p_2)$。借助归纳定义各条款进行的构造过程前文已经说明。首先，依据基础条款 (1)，我们接受 $p_3$ 为公式。这一出发点对应于树的一个叶节点（leaf，即末端节点）：
+\begin{center}
+\setlength{\unitlength}{1mm}
+\begin{picture}(20,8)
+  \put(10,3){\makebox(0,0){$p_3$}}
+\end{picture}
+\end{center}
+下一步是展示 $\neg p_3$ 如何由 $p_3$ 构造而成。对于一元联结词（如 $\neg$）的应用，我们画一条线段，其一个端点是对应于 $p_3$ 的节点，另一个新端点是标有 $\neg p_3$ 的节点：
+\begin{center}
+\setlength{\unitlength}{1mm}
+\begin{picture}(24,18)
+  \put(12,15){\makebox(0,0){$p_3$}}
+  \put(12,12){\line(0,-1){7}}
+  \put(12,2){\makebox(0,0){$\neg p_3$}}
+\end{picture}
+\end{center}
+现在，$p_2$ 独立于上述构造而被接受为公式。于是我们添加一个标有 $p_2$ 的新叶节点（因为随后要通过条件式将 $p_2$ 与 $\neg p_3$ 连接起来，我们预先将 $p_2$ 放在 $\neg p_3$ 的右侧）：
+\begin{center}
+\setlength{\unitlength}{1mm}
+\begin{picture}(44,18)
+  \put(12,15){\makebox(0,0){$p_3$}}
+  \put(12,12){\line(0,-1){7}}
+  \put(12,2){\makebox(0,0){$\neg p_3$}}
+  \put(32,2){\makebox(0,0){$p_2$}}
+\end{picture}
+\end{center}
+最后，我们添加一个标有 $(\neg p_3 \supset p_2)$ 的新节点，并将 $\neg p_3$ 与 $p_2$ 的节点连接到该新节点，从而完成该公式的构造：
+\begin{center}
+\setlength{\unitlength}{1mm}
+\begin{picture}(44,30)
+  \put(12,27){\makebox(0,0){$p_3$}}
+  \put(12,24){\line(0,-1){7}}
+  \put(12,14){\makebox(0,0){$\neg p_3$}}
+  \put(32,14){\makebox(0,0){$p_2$}}
+  \put(13,11){\line(1,-1){7}}
+  \put(31,11){\line(-1,-1){7}}
+  \put(22,1){\makebox(0,0){$(\neg p_3 \supset p_2)$}}
+\end{picture}
+\end{center}
+
+请注意，这种表示公式构造的方式非常清晰地展示了整个过程的起点。如果你要计算这样一个公式的真值表，这棵树直观地表明：你必须先为原子公式指派真值，然后沿着树自上而下计算该公式的真值。
+
+\begin{problem}\label{prob:2.3}
+\begin{enumerate}
+  \item 给出以下公式的构造过程，并通过援引归纳定义中的相应条款来说明每一步的依据：
+  \begin{enumerate}
+    \item $((\neg p_1 \vee p_2) \supset p_3)$
+    \item $\neg((p_1 \wedge p_2) \vee p_4)$
+    \item $(\neg(\neg p_5 \wedge \neg p_6) \vee \neg p_5)$
+  \end{enumerate}
+  \item 给出这些公式构造过程的树形表示。
+\end{enumerate}
+\end{problem}
+
+\section{子公式与主联结词}
+\label{sec:2.3}
+
+了解一个公式构造的最后一步是什么往往至关重要。如果最后一步调用了条款“若 $A$ 和 $B$ 是公式，则 $(A \supset B)$ 也是公式”，那么构造出的公式称为\textbf{条件式}（conditional）；相应的公式 $A$ 称为其\textbf{前件}（antecedent），$B$ 称为其\textbf{后件}（consequent）。当我们说一个公式“形如 $(A \supset B)$”时，意思是它在其构造的最后一步调用了上述条款。类似地，“形如 $(A \wedge B)$”的公式是在最后一步调用了“若 $A$ 和 $B$ 是公式，则 $(A \wedge B)$ 也是公式”的公式；此类公式称为\textbf{合取式}（conjunctions），$A$ 和 $B$ 称为其\textbf{合取支}（conjuncts）。“形如 $(A \vee B)$”的公式称为\textbf{析取式}（disjunction），$A$ 和 $B$ 称为其\textbf{析取支}（disjuncts）。“形如 $\neg A$”的公式称为\textbf{否定公式}（negated formula）。
+
+例如，上一节中的公式 $\neg p_3 \supset p_2$ 是利用条款“若 $A$ 和 $B$ 是公式，则 $(A \supset B)$ 也是公式”生成的（注意按约定我们省去了最外层括号，因此该公式实际上是 $(\neg p_3 \supset p_2)$）。因此，这是一个条件式，即“形如 $A \supset B$”的公式。在此例中，前件 $A$ 是 $\neg p_3$，后件 $B$ 是 $p_2$。
+
+为公式形成过程中最后一步所引入的联结词命名也常常很有用：它称为\textbf{主联结词}（main connective）。因此，$A \supset B$ 的主联结词是 $\supset$；$A \wedge B$ 的主联结词是 $\wedge$；$A \vee B$ 的主联结词是 $\vee$；$\neg A$ 的主联结词是 $\neg$。
+
+对于每一个公式，其主联结词以及由此决定的“形式”都是唯一确定的。也就是说，不存在某个公式既形如 $A \supset B$ 又形如 $\neg A$，即同时以 $\supset$ 和 $\neg$ 为主联结词。例如，你可能会觉得 $\neg p_3 \supset p_2$ 既形如 $A \supset B$ 又形如 $\neg A$。但请记住，我们只是暗中省去了最外层括号！该公式实际上是 $(\neg p_3 \supset p_2)$。于是很明显，它不可能通过取某个公式 $A$ 并在其前加上一个 $\neg$ 来生成。构造 $(\neg p_3 \supset p_2)$ 的唯一方法，是取 $\neg p_3$ 和 $p_2$ 作为 $A$ 和 $B$，再由它们形成 $(A \supset B)$。
+
+最后，当我们谈及一个公式的\textbf{直接子公式}（immediate sub-formula）时，指的是在其构造的最后一步中所用到的 $A$（和 $B$）。因此，$A \wedge B$ 的直接子公式是 $A$ 和 $B$，$A \vee B$ 与 $A \supset B$ 同理，而 $\neg A$ 的直接子公式是 $A$。一个公式的\textbf{子公式}（sub-formula）是参与其构造的任意公式（包括该公式自身）。
+
+我们也可以给出公式 $A$ 的子公式的归纳定义：
+
+\begin{definition}\label{def:2.4}
+\textbf{子公式}归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：若 $A$ 是原子公式，则 $A$ 是 $A$ 的子公式。
+  \item \textbf{归纳条款}：
+  \begin{enumerate}
+    \item 若 $A$ 是形如 $\neg B$ 的公式，则 $A$ 的子公式为 $A$ 本身以及 $B$ 的所有子公式。
+    \item 若 $A$ 是形如 $(B \wedge C)$、$(B \vee C)$ 或 $(B \supset C)$ 的公式，则 $A$ 的子公式为 $A$ 本身以及 $B$ 和 $C$ 的所有子公式。
+  \end{enumerate}
+  \item \textbf{极小条款}：除此以外再无其他 $A$ 的子公式。
+\end{enumerate}
+\end{definition}
+
+如果我们有公式 $A$ 的构造树表示，那么根节点引入的联结词就是主联结词，紧邻其上方的公式（或单个公式）就是直接子公式，而树中出现的所有公式就是 $A$ 的全部子公式。
+
+令一个公式的\textbf{度}（degree）为其中逻辑符号的个数。那么原子公式的度为 $0$，且任何公式的直接子公式的度都小于该公式自身的度。例如，$(p_1 \wedge (p_2 \vee p_3))$ 的度为 $2$，其直接子公式为 $p_1$（度为 $0$）和 $p_2 \vee p_3$（度为 $1$）。事实上，任何形如 $(A \wedge B)$、$(A \vee B)$、$(A \supset B)$ 的公式的度都等于 $1$ 加上 $A$ 和 $B$ 的度之和，而 $\neg A$ 的度等于 $1$ 加上 $A$ 的度。
+
+仿照公式的归纳定义，我们可以定义一个函数 $d(A)$：先定义 $A$ 为原子公式时的函数值，再规定 $A$ 非原子时的函数值。
+
+\begin{definition}\label{def:2.5}
+公式 $A$ 的\textbf{度} $d(A)$ 归纳定义\footnote{像这样用自身来定义 $d$ 的定义（例如 $d(\neg B) = d(B) + 1$）也称为\textbf{递归定义}（recursive）。}如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：若 $A$ 是原子公式，则 $d(A) = 0$。
+  \item \textbf{归纳条款}：
+  \begin{enumerate}
+    \item 若 $A$ 形如 $\neg B$，则 $d(A) = d(B) + 1$。
+    \item 若 $A$ 形如 $(B \wedge C)$、$(B \vee C)$ 或 $(B \supset C)$，则 $d(A) = d(B) + d(C) + 1$。
+  \end{enumerate}
+  \item \textbf{极小条款}：否则 $d(A)$ 无定义。
+\end{enumerate}
+\end{definition}
+
+\section{逻辑演算}
+\label{sec:2.4}
+
+现在我们可以给出所要考察的三个公理化命题演算：极小逻辑（$\mathbf{M}_0$）、直觉主义逻辑（$\mathbf{J}_0$）和经典逻辑（$\mathbf{K}_0$）。\footnote{下标 $0$ 表示我们考察的是命题片段；稍后我们还将考察极小、直觉主义和经典版本的完全谓词逻辑。根岑对我们的 $\mathbf{J}_1$ 和 $\mathbf{K}_1$ 所用的名称是 $\mathbf{LHJ}$ 和 $\mathbf{LHK}$。“L”代表逻辑演算（logistic，即公理化演算）；“H”代表希尔伯特（Hilbert），因希尔伯特广泛使用此类演算；“J”和“K”分别代表直觉主义（Intuitionistic）和经典（Classical）（德语中“J”和“I”曾被视为同一个大写字母的印刷变体）。我们将把极小、直觉主义和经典谓词演算分别记为 $\mathbf{M}_1$、$\mathbf{J}_1$ 和 $\mathbf{K}_1$。}每个演算都比前一个更强，是通过在前一个演算的基础上添加更强的假设而得到的。
+
+\subsection{极小逻辑}
+\label{sec:2.4.1}
+
+为了避免引入代入规则（像根岑追随海廷所做的那样），我们的公理化采用\textbf{公理图式}（axiom schemes）。这意味着图式的每一个实例都是系统的公理。例如，公理 PL1 写作 $A \supset (A \wedge A)$，其含义是每一个具有该形式的公式都算作公理，例如 $p_1 \supset (p_1 \wedge p_1)$、$\neg(p_1 \vee p_2) \supset (\neg(p_1 \vee p_2) \wedge \neg(p_1 \vee p_2))$ 等。
+
+我们先以纯形式的方式呈现这些系统，而在第~\ref{sec:2.10}~节中再讨论它们的非形式解释。
+\begin{align*}
+  \text{PL1.} &\quad A \supset (A \wedge A) && [2.1] \\
+  \text{PL2.} &\quad (A \wedge B) \supset (B \wedge A) && [2.11] \\
+  \text{PL3.} &\quad (A \supset B) \supset [(A \wedge C) \supset (B \wedge C)] && [2.12] \\
+  \text{PL4.} &\quad [(A \supset B) \wedge (B \supset C)] \supset (A \supset C) && [2.13] \\
+  \text{PL5.} &\quad B \supset (A \supset B) && [2.14] \\
+  \text{PL6.} &\quad (A \wedge (A \supset B)) \supset B && [2.15] \\
+  \text{PL7.} &\quad A \supset (A \vee B) && [3.1] \\
+  \text{PL8.} &\quad (A \vee B) \supset (B \vee A) && [3.11] \\
+  \text{PL9.} &\quad [(A \supset C) \wedge (B \supset C)] \supset [(A \vee B) \supset C] && [3.12] \\
+  \text{PL10.} &\quad [(A \supset B) \wedge (A \supset \neg B)] \supset \neg A && [4.11]
+\end{align*}
+右侧方括号中的编号是 Heyting (1930) 中的编号。Gentzen (1933) 也采用了相同的公理化。
+
+\subsection{直觉主义逻辑}
+\label{sec:2.4.2}
+
+$\mathbf{J}_0$ 的公理通过在 $\mathbf{M}_0$ 的公理中加入以下公理图式得到：
+\begin{align*}
+  \text{PL11.} &\quad \neg A \supset (A \supset B) && [4.1]
+\end{align*}
+
+\subsection{经典逻辑}
+\label{sec:2.4.3}
+
+$\mathbf{K}_0$ 的公理通过在 $\mathbf{J}_0$ 的公理中加入以下公理图式得到：
+\begin{align*}
+  \text{PL12.} &\quad \neg\neg A \supset A
+\end{align*}
+
+\section{推理规则}
+\label{sec:2.5}
+
+以上三个演算都只有唯一一条推理规则，即\textbf{肯定前件式}（modus ponens, \textsc{mp}）：由 $A$ 与 $A \supset B$，推出 $B$。\footnote{在应用肯定前件式时，两个前提出现的先后次序无关紧要。我们在注明推理依据时，总是按前提在推导中出现的次序引用行号。}
+
+更形式化地，我们对上述任意系统定义推导如下。令 $\mathbf{S}_0$ 代表 $\mathbf{M}_0$、$\mathbf{J}_0$ 或 $\mathbf{K}_0$ 之一。
+
+\begin{definition}\label{def:2.6}
+$\mathbf{S}_0$ 中的一个\textbf{推导}（derivation）是一个有限公式序列 $A_1, \dots, A_n$，其中每一个公式要么是 $\mathbf{S}_0$ 的一条公理，要么由前面的公式经由肯定前件式得到。推导中的最后一个公式 $A_n$ 称为\textbf{终公式}（end-formula）。若在 $\mathbf{S}_0$ 中存在以 $B$ 为终公式的推导，则称 $B$ 是 $\mathbf{S}_0$ 的一个\textbf{定理}（theorem）。\footnote{我们自然可以将推导的概念扩充为允许某些行通过援引此前已证定理来辩护。这一扩充是非本质的，因为原则上每一次对定理的援引都可以通过从公理和肯定前件式重新证明该定理而加以消除。}此时我们写作 $\vdash_{\mathbf{S}_0} B$，也称 $B$ 在 $\mathbf{S}_0$ 中\textbf{可证}（provable）。
+\end{definition}
+
+我们的第一个推导示例展示如何在 $\mathbf{M}_0$ 中推导一个具体句子。不过一般而言，我们将证明图式定理，以代表其无穷多实例的证明。\footnote{所谓“代表”，是指图式定理在其一般结构中已经涵摄了所有具体实例，而这些实例只需用具体句子代入变元即可获得。}我们在 $\mathbf{M}_0$ 中推导 $p_1 \supset (p_2 \vee p_1)$（回顾第~\ref{sec:2.1}~节的括号约定：为便于阅读，除圆括号外我们还使用方括号和花括号，并省去最外层括号）：
+\begin{center}
+\small
+\begin{tabular}{@{}r@{\hspace{0.6em}}l@{\hspace{0.8em}}r@{}}
+1. & $\vdash p_1 \supset (p_1 \vee p_2)$ & （公理 PL7） \\
+2. & $\vdash [p_1 \supset (p_1 \vee p_2)] \supset [((p_1 \vee p_2) \supset (p_2 \vee p_1)) \supset (p_1 \supset (p_1 \vee p_2))]$ & （公理 PL5） \\
+3. & $\vdash ((p_1 \vee p_2) \supset (p_2 \vee p_1)) \supset (p_1 \supset (p_1 \vee p_2))$ & （\textsc{mp} 1, 2） \\
+4. & $\vdash [((p_1 \vee p_2) \supset (p_2 \vee p_1)) \supset (p_1 \supset (p_1 \vee p_2))]$ & \\
+   & \quad $\supset [\{((p_1 \vee p_2) \supset (p_2 \vee p_1)) \wedge ((p_1 \vee p_2) \supset (p_2 \vee p_1))\} \supset$ & \\
+   & \quad $\{(p_1 \supset (p_1 \vee p_2)) \wedge ((p_1 \vee p_2) \supset (p_2 \vee p_1))\}]$ & （公理 PL3） \\
+5. & $\vdash \{((p_1 \vee p_2) \supset (p_2 \vee p_1)) \wedge ((p_1 \vee p_2) \supset (p_2 \vee p_1))\} \supset$ & \\
+   & \quad $\{(p_1 \supset (p_1 \vee p_2)) \wedge ((p_1 \vee p_2) \supset (p_2 \vee p_1))\}$ & （\textsc{mp} 3, 4） \\
+6. & $\vdash [(p_1 \vee p_2) \supset (p_2 \vee p_1)] \supset$ & \\
+   & \quad $[((p_1 \vee p_2) \supset (p_2 \vee p_1)) \wedge ((p_1 \vee p_2) \supset (p_2 \vee p_1))]$ & （公理 PL1） \\
+7. & $\vdash (p_1 \vee p_2) \supset (p_2 \vee p_1)$ & （公理 PL8） \\
+8. & $\vdash ((p_1 \vee p_2) \supset (p_2 \vee p_1)) \wedge ((p_1 \vee p_2) \supset (p_2 \vee p_1))$ & （\textsc{mp} 6, 7） \\
+9. & $\vdash (p_1 \supset (p_1 \vee p_2)) \wedge ((p_1 \vee p_2) \supset (p_2 \vee p_1))$ & （\textsc{mp} 5, 8） \\
+10. & $\vdash [(p_1 \supset (p_1 \vee p_2)) \wedge ((p_1 \vee p_2) \supset (p_2 \vee p_1))] \supset (p_1 \supset (p_2 \vee p_1))$ & （公理 PL4） \\
+11. & $\vdash p_1 \supset (p_2 \vee p_1)$ & （\textsc{mp} 9, 10）
+\end{tabular}
+\end{center}
+
+关于这个推导，首先令你感到震惊的可能是它极难阅读；从零开始寻找这样的推导更令人望而生畏。下文我们将探讨一些策略。但首先，让我们借助这个例子更清楚地理解什么是推导。首先，只有中间的公式构成实际的推导。左侧的行号只是为了方便引用各个公式；右侧的依据说明帮助我们核实当前公式是由哪条公理或推导中哪些先前公式、按何种规则推出的。\footnote{当然，当我们在习题中要求你给出推导时，你也应当附上这样的行号与依据说明。}第 1 行的公式是推导中的第一个公式 $A_1$，第 2 行是 $A_2$，依此类推。第 11 行的公式 $p_1 \supset (p_2 \vee p_1)$ 是终公式。给出这一公式序列，我们就完成了 $p_1 \supset (p_2 \vee p_1)$ 的一个推导。
+
+正如定义所要求，序列中的每一个公式要么是某条公理的实例，要么由前面的公式通过肯定前件式得出。例如，第 1 行的公式 $p_1 \supset (p_1 \vee p_2)$ 是公理 PL7（即 $A \supset (A \vee B)$）的实例：它通过将 $A$ 替换为 $p_1$、将 $B$ 替换为 $p_2$ 得到。我们在右侧注明该公式是哪条公理的实例。第 2 行的公式是公理 PL5（即 $B \supset (A \supset B)$）的实例，这里将 $A$ 替换为 $((p_1 \vee p_2) \supset (p_2 \vee p_1))$、将 $B$ 替换为 $p_1 \supset (p_1 \vee p_2)$。第 3 行由第 1、2 行经肯定前件式得出：因为第 2 行也是 $A \supset B$ 的实例，其中 $A$ 替换为 $p_1 \supset (p_1 \vee p_2)$，$B$ 替换为 $((p_1 \vee p_2) \supset (p_2 \vee p_1)) \supset (p_1 \supset (p_1 \vee p_2))$，而这两个公式 $A$ 和 $B$ 正好分别出现在第 1 行和第 3 行。所以第 1 行形如 $A$，第 2 行形如 $A \supset B$，第 3 行形如 $B$。这就是说第 3 行由第 1、2 行经肯定前件式得出的含义；我们在第 3 行右侧用“\textsc{mp} 1, 2”标明。
+
+首先要注意的是，尽管我们的推导涉及命题变元 $p_1$ 和 $p_2$，它实际上证明了更一般的结果：不仅 $p_1 \supset (p_2 \vee p_1)$ 是定理，而且任何形如 $C \supset (D \vee C)$ 的公式都是定理。因为如果我们在推导中将 $p_1$ 和 $p_2$ 统一替换为任意公式 $C$ 和 $D$，得到的仍然是一个正确的推导。这是因为无论 $C$ 和 $D$ 是什么公式，$C \supset (C \vee D)$ 都是公理 PL7 的实例，所以第 1 行仍是公理；公式
+\[
+  [C \supset (C \vee D)] \supset [((C \vee D) \supset (D \vee C)) \supset (C \supset (C \vee D))]
+\]
+是 $B \supset (A \supset B)$ 的实例，所以第 2 行仍是公理。一般地：公理实例的实例仍是公理，正确应用 \textsc{mp} 的实例仍是正确应用 \textsc{mp}。
+
+分析上述推导的结构颇具启发性。从图式角度理解我们刚才给出的证明的一种方式，是把它的前 9 行看作如下（元）推导的一个实例，其中 $C$ 简记 $p_1 \supset (p_1 \vee p_2)$，$D$ 简记 $(p_1 \vee p_2) \supset (p_2 \vee p_1)$：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash C$ & （假定） \\
+2. & $\vdash C \supset (D \supset C)$ & （公理 PL5） \\
+3. & $\vdash D \supset C$ & （\textsc{mp} 1, 2） \\
+4. & $\vdash (D \supset C) \supset [(D \wedge D) \supset (C \wedge D)]$ & （公理 PL3） \\
+5. & $\vdash (D \wedge D) \supset (C \wedge D)$ & （\textsc{mp} 3, 4） \\
+6. & $\vdash D \supset (D \wedge D)$ & （公理 PL1） \\
+7. & $\vdash D$ & （假定） \\
+8. & $\vdash D \wedge D$ & （\textsc{mp} 6, 7） \\
+9. & $\vdash C \wedge D$ & （\textsc{mp} 5, 8）
+\end{tabular}
+\end{center}
+在我们的例子中，$C$ 和 $D$ 是公理的具体实例。但从上述推导图式可以看出，只要 $C$ 和 $D$ 可推导，$C \wedge D$ 就也可推导。任何包含 $C$ 和 $D$ 的推导，都可以通过追加上述推理步骤（并相应调整行号依据）而扩充为 $C \wedge D$ 的推导。
+
+在后续推导中，我们常常需要反复使用以下策略。假设我们已有 $\vdash_{\mathbf{M}_0} A \supset B$ 和 $\vdash_{\mathbf{M}_0} B \supset C$。直观上，应当也能证明 $\vdash_{\mathbf{M}_0} A \supset C$。但肯定前件式是我们唯一的规则，它不允许我们直接作出这一推理。不过我们有一个稍复杂一些的证明：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash A \supset B$ & （假定） \\
+2. & $\vdash B \supset C$ & （假定） \\
+3. & $\vdash (A \supset B) \wedge (B \supset C)$ & （由上述证明） \\
+4. & $\vdash [(A \supset B) \wedge (B \supset C)] \supset (A \supset C)$ & （公理 PL4） \\
+5. & $\vdash A \supset C$ & （\textsc{mp} 3, 4）
+\end{tabular}
+\end{center}
+我们可以把上述推导看作确立了 $\supset$ 的传递性，并将其简记为一条\textbf{导出规则}（derived rule）。此后我们可以援引该规则，表明在 $\mathbf{M}_0$（以及其他演算）中，若已推导出 $A \supset B$ 和 $B \supset C$，则也可推导出 $A \supset C$。
+
+由此，我们表明除了肯定前件式外，我们还可以动用两条导出规则：
+\begin{quote}
+$\wedge\textsc{intro}$：若 $\vdash_{\mathbf{M}_0} A$ 且 $\vdash_{\mathbf{M}_0} B$，则 $\vdash_{\mathbf{M}_0} A \wedge B$。\\
+$\supset\textsc{trans}$：若 $\vdash_{\mathbf{M}_0} A \supset B$ 且 $\vdash_{\mathbf{M}_0} B \supset C$，则 $\vdash_{\mathbf{M}_0} A \supset C$。
+\end{quote}
+注意，由于这些规则所简写的推导仅使用 $\mathbf{M}_0$ 的公理与肯定前件式，因此这两条规则在 $\mathbf{J}_0$ 和 $\mathbf{K}_0$ 中同样有效。我们最初推导的前 9 行（以图式形式写出）现在可以简写为：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash A \supset (A \vee B)$ & （公理 PL7） \\
+2. & $\vdash (A \vee B) \supset (B \vee A)$ & （公理 PL8） \\
+3. & $\vdash (A \supset (A \vee B)) \wedge ((A \vee B) \supset (B \vee A))$ & （$\wedge\textsc{intro}$ 1, 2）
+\end{tabular}
+\end{center}
+使用 $\supset\textsc{trans}$，整个推导更可简写为：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash A \supset (A \vee B)$ & （公理 PL7） \\
+2. & $\vdash (A \vee B) \supset (B \vee A)$ & （公理 PL8） \\
+3. & $\vdash A \supset (B \vee A)$ & （$\supset\textsc{trans}$ 1, 2）
+\end{tabular}
+\end{center}
+
+上述例子表明，在公理化演算中做推导并非易事。问题在于我们只有一条推理规则——肯定前件式——而且无法构建简单的启发式策略，使我们从想要证明的句子 $B$ 出发去寻找可证的 $A$ 和 $A \supset B$ 从而得出 $B$。在缺乏有效启发式方法的情况下，人们通常会培养两样东西：(a) 对什么可能奏效的直觉，以及 (b) 一套图式化的常规推导。培养 (a) 有赖于直觉以及对句法推导的长期熟悉，而关于 (b) 则可以说得更精确一些。一般而言，建立像我们刚才针对 $\wedge\textsc{intro}$ 和 $\supset\textsc{trans}$ 给出的那种常规图式推导，是在公理化语境中证明定理的非常有效的工具。更为有用的则是将在第~\ref{sec:2.8}~节介绍的演绎定理。正因如此，在尚不能使用演绎定理的习题~\ref{prob:2.7} 中，原书附录 D 提供了非常详尽的提示。在当前阶段，你可以援引 $\wedge\textsc{intro}$ 和 $\supset\textsc{trans}$；此外，在证明任何一道习题时，你都可以援引前面所有习题的结论。最后说明一下这些习题的选题意图：这些习题经过精心编排，旨在为第~\ref{sec:2.15}~节所要证明的结果提供全部所需定理，因此并非意在穷尽各联结词（以及后文联结词与量词之间）相互作用的所有定理。
+
+\begin{problem}\label{prob:2.7}
+证明以下各条：\footnote{方括号中的编号同样指代 Heyting (1930) 中相应定理的编号。}
+\begin{description}
+  \item[E1.] $\vdash_{\mathbf{M}_0} (A \wedge B) \supset A$ \hfill $[2.2]$
+  \item[E2.] $\vdash_{\mathbf{M}_0} A \supset A$ \hfill $[2.21]$
+  \item[E3.] $\vdash_{\mathbf{M}_0} (A \wedge B) \supset B$ \hfill $[2.22]$
+  \item[E4.] 若 $\vdash_{\mathbf{M}_0} B$，则 $\vdash_{\mathbf{M}_0} A \supset (A \wedge B)$。我们称这条导出规则为 E4。
+  \item[E5.] 若 $\vdash_{\mathbf{M}_0} B$，则 $\vdash_{\mathbf{M}_0} A \supset B$。我们称这条导出规则为 E5。
+  \item[E6.] $\vdash_{\mathbf{M}_0} [A \supset (B \wedge C)] \supset [A \supset (C \wedge B)]$
+  \item[E7.] 若 $\vdash_{\mathbf{M}_0} A \supset (B \supset C)$ 且 $\vdash_{\mathbf{M}_0} A \supset (C \supset D)$，则 $\vdash_{\mathbf{M}_0} A \supset (B \supset D)$。我们称这条导出规则为 E7。
+  \item[E8.] $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (C \supset D)] \supset [(A \wedge C) \supset (B \wedge D)]$ \hfill $[2.23]$
+  \item[E9.] $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (A \supset C)] \supset [A \supset (B \wedge C)]$ \hfill $[2.24\mathrm{a}]$
+  \item[E10.] $\vdash_{\mathbf{M}_0} [A \supset (B \wedge C)] \supset [(A \supset B) \wedge (A \supset C)]$ \hfill $[2.24\mathrm{b}]$
+  \item[E11.] $\vdash_{\mathbf{M}_0} [B \wedge (A \supset C)] \supset [A \supset (B \wedge C)]$ \hfill $[2.25]$
+  \item[E12.] $\vdash_{\mathbf{M}_0} B \supset [A \supset (A \wedge B)]$ \hfill $[2.26]$
+  \item[E13.] $\vdash_{\mathbf{M}_0} [A \supset (B \supset C)] \supset [(A \wedge B) \supset C]$ \hfill $[2.27\mathrm{a}]$
+  \item[E14.] $\vdash_{\mathbf{M}_0} [(A \wedge B) \supset C] \supset [A \supset (B \supset C)]$ \hfill $[2.27\mathrm{b}]$
+\end{description}
+\end{problem}
+
+有了上述习题作为铺垫，我们现在可以证明一条对建立演绎定理（第~\ref{sec:2.8}~节）至关重要的定理。
+
+\begin{theorem}\label{thm:2.8}
+$\vdash_{\mathbf{M}_0} [A \supset (B \supset C)] \supset [(A \supset B) \supset (A \supset C)]$
+\end{theorem}
+
+\begin{proof}
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.0em}}r@{}}
+1. & $\vdash \{[A \supset (B \supset C)] \wedge (A \supset B)\} \supset \{A \supset [(B \supset C) \wedge B]\}$ & （习题~\ref{prob:2.7} E9） \\
+2. & $\vdash \{A \supset [(B \supset C) \wedge B]\} \supset \{A \supset [B \wedge (B \supset C)]\}$ & （习题~\ref{prob:2.7} E6） \\
+3. & $\vdash \{[A \supset (B \supset C)] \wedge (A \supset B)\} \supset \{A \supset [B \wedge (B \supset C)]\}$ & （$\supset\textsc{trans}$ 1, 2） \\
+4. & $\vdash [B \wedge (B \supset C)] \supset C$ & （公理 PL6） \\
+5. & $\vdash \{[A \supset (B \supset C)] \wedge (A \supset B)\} \supset \{[B \wedge (B \supset C)] \supset C\}$ & （习题~\ref{prob:2.7} E5, 4） \\
+6. & $\vdash \{[A \supset (B \supset C)] \wedge (A \supset B)\} \supset (A \supset C)$ & （习题~\ref{prob:2.7} E7, 3, 5） \\
+7. & $\vdash (6) \supset \{[A \supset (B \supset C)] \supset [(A \supset B) \supset (A \supset C)]\}$ & （习题~\ref{prob:2.7} E14） \\
+8. & $\vdash [A \supset (B \supset C)] \supset [(A \supset B) \supset (A \supset C)]$ & （\textsc{mp} 6, 7）
+\end{tabular}
+\end{center}
+在第 (7) 行中，公式的前件是上一行的整个公式；我们用其行号 $(6)$ 简记。
+\end{proof}
+
+\section{从假设出发的推导与可证性}
+\label{sec:2.6}
+
+如果你足够勤奋并至少尝试了前面的推导，就会体会到在公理化逻辑系统中证明定理有多么令人沮丧。然而，我们之所以希望你亲身体验公理化演算的这种复杂性，是因为唯有如此，你才能真正领会我们的第一个证明论结果。这条定理归功于埃尔布朗（Herbrand），称为\textbf{演绎定理}（deduction theorem）。在转向该定理（见第~\ref{sec:2.8}~节）之前，我们需要先介绍归纳法证明（见第~\ref{sec:2.7}~节）。为此，我们首先扩充推导的概念，并把元变元扩充到包括希腊字母 $\Gamma, \Delta$ 等，用来表示公式集。\footnote{原书附录 A 提供了希腊字母表。}
+
+\begin{definition}\label{def:2.9}
+如果存在有限公式序列 $A_1, \dots, A_n$，使得：
+\begin{enumerate}
+  \item 对每一个 $1 \le i \le n$，$A_i$ 要么是相应演算的公理，要么是 $\Gamma$ 中的公式，要么由先前公式 $A_k, A_\ell$（$1 \le k, \ell < i$）经由肯定前件式得到；并且
+  \item $A_n = C$，
+\end{enumerate}
+则称公式 $C$ 在我们的任意演算 $\mathbf{M}_0$、$\mathbf{J}_0$ 或 $\mathbf{K}_0$ 中从假设集 $\Gamma$ \textbf{可推导}（derivable）。此时我们称 $A_1, \dots, A_n$ 是 $C$ 在相应演算 $\mathbf{S}_0$ 中从假设集 $\Gamma$ 出发的\textbf{推导}，并写作 $\Gamma \vdash_{\mathbf{S}_0} C$。当所讨论的系统从上下文清楚时，简记为 $\Gamma \vdash C$。
+\end{definition}
+
+如果 $\Gamma = \{B_1, \dots, B_m\}$，我们常将 $\{B_1, \dots, B_m\} \vdash C$ 写作 $B_1, \dots, B_m \vdash C$。如果 $\Gamma$ 仅含一个公式，如 $\Gamma = \{B\}$，我们将 $\{B\} \vdash C$ 写作 $B \vdash C$。\footnote{此处的花括号 $\{\dots\}$ 用于将 $B_1, \dots, B_m$ 收集为一个集合（见原书附录 B），不要与前文为提高公式可读性而用来替代圆括号的 $\{$ 和 $\}$ 相混淆。}注意 $\Gamma$ 可以是空集，此时得到从空假设集出发的推导，写作 $\vdash C$。如果公式 $C$ 可从空假设集推导出，则称 $C$（在相应系统中）\textbf{可证}（provable）。因此，可证性是当假设集为空时可推导性的特例。
+
+有时将其中一个假设单独显式写出很方便。例如，无论 $A \in \Gamma$ 与否，我们都可以写作 $\Gamma \cup \{A\}$ 以突出显示假设 $A$。$\Gamma \cup \{A\}$ 也将写作 $\Gamma, A$。\footnote{如果不熟悉 $\cup, \in, \subseteq$ 等集合论符号，可参见原书附录 B。}
+
+以下是可推导性与可证性定义对我们所有系统的若干显然推论：
+\begin{enumerate}
+  \item 若 $A \in \Gamma$，则 $\Gamma \vdash A$。
+  \item 若 $\Gamma \vdash A$ 且 $\Gamma \subseteq \Gamma^\star$，则 $\Gamma^\star \vdash A$。\footnote{这一性质称为\textbf{单调性}（monotonicity）。它对本书所考察的所有逻辑都成立；不过也存在不满足该性质的逻辑（非单调逻辑）。}特别地，若 $\Gamma$ 为空，则 $A$ 也可以在使用任意多个额外假设的情况下得到证明。
+  \item 若 $A$ 是公理，则 $\vdash A$。
+\end{enumerate}
+
+一个略微不那么显然的推论是：
+
+\begin{proposition}\label{prop:2.10}
+若 $\Gamma \vdash B$ 且 $\Delta \vdash B \supset C$，则 $\Gamma \cup \Delta \vdash C$。
+\end{proposition}
+
+\begin{proof}
+依假设，存在满足定义~\ref{def:2.9} 条件的公式序列
+\[
+  B_1, \dots, B_n = B \qquad \text{和} \qquad C_1, \dots, C_m = B \supset C。
+\]
+于是
+\[
+  B_1, \dots, B_n, C_1, \dots, C_m, C
+\]
+就是 $C$ 从 $\Gamma \cup \Delta$ 出发的推导，因为 $C$ 由序列中位于其前的公式 $B_n = B$ 与 $C_m = B \supset C$ 经肯定前件式得出。
+\end{proof}
+
+\begin{proposition}\label{prop:2.11}
+\begin{enumerate}
+  \item 若 $\Gamma \vdash A$ 且 $\Delta \vdash B$，则 $\Gamma \cup \Delta \vdash A \wedge B$。
+  \item 若 $\Gamma \vdash A \supset B$ 且 $\Delta \vdash B \supset C$，则 $\Gamma \cup \Delta \vdash A \supset C$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+与前一条命题类似，使用导出规则 $\wedge\textsc{intro}$ 与 $\supset\textsc{trans}$ 即可。
+\end{proof}
+
+本命题与命题~\ref{prop:2.10} 共同保证了在给出从假设出发的推导时，同样可以使用 \textsc{mp}、$\wedge\textsc{intro}$ 和 $\supset\textsc{trans}$。
+
+\section{归纳法证明}
+\label{sec:2.7}
+
+为了建立证明论结果——即关于所有推导的结果——我们需要一种能应用于推导的证明方法。这就是\textbf{归纳法证明}（proof by induction）。我们在本节介绍这一方法，并在下一节用它来证明演绎定理。
+
+归纳法是数学中无处不在的证明方法。在其最基本形式中，它适用于自然数 $0, 1, 2, \dots$（的性质）。$P$ 可以是诸如“是偶数或奇数”这样的性质，即“可以表示为 $2k$ 或 $2k+1$（对某个自然数 $k$）”的简写。我们用 $P(n)$ 表示“性质 $P$ 适用于数 $n$”。例如，若 $P$ 是“是偶数或奇数”，则 $P(n)$ 意为“存在某个数 $k$ 使得 $n = 2k$ 或 $n = 2k+1$”。为了对所有 $n$ 证明 $P(n)$，我们使用“对 $n$ 的归纳法”。最基本的归纳法形式称为“后继归纳法”（successor induction）。
+
+\begin{definition}[后继归纳法]\label{def:2.12}
+性质 $P$ 对所有自然数都成立，只要：
+\begin{itemize}
+  \item[$(0)$] $P$ 对 $0$ 成立，并且
+  \item[$(n^\#)$] 对任意 $n \ge 0$，若 $P$ 对 $n$ 成立，则它也对 $n+1$ 成立。
+\end{itemize}
+\end{definition}
+
+假设 $(0)$ 为真，即我们有 $P(0)$。由于 $(n^\#)$ 对每个 $n$ 都为真，特别地它对 $n=0$ 为真。我们称这一特例为 $(0^\#)$：若 $P(0)$ 则 $P(0+1)$，即 $P(1)$。但由 $(0)$ 我们已知 $P(0)$，故得 $P(1)$。我们又有 $(1^\#)$：若 $P(1)$ 则 $P(2)$。既然刚证得 $P(1)$，就可推出 $P(2)$，依此类推。由此可见，只要 $(0)$ 为真且 $(n^\#)$ 对每个 $n$ 都为真，$P(n)$ 就对所有 $n$ 成立。
+
+要通过归纳法证明对所有 $n$ 都有 $P(n)$，我们必须（针对所讨论的 $P$）证明 $(0)$，并对任意 $n$ 证明 $(n^\#)$。我们来证明：每个自然数 $n$ 都可以写成 $2k$ 或 $2k+1$（对某个数 $k$）。此时 $P(n)$ 是“存在 $k$ 使得 $n = 2k$ 或 $n = 2k+1$”。我们必须证明 $(0)$ 和 $(n^\#)$，即：
+\begin{itemize}
+  \item[$(0)$] 存在某个 $k$ 使得 $0 = 2k$ 或 $0 = 2k+1$；并且，对任意 $n \ge 0$，
+  \item[$(n^\#)$] 若存在 $k$ 使得 $n = 2k$ 或 $n = 2k+1$，则存在某个 $k'$ 使得 $n+1 = 2k'$ 或 $n+1 = 2k'+1$。
+\end{itemize}
+
+$(0)$ 称为\textbf{归纳基础}（induction basis）。它显然为真：取 $k=0$，则 $0 = 2k$，从而 $0 = 2k$ 或 $0 = 2k+1$ 成立，即 $P(0)$ 成立。
+
+$(n^\#)$ 称为\textbf{归纳步骤}（inductive step）。我们必须对任意 $n$ 证明 $P(n+1)$，但在证明中允许假定 $P(n)$ 为真。于是假定 $P(n)$ 为真：存在某个 $k$ 使得 $n = 2k$ 或 $n = 2k+1$。这称为\textbf{归纳假设}（inductive hypothesis）。由此出发，我们需要证明 $P(n+1)$ 也为真：存在某个 $k'$ 使得 $n+1 = 2k'$ 或 $n+1 = 2k'+1$。我们采用“分情形证明”：若它分别由 $n = 2k$ 推出，也由 $n = 2k+1$ 推出，那么它就由“$n = 2k$ 或 $n = 2k+1$”推出。
+\begin{enumerate}
+  \item $n = 2k$。则 $n+1 = 2k+1$。于是存在 $k'$（即 $k$ 本身）使得 $n+1 = 2k'+1$，从而 $n+1 = 2k'$ 或 $n+1 = 2k'+1$ 成立。
+  \item $n = 2k+1$。则 $n+1 = (2k+1)+1 = 2k+2 = 2(k+1)$。于是存在 $k'$（即 $k+1$）使得 $n+1 = 2k'$，从而 $n+1 = 2k'$ 或 $n+1 = 2k'+1$ 成立。
+\end{enumerate}
+
+在后继归纳法证明中，关键的归纳步骤是从 $P(n)$ 到 $P(n+1)$（对所有 $n \ge 0$）。这当然等价于从 $P(n-1)$ 到 $P(n)$（对所有 $n \ge 1$）。因此，我们可以把归纳步骤理解为对任意 $n \ge 1$ 证明 $P(n)$，其中允许假定 $P(n-1)$，即允许假定 $P$ 适用于某个 $< n$ 的数。在证明 $P(n)$ 时，往往不仅需要允许使用 $n-1$ 这一个特定情形，而是需要允许使用任意 $< n$ 的数。这称为\textbf{强归纳法}（strong induction）。
+
+\begin{definition}[强归纳法]\label{def:2.13}
+性质 $P$ 对所有自然数都成立，只要：
+\begin{itemize}
+  \item[$(0)$] $P$ 对 $0$ 成立，并且
+  \item[$(n^*)$] 对任意 $n > 0$，若对所有 $0 \le m < n$ 都有 $P(m)$，则 $P(n)$。
+\end{itemize}
+\end{definition}
+
+不难看出，$(0)$ 连同对任意 $n$ 成立的 $(n^*)$ 足以保证 $P(n)$ 对所有 $n$ 为真。由 $(0)$ 已知 $P(0)$ 为真，则对所有 $m < 1$ 都有 $P(m)$ 为真；这正是 $(1^*)$ 的左半部分，于是得 $P(1)$。现在我们知道 $P(0)$ 和 $P(1)$ 都为真，即对所有 $m < 2$ 都有 $P(m)$ 为真；由 $(2^*)$ 得 $P(2)$ 为真。依此类推。
+
+针对任何具体性质 $P$ 的强归纳法证明通常分为两步：先证明归纳基础 $(0)$，即 $P(0)$ 成立；再证明归纳步骤，即对任意 $n > 0$，在对所有 $m < n$ 都有 $P(m)$ 的假定下证明 $P(n)$ 成立。认为对所有 $m < n$ 都已有 $P(m)$ 的假定同样称为\textbf{归纳假设}。$(n^*)$ 的证明通常不会动用全部归纳假设；往往只需在假设 $P(m_i)$ 对某些均小于 $n$ 的 $m_1, \dots, m_k$ 成立的前提下推出 $P(n)$。究竟将 $P(n)$ 的真值“归约”到多少个、以及哪几个 $m_1, \dots, m_k$，当然取决于我们要证什么以及怎么证。因为往往事先不知道会用到哪些 $m_i$，所以直接假定所有 $m < n$ 的 $P(m)$ 都为真（即 $(n^*)$）会非常方便。
+
+有时性质 $P$ 并不对所有自然数成立，而仅对所有 $\ge 1$ 或 $\ge k$（对某个 $k$）的数成立。相同的归纳原理仍然适用，只不过我们不再证明 $P(0)$ 作为归纳基础，而是证明 $P(k)$，且不再对任意 $n \ge 0$ 而仅对任意 $n \ge k$ 证明 $(n^\#)$。在强归纳法的情形下，我们证明 $P(k)$ 以及对任意 $n \ge k$：
+\begin{itemize}
+  \item[$(n^*_k)$] 若对所有满足 $k \le m < n$ 的 $m$ 都有 $P(m)$，则 $P(n)$。
+\end{itemize}
+我们把验证这一做法确实有效（即它保证 $P(n)$ 对所有 $n \ge k$ 为真）留作练习。
+
+再看一个例子：令 $P$ 为性质“是一个或多个素数的乘积”。素数是指任何只能被 $1$ 和自身整除的数 $p > 1$（按约定，单个素数也算作素数的乘积）。$0$ 和 $1$ 都不是素数，故 $P(n)$ 对 $0$ 和 $1$ 不成立。但每个 $\ge 2$ 的数都是素数的乘积。我们用强归纳法来证明它。
+
+本例中的归纳基础是 $P(2)$。而 $2$ 是素数，故是素数的乘积。对于归纳步骤，我们需要对任意 $n > 2$ 证明 $P(n)$，且在证明中允许假定只要 $2 \le m < n$ 就有 $P(m)$。现在 $n$ 要么是素数，要么不是。若它是素数，则它是单个素数（自身）的乘积，无需再证。否则它不是素数：那么它能被某个既非 $1$ 又非 $n$ 自身的数 $m_1$ 整除，换言之，存在 $m_1$ 和 $m_2$ 使得 $n = m_1 \cdot m_2$。显然 $m_1$ 和 $m_2$ 均满足 $< n$ 且 $\ge 2$（因为两者都不等于 $n$、$0$ 或 $1$）。我们被允许假定 $P$ 对任何满足 $2 \le m < n$ 的数 $m$ 成立，从而特别地对 $m_1$ 和 $m_2$ 成立。因此，由归纳假设，$m_1$ 和 $m_2$ 都是素数的乘积。但这样一来 $n = m_1 \cdot m_2$ 也是素数的乘积。故在第二种情形下 $P(n)$ 亦成立。
+
+上面我们已经看到，在一般情形下，$(0)$ 与 $(n^*)$ 共同保证了 $P(n)$ 对所有 $n$ 为真。还有另一种理解方式，它基于自然数不存在无穷递减序列这一事实。假设归纳步骤的证明只涉及一个 $m_1 < n$。任取 $n$，$(n^*)$ 的证明表明只要 $P(m_1)$ 为真，$P(n)$ 就为真。现在将 $(n^*)$ 的证明应用于 $P(m_1)$ 而非 $P(n)$：只要对某个 $m_2 < m_1$ 有 $P(m_2)$ 为真，$P(m_1)$ 就为真。不断重复这一过程，我们得到一个递减数列 $n > m_1 > m_2 > \dots$。而在自然数中——这是关键所在——任何这样的序列最终必然终止于 $0$，即某个 $m_k = 0$。但 $(0)$ 确立了 $P(0)$，即 $P(m_k)$。既然我们有一串条件式“若 $P(m_k)$ 则 $P(m_{k-1})$”，$\dots$，“若 $P(m_2)$ 则 $P(m_1)$”，“若 $P(m_1)$ 则 $P(n)$”，我们就得到了 $P(n)$ 的真理性。
+
+如果 $(n^*)$ 的证明不是仅依赖一个 $m_1 < n$ 而是依赖多个，那么我们得到的不是一条递减数列，而是多条；但每一条最终都必然抵达 $0$，而归纳基础及相应的条件式链条最终仍表明 $P(n)$ 必为真。
+
+下面考察归纳法的另一类应用：这次不是应用于数的纯算术性质，而是应用于其他类型对象的性质。回顾公式是由命题变元通过定义~\ref{def:2.2} 的归纳条款生成的表达式。假设命题变元自身是在第 1 阶段生成的，由它们通过归纳条款得到的一切公式是在第 2 阶段生成的，第 3 阶段的公式是指此前未生成、但可由前两个阶段生成的公式通过归纳条款生成的公式，依此类推。显然，一个表达式是公式，当且仅当它在某个阶段 $n$ 生成。现在，如果我们想证明所有公式都具有某种性质 $Q$，该如何运用归纳法？我们可以对所有 $n \ge 1$ 证明以下性质 $P$ 为真：“$Q$ 对第 $n$ 阶段生成的所有公式都成立”。既然每个公式都在某个阶段 $n$ 生成，这就证明了 $Q$ 对所有公式都成立。
+
+例如，所有公式都具有如下性质：左括号与右括号的个数总是相等。令此性质为 $Q$，则 $P(n)$ 为：“第 $n$ 阶段生成的所有公式都具有性质 $Q$”。这如今是一个关于自然数的性质，因而可以使用归纳法。
+\begin{description}
+  \item[归纳基础] $P(1)$ 是“第 1 阶段生成的所有公式都具有相同数量的左括号和右括号”。这显然为真，因为第 1 阶段生成的公式恰好是全部命题变元，它们有 $0$ 个左括号和 $0$ 个右括号。
+  \item[归纳假设] 在任意满足 $1 \le m < n$ 的阶段 $m$ 生成的所有公式都具有相同数量的左括号和右括号。
+  \item[归纳步骤] 现在我们要证明第 $n$ 阶段生成的所有公式都具有相同数量的左括号和右括号。第 $n$ 阶段生成的公式必为 $\neg A$、$(A \vee B)$、$(A \wedge B)$ 或 $(A \supset B)$ 之一，其中 $A$ 和 $B$ 是在某个 $< n$ 的阶段生成的公式。由归纳假设，$A$ 中左右括号个数相等，$B$ 中左右括号个数也相等。但这样一来，以 $(A \wedge B)$ 为例，其左括号个数等于 $1$ 加上 $A$ 中左括号个数与 $B$ 中左括号个数之和；由归纳假设，这等于 $1$ 加上 $A$ 和 $B$ 中右括号个数之和，即 $(A \wedge B)$ 中的右括号个数。
+\end{description}
+
+\begin{problem}\label{prob:2.14}
+\begin{description}
+  \item[E1.] 用归纳法证明：对所有 $n \ge 1$，$1 + 3 + 5 + \dots + (2n-1) = n^2$。
+  \item[E2.] 用归纳法证明：对所有 $n \ge 2$，$(1 - 1/2)(1 - 1/3)\dots(1 - 1/n) = 1/n$。
+\end{description}
+\end{problem}
+
+\begin{problem}\label{prob:2.15}
+我们归纳地定义项类 $T$ 如下。设 $a, b$ 为个体常元，$+$ 与 $\times$ 为二元函数符号。
+\begin{enumerate}
+  \item 基础：$a, b$ 是 $T$ 中的项。
+  \item 归纳条款：若 $t_1$ 和 $t_2$ 属于 $T$，则 $(t_1 + t_2)$ 和 $(t_1 \times t_2)$ 也属于 $T$。
+\end{enumerate}
+现在定义 $T$ 中项的\textbf{指称}（denotation）概念：
+\begin{enumerate}
+  \item 基础：$a$ 和 $b$ 的指称为 $0$ 或 $1$。
+  \item 归纳条款：若 $t_1$ 的指称为 $k_1$，$t_2$ 的指称为 $k_2$，则 $(t_1 + t_2)$ 的指称除 $k_1$ 和 $k_2$ 均为 $0$ 时为 $0$ 外，其余情形均为 $1$；而 $(t_1 \times t_2)$ 的指称当且仅当 $k_1$ 和 $k_2$ 均为 $1$ 时为 $1$，否则为 $0$。
+\end{enumerate}
+再对任意项 $t \in T$ 定义函数 $\mathrm{deg}(t)$：
+\begin{enumerate}
+  \item 基础：若 $t$ 为 $a$ 或 $b$，则 $\mathrm{deg}(t) = 0$。
+  \item 归纳条款：若 $t$ 为 $(t_1 + t_2)$ 或 $(t_1 \times t_2)$，则 $\mathrm{deg}(t) = \mathrm{deg}(t_1) + \mathrm{deg}(t_2) + 1$。
+\end{enumerate}
+\begin{description}
+  \item[E1.] 用归纳法证明：$T$ 中的每个项都包含奇数个符号。
+  \item[E2.] 用归纳法证明如下陈述：对所有 $t \in T$，对所有 $n \in \mathbb{N}$，若 $\mathrm{deg}(t) = n$，则每当 $a$ 和 $b$ 的指称均为 $0$ 时，$t$ 的指称也为 $0$。
+\end{description}
+\end{problem}
+
+\section{演绎定理}
+\label{sec:2.8}
+
+演绎定理解释了为什么在演算中证明一个条件式时，可以将该条件式的前件作为假定前提来推导其后件。这正是我们在证明习题~\ref{prob:2.7} 的结论时所渴望使用的推理手法。然而，在运用这种推导策略之前，我们必须先为它提供正当性证明。
+
+\begin{theorem}\label{thm:2.16}
+若 $\Gamma, A \vdash B$，则 $\Gamma \vdash A \supset B$。
+\end{theorem}
+
+\begin{proof}
+该结果的证明将对序列 $B_1, \dots, B_n$（即 $B = B_n$ 从 $\Gamma \cup \{A\}$ 出发的推导）的长度作归纳。\footnote{此处 $\{A\}$ 表示包含公式 $A$ 的集合，不要与我们为提高公式可读性而使用的花括号相混淆。}尽管我们要证明的是关于所有推导的性质，但证明是对推导的一种\textbf{度量}——即其长度（序列 $B_1, \dots, B_n$ 中公式的个数 $n$）——施以归纳。如果你想把这一证明理解为对所有 $n \ge 1$ 证明某性质 $P(n)$，可以将 $P(n)$ 视作：
+\begin{quote}
+对每一个从 $\Gamma \cup \{A\}$ 出发、长度为 $n$ 的 $B$ 的推导，都存在一个从 $\Gamma$ 出发的 $A \supset B$ 的推导。
+\end{quote}
+为了应用归纳原理，我们必须证明 $P(1)$（归纳基础），以及对任意 $n > 1$，若对所有 $m < n$ 都有 $P(m)$，则有 $P(n)$（归纳步骤）。换言之，我们证明：若 $B$ 有一个从 $\Gamma \cup \{A\}$ 出发、长度为 $1$ 的推导（此时 $B_1 = B$），则结论成立；接着假定结论对所有长度 $m < n$ 的推导成立，并证明它对任意长度为 $n$ 的推导也成立。
+
+\textbf{归纳基础}：在基础情形中，推导的长度为 $1$，即 $n = 1$。有两种子情形：
+\begin{description}
+  \item[情形 1] $B$ 是一条公理。已知 $\Gamma \cup \{A\} \vdash B$，我们需要证明 $\Gamma \vdash A \supset B$：
+  \begin{center}
+  \begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+  1. & $\vdash B$ & （公理） \\
+  2. & $\vdash A \supset B$ & （习题~\ref{prob:2.7} E5） \\
+  3. & $\Gamma \vdash A \supset B$ & （单调性）
+  \end{tabular}
+  \end{center}
+  \item[情形 2] $B \in \Gamma \cup \{A\}$。这里又分两种子情形：
+  \begin{itemize}
+    \item \textbf{情形 2a}：$A = B$。
+    \begin{center}
+    \begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+    1. & $\vdash A \supset A$ & （习题~\ref{prob:2.7} E2） \\
+    2. & $\Gamma \vdash A \supset A$ & （单调性）
+    \end{tabular}
+    \end{center}
+    由于假设 $A = B$，这就是所求结果。
+    \item \textbf{情形 2b}：$A \neq B$。
+    \begin{center}
+    \begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+    1. & $\Gamma \vdash B$ & （$B \in \Gamma$） \\
+    2. & $\vdash B \supset (A \supset B)$ & （公理 PL5） \\
+    3. & $\Gamma \vdash A \supset B$ & （\textsc{mp} 1, 2）
+    \end{tabular}
+    \end{center}
+    这同样是所求结果。
+  \end{itemize}
+\end{description}
+注意，尽管我们是对长度为 $1$ 的 $B$ 的推导给出上述论证，所确立的结论其实更一般：若有一个长度为 $n$ 的 $B$ 的推导，而 $B_i$（$i < n$）是公理或属于 $\Gamma$，则我们自动知道只要 $\Gamma \cup \{A\} \vdash B_i$ 就有 $\Gamma \vdash A \supset B_i$。我们将在归纳步骤中利用这一点。
+
+\textbf{归纳假设}：对于每一个从 $\Gamma \cup \{A\}$ 出发、长度 $j < n$ 的 $B$ 的推导，都存在一个从 $\Gamma$ 出发的 $A \supset B$ 的推导。
+
+\textbf{归纳步骤}：假定 $\Gamma \cup \{A\} \vdash B$，其中 $B_1, \dots, B_n$ 是 $B$（$= B_n$）的推导。即对每个 $j \le n$，$B_j$ 要么是公理，要么是 $\Gamma \cup \{A\}$ 中的句子，要么存在 $i, k < j$ 使得 $B_k = B_i \supset B_j$（即 $B_j$ 由前面的公式 $B_i$ 和 $B_k$ 经肯定前件式得出）。
+
+现在考察 $B_n$：若 $B_n$ 是公理或 $\Gamma \cup \{A\}$ 中的公式，则直接套用基础情形的论证即可得到所求结论。因此，唯一有趣的情形是 $B_n$ 由前面的公式 $B_i, B_k$（$i, k < n$）经肯定前件式得出。不失一般性，设 $i < k$，则 $B_k$ 形如 $B_i \supset B_n$。显然
+\[
+  B_1, \dots, B_i \qquad \text{与} \qquad B_1, \dots, B_k = (B_i \supset B_n)
+\]
+分别是 $B_i$ 与 $B_k = B_i \supset B_n$ 从 $\Gamma \cup \{A\}$ 出发的推导。它们的长度分别为 $i$ 和 $k$，均 $< n$。因此归纳假设适用于它们，于是我们有
+\[
+  \Gamma \vdash A \supset B_i \qquad \text{与} \qquad \Gamma \vdash A \supset (B_i \supset B_n)。
+\]
+在定理~\ref{thm:2.8} 中我们已证明，在所有演算中都有
+\[
+  \vdash [A \supset (B_i \supset B_n)] \supset [(A \supset B_i) \supset (A \supset B_n)]。
+\]
+由于 $\Gamma \vdash A \supset (B_i \supset B_n)$，经 \textsc{mp} 得
+\[
+  \Gamma \vdash (A \supset B_i) \supset (A \supset B_n)。
+\]
+又因为 $\Gamma \vdash A \supset B_i$，再应用一次肯定前件式即得 $\Gamma \vdash A \supset B_n$。
+\end{proof}
+
+演绎定理的逆命题当然也成立：只需应用一次肯定前件式即可。假设 $\Gamma \vdash A \supset B$。在该推导末尾添上公式 $A$ 和 $B$，其中 $B$ 由前两行经 \textsc{mp} 得出；所得公式序列就是 $B$ 从 $\Gamma \cup \{A\}$ 出发的推导（或者注意到 $A \vdash A$ 后直接应用命题~\ref{prop:2.10}）。
+
+一个例子就足以说明，现在证明条件式定理变得容易多了。假设我们要证明
+\[
+  [A \wedge ((A \wedge B) \supset C)] \supset (B \supset C)。
+\]
+先通过如下推导得出 $\{A \wedge ((A \wedge B) \supset C)\} \cup \{B\} \vdash C$：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $A \wedge ((A \wedge B) \supset C)$ & （假设） \\
+2. & $B$ & （假设） \\
+3. & $\vdash [A \wedge ((A \wedge B) \supset C)] \supset A$ & （习题~\ref{prob:2.7} E1） \\
+4. & $(1) \vdash A$ & （\textsc{mp} 1, 3） \\
+5. & $\vdash [A \wedge ((A \wedge B) \supset C)] \supset [(A \wedge B) \supset C]$ & （习题~\ref{prob:2.7} E3） \\
+6. & $(1) \vdash (A \wedge B) \supset C$ & （\textsc{mp} 1, 5） \\
+7. & $(1),(2) \vdash A \wedge B$ & （$\wedge\textsc{intro}$ 2, 4） \\
+8. & $(1),(2) \vdash C$ & （\textsc{mp} 6, 7）
+\end{tabular}
+\end{center}
+请注意第 1 行和第 2 行前面没有 $\vdash$：它们是假设，而不是定理。我们在十字转门符号 $\vdash$ 的左侧标出该行用到了哪些假设。例如，第 4 行由第 1、3 行证出，而第 3 行是定理，未使用任何假设。
+
+由此我们确立了 $\{A \wedge ((A \wedge B) \supset C)\} \cup \{B\} \vdash C$。应用一次演绎定理，我们知道存在从假设 $A \wedge ((A \wedge B) \supset C)$ 到 $B \supset C$ 的推导；再应用一次演绎定理，便知可以无假设地推导出
+\[
+  [A \wedge ((A \wedge B) \supset C)] \supset (B \supset C)。
+\]
+我们也可以不必用文字叙述这两次应用演绎定理的过程，而是直接把推导续写如下：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+8. & $(1),(2) \vdash C$ & （\textsc{mp} 6, 7） \\
+9. & $(1) \vdash B \supset C$ & （演绎定理） \\
+10. & $\vdash [A \wedge ((A \wedge B) \supset C)] \supset (B \supset C)$ & （演绎定理）
+\end{tabular}
+\end{center}
+
+\begin{problem}\label{prob:2.17}
+使用演绎定理，在 $\mathbf{M}_0$ 中证明以下各条：
+\begin{description}
+  \item[E1.] $\vdash [A \supset (B \supset C)] \supset [B \supset (A \supset C)]$ \hfill $[2.271]$\\
+  提示：使用假设 $A \supset (B \supset C)$、$B$ 和 $A$。
+  \item[E2.] $\vdash A \supset \{C \supset [(A \wedge B) \supset C]\}$ \hfill $[2.28]$
+  \item[E3.] $\vdash A \supset \{B \supset [A \supset (C \supset B)]\}$ \hfill $[2.281]$
+  \item[E4.] $\vdash (A \supset B) \supset [(B \supset C) \supset (A \supset C)]$ \hfill $[2.29]$
+  \item[E5.] $\vdash (B \supset C) \supset [(A \supset B) \supset (A \supset C)]$ \hfill $[2.291]$
+\end{description}
+\end{problem}
+
+\section{将推导视作树}
+\label{sec:2.9}
+
+前面我们说过，可以把公式 $A$ 的构造看作一棵树，其节点标有参与构造 $A$ 的各公式，而 $A$ 本身位于树根。树同样适合用来表示推导。在这种表示中，树根是将要推导的公式，每个节点要么是末端节点（叶节点），要么是连接两条分支的节点。每个叶节点标有一条公理或一个假设；每个非叶节点标有其上方两个节点所标公式经肯定前件式得出的结论。我们很快将看到如何把线性推导改写为这种“树形”表示。
+
+如何以树的形式表示推导？树由节点以及连接节点的线段（称为边，edges）组成，每个节点关联着一个公式。在图论中，树被形式地定义为无圈的简单连通图，其中图是一个有序对 $\langle V, E \rangle$，由顶点（或节点）集合 $V$ 和连接节点的“边”集合 $E$（严格来说是顶点的有序对集合）组成。就我们的目的而言，无需展开这一定义的数学细节。
+
+只需指出：一个推导可以表示为这样一棵树，推导的终公式位于树的底部，而初始节点是推导的公理（或假设）。肯定前件式的一次应用将树中的两个节点连接为一个作为该推理结论的单一公式，例如：
+\[
+  \infer{B \supset A}{A & A \supset (B \supset A)}
+\]
+
+与我们之前研究的线性公理化推导不同，在推导的树形表示中，对同一个公式的每一次使用都需要该公式的一个独立推导。例如考虑如下公理化推导：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $A \supset B$ & （假设） \\
+2. & $(A \supset B) \supset [C \supset ((A \supset B) \supset D)]$ & （假设） \\
+3. & $C$ & （假设） \\
+4. & $(1),(2) \vdash C \supset ((A \supset B) \supset D)$ & （\textsc{mp} 1, 2） \\
+5. & $(1),(2),(3) \vdash (A \supset B) \supset D$ & （\textsc{mp} 3, 4） \\
+6. & $(1),(2),(3) \vdash D$ & （\textsc{mp} 1, 5）
+\end{tabular}
+\end{center}
+在树形表示中，对第 (1) 行的两次援引需要树中的两个不同叶节点：
+\[
+  \infer{D}{
+    \infer{(A \supset B) \supset D}{
+      \infer{C \supset ((A \supset B) \supset D)}{
+        \boxed{A \supset B} & (A \supset B) \supset [C \supset ((A \supset B) \supset D)]
+      }
+      & C
+    }
+    & \boxed{A \supset B}
+  }
+\]
+我们将 $A \supset B$ 加上方框，以强调必须用不同的节点标出对 $A \supset B$ 的重复使用（在线性公理化推导中对应于两次援引第 1 行）。不过，证明 $D$ 所需的前提或假设集合保持不变。更形式化地，我们可以归纳地定义“$\delta$ 是 $E$ 从假设集 $\Delta$ 出发的推导”如下：
+\begin{enumerate}
+  \item \textbf{基础}：若 $E$ 是公理，则 $E$ 是 $E$ 从空假设集 $\Delta$ 出发的推导。若 $E$ 是假设，则 $E$ 是 $E$ 从 $\{E\}$ 出发的推导。
+  \item \textbf{归纳条款}：设 $\delta_1$ 是 $A$ 从假设集 $\Delta_1$ 出发的推导，$\delta_2$ 是 $A \supset B$ 从假设集 $\Delta_2$ 出发的推导。则
+  \[
+    \delta = \left\{\;
+    \infer[\textsc{mp}]{B}{
+      \subderiv{\Delta_1}{\delta_1}{A} &
+      \subderiv{\Delta_2}{\delta_2}{A \supset B}
+    }
+    \right.
+  \]
+  是 $B$ 从 $\Delta_1 \cup \Delta_2$ 出发的推导。
+\end{enumerate}
+
+若我们（从顶向下）重温前面的例子，则 $A \supset B$ 是从 $\{A \supset B\}$ 出发的推导，$(A \supset B) \supset [C \supset ((A \supset B) \supset D)]$ 是从 $\{(A \supset B) \supset [C \supset ((A \supset B) \supset D)]\}$ 出发的推导。于是
+\[
+  \infer[\textsc{mp}]{C \supset ((A \supset B) \supset D)}{A \supset B & (A \supset B) \supset [C \supset ((A \supset B) \supset D)]}
+\]
+是 $C \supset ((A \supset B) \supset D)$ 从 $\Delta_1 \cup \Delta_2$ 出发的推导，其中
+\[
+  \Delta_1 = \{A \supset B\}, \qquad \Delta_2 = \{(A \supset B) \supset [C \supset ((A \supset B) \supset D)]\}。
+\]
+按此方式归纳推进，我们看到最终的树形推导是 $D$ 从 $\Delta_1 \cup \Delta_2 \cup \Delta_3 \cup \Delta_4$ 出发的推导，其中 $\Delta_3 = \{C\}$ 且 $\Delta_4 = \{A \supset B\}$。由于 $\Delta_1 = \Delta_4$，该推导正是 $D$ 从前提集 $\{A \supset B,\; (A \supset B) \supset [C \supset ((A \supset B) \supset D)],\; C\}$ 出发的推导，这当然与预期完全一致。当我们有一个 $E$ 从空前提集出发的推导时，就称 $E$ 是一个定理。
+
+你会注意到，公理与假设总是作为树的叶节点（末端节点）出现（根节点本身成为叶节点的情形除外）。
+
+
+\section{否定}
+\label{sec:2.10}
+
+回顾直觉主义演算 $\mathbf{J}_0$ 包含极小演算 $\mathbf{M}_0$ 所没有的公理 PL11：
+\[
+  \neg A \supset (A \supset B)，
+\]
+而 $\mathbf{K}_0$ 则是在 $\mathbf{J}_0$ 中加入公理 PL12 得到的：
+\[
+  \neg\neg A \supset A。
+\]
+在本节中，我们将更深入地把握这些不同系统中各自成立的原理。
+
+\subsection{\texorpdfstring{$\mathbf{M}_0$、$\mathbf{J}_0$ 与 $\mathbf{K}_0$}{M0、J0 与 K0} 的非形式解释}
+\label{sec:2.10.1}
+
+演算 $\mathbf{J}_0$ 和 $\mathbf{M}_0$ 分别由海廷（Heyting, 1930）和约翰松（Johansson, 1937）首次提出。$\mathbf{J}_0$ 可以看作仅吸纳了经典逻辑中直觉主义有效的那些原理。经典逻辑在弗雷格（Frege, 1879）以及怀特海与罗素（Whitehead and Russell, 1910–1913）的著作中得以系统化。经典逻辑的命题部分在很大程度上由公理 $\neg\neg A \supset A$ 所刻画，或者（在 $\mathbf{J}_0$ 之上）等价地由公理 $A \vee \neg A$ 所刻画。这些原理对应于经典逻辑背后的直观解释：命题的真假独立于认识主体，且每个命题非真即假（二值原则，bivalence）。这些假定随后被编码为各联结词的真值表，规定若命题 $A$ 为真（分别地，为假），则 $\neg A$ 为假（分别地，为真）。因此，$A \vee \neg A$ 恒为真，因为在 $\vee$ 的经典解释下，$A$ 为真与 $\neg A$ 为真必居其一，从而该析取式必然成立。
+
+海廷在 1933 年致奥斯卡·贝克尔（Oskar Becker）的信中写道（见 Troelstra, 1990），他是逐条检视《数学原理》的公理、检验哪些公理在逻辑联结词和量词的直觉主义解释下依然有效，从而找到直觉主义逻辑的公理化的。此处我们不打算对联结词的直觉主义解释作精确阐述（这在某种程度上至今仍有争论）。\footnote{Heyting (1956) 与 Dummett (2000) 给出了更详尽的论述；关于直觉主义逻辑历史发展的讨论，见 van Atten (2017)。}不过，其基本直觉在于：逻辑联结词表达的是认识主体对某些构造（constructions）的成功实施。例如，断言 $A \wedge B$ 正确，就是断言我们拥有 $A$ 的一个成功构造（即证明）以及 $B$ 的一个成功构造（即证明）。明确界定此类构造（或证明）究竟是什么，对于从基础上理解直觉主义至关重要，但此处无需解决这一问题。
+
+对我们而言更重要的是指出：通过将正确性（或“真”）的概念与认识主体成功实施构造联系起来，联结词的含义与经典情形相比发生了深刻变化。例如，直觉主义否定 $\neg A$ 被解释为：我们拥有（或能有效地找到）一种方法，能将 $A$ 的每一个构造（证明）转化为某个矛盾陈述（例如 $0 = 1$）的构造（证明）。直觉主义析取 $A \vee B$ 意味着：我们拥有（或能有效地找到）$A$ 的一个构造（证明），或者 $B$ 的一个构造（证明）。
+
+现在考察 $A \vee \neg A$。在上述解释下，一般而言，我们既未必拥有 $A$ 的构造（证明），也未必拥有“假定 $A$ 导致矛盾”的构造（证明），更没有任何保证能有效地找到其中之一。正因如此，直觉主义者放弃了排中律。
+
+通过将联结词的含义紧密绑定于特定构造或证明的实施，直觉主义者拒绝了独立于认识主体的经典真理观（经典逻辑中排中律的解释正是建立在这种真理观之上），而是将“真”系于认识主体。但这样一来，命题的二值性便不复存在，因为对任意命题 $A$，并不保证我们拥有 $A$ 的证明或“假定 $A$ 导致矛盾”的证明。\footnote{为行文简便，我们暂不讨论二值原则与排中律之间的关系。近来的超赋值语义学研究表明，即使二值原则失效，排中律（$A \vee \neg A$）仍可成立。就我们的目的而言，只需注意到经典逻辑中的排中律通常以二值原则（即每个命题非真即假这一语义主张）为依据即可。}
+
+因此，刻画直觉主义否定的一种方式如下：我们引入一个新符号 $\bot$，用来充当任意矛盾。\footnote{根岑使用的是 $\curlywedge$，但如今 $\bot$ 已成为标准符号。}在句法上，$\bot$ 是一个原子公式。于是我们可以将 $\neg A$ 视作等价于 $A \supset \bot$。这样，$A \vee \neg A$ 在直觉主义下就读作 $A \vee (A \supset \bot)$。但这预设了一种对 $\supset$ 的理解，它不能是真值表所给出的标准理解。在直觉主义下，$A \supset B$ 意味着我们拥有一种方法，能将 $A$ 的每一个证明转化为 $B$ 的有效证明。你可以自行验证，在刚刚给出的解释下，$\mathbf{J}_0$ 的公理确实都是正确的，而 $A \vee \neg A$ 则不能在直觉主义意义下被接受为正确。
+
+放弃排中律对通常理解下的经典数学具有严重后果。例如，贯彻直觉主义对排中律的限制，会导致放弃数学和日常推理中常用的标准推理模式。其中之一就是“归谬法”（reductio ad absurdum）。假设我们想证明 $A$。在经典逻辑中，我们可以假定 $\neg A$ 并表明该假定导致矛盾，即 $\neg A \supset \bot$。按照直觉主义解读，这意味着 $\neg\neg A$。但经典数学家接着由 $\neg\neg A$ 推出 $A$，从而使用了双重否定消去律（在以 $\mathbf{J}_0$ 为背景理论时，它等价于 $A \vee \neg A$）。因此，在直觉主义的限制下，归谬法行不通。直觉主义者接受如下原理：若由 $A$ 推出矛盾，则 $\neg A$（这仅仅体现否定的定义）；但从 $\neg A \supset \bot$ 推出 $A$ 这种形式的归谬法在直觉主义下是无效的。
+
+极小逻辑由约翰松作为直觉主义逻辑的限制而提出。在极小逻辑中，人们接受除 $\neg A \supset (A \supset B)$ 之外的所有直觉主义原理。在直觉主义下，该原理表示我们可以把“$A$ 导致矛盾”的每一个证明转化为“将 $A$ 的证明转化为 $B$ 的证明”的证明。在经典逻辑中，该原理等价于“由假得一切”（ex falso quodlibet），即由任何矛盾可以推出任何命题。初学经典逻辑的学生往往觉得这一原理难以接受，但在看到它确实由经典逻辑后承的定义推出后，或许会勉强接受。甚至在直觉主义者内部，该原理的可接受性也曾引发分歧（见 van Atten, 2017），因此约翰松转而探索不预设该原理的演算也就不足为奇了。
+
+“极小逻辑”之名源于这样一个事实：它尊重 $\supset, \wedge, \vee$ 的直觉主义含义，仅添加与这些联结词的直觉主义解释相容的任何极小否定概念都应当接受的否定公理。这种极小否定概念与直觉主义共享“将 $\neg A$ 定义为 $A \supset \bot$”的做法。然而，在极小逻辑中，我们把 $\bot$ 看作一个命题变元（见 Johansson, 1937, p.~130）。当否定被赋予如此淡化的含义时，极小演算的公理 PL10 变为：
+\[
+  [(A \supset B) \wedge (A \supset (B \supset \bot))] \supset (A \supset \bot)。
+\]
+但请注意，这个公式本身即可由公理 PL1–PL9 推导出来。要想恢复完整的直觉主义逻辑，还需要把 $\bot \supset B$ 作为额外假设加入。在直觉主义逻辑中，这一原理是可接受的；但极小逻辑学者并不把 $\bot$ 解释为直觉主义意义上的“矛盾”，而是像对待命题变元一样对待它。在这种解释下，就没有理由接受 $\bot \supset B$，正如没有理由接受 $p_5 \supset B$ 一样。换言之，若不把 $\bot$ 解释为“完全意义上的”矛盾，就无法得到直觉主义原理
+\[
+  \neg A \supset (A \supset B)。
+\]
+因为公式
+\[
+  (A \supset \bot) \supset (A \supset B)
+\]
+仅在假定 $\bot \supset B$ 的前提下才能利用条件式逻辑得到；而当 $\bot$ 只是充当命题变元时，后一原理并无说服力。\footnote{刻画极小否定的另一种方法是用 $\neg$ 将 $\bot$ 定义为 $\neg p \wedge \neg\neg p$ 的简写。该定义不依赖于命题变元 $p$（因为在极小逻辑中 $\neg p \wedge \neg\neg p$ 等价于 $\neg q \wedge \neg\neg q$；见 Johansson, 1937, p.~129）。}
+
+\subsection{极小逻辑}
+\label{sec:2.10.2}
+
+$\mathbf{M}_0$ 比 $\mathbf{J}_0$ 更弱。公理 PL11，即 $\neg A \supset (A \supset B)$，是 $\mathbf{J}_0$ 的公理，但不是 $\mathbf{M}_0$ 的公理，也无法由 $\mathbf{M}_0$ 的其他公理证明。另一个在 $\mathbf{J}_0$ 中可证但在 $\mathbf{M}_0$ 中不可证的公式是 $(A \wedge \neg A) \supset B$。我们将在第~\ref{sec:2.11}~节用解释法证明这一点，并在原书推论 4.49 中给出证明论证明。
+
+尽管比 $\mathbf{J}_0$ 更弱，$\mathbf{M}_0$ 仍然能证明大量关于否定的重要性质（它们随之自动成为 $\mathbf{J}_0$ 和 $\mathbf{K}_0$ 的定理）。
+
+\begin{problem}\label{prob:2.18}
+在 $\mathbf{M}_0$ 中证明：
+\begin{description}
+  \item[E1.] $\vdash \neg(A \wedge \neg A)$ \hfill $[4.13]$
+  \item[E2.] $\vdash (A \supset B) \supset (\neg B \supset \neg A)$ \hfill $[4.2]$
+  \item[E3.] $\vdash (A \supset B) \supset (\neg\neg A \supset \neg\neg B)$ \hfill $[4.22]$
+  \item[E4.] $\vdash (A \supset \neg B) \supset (B \supset \neg A)$ \hfill $[4.21]$
+  \item[E5.] $\vdash A \supset \neg\neg A$ \hfill $[4.3]$
+  \item[E6.] $\vdash \neg A \supset \neg\neg\neg A$ \hfill $[4.31]$
+  \item[E7.] $\vdash \neg\neg\neg A \supset \neg A$ \hfill $[4.32]$
+  \item[E8.] $\vdash \neg A \supset (A \supset \neg B)$ \hfill $[4.4]$
+  \item[E9.] $\vdash \neg\neg(A \wedge B) \supset (\neg\neg A \wedge \neg\neg B)$ \hfill $[4.61]$
+  \item[E10.] $\vdash \neg\neg(A \vee \neg A)$ \hfill $[4.8]$
+  \item[E11.] $\vdash (A \supset B) \supset \neg(A \wedge \neg B)$ \hfill $[4.9]$
+  \item[E12.] $\vdash (A \wedge B) \supset \neg(\neg A \vee \neg B)$ \hfill $[4.92]$
+\end{description}
+提示见原书附录 D.2。你可以使用演绎定理。
+\end{problem}
+
+以下关于双重否定的关键性质在给出经典算术到直觉主义算术的翻译时将派上用场。
+
+\begin{lemma}\label{lem:2.19}
+假设 $\vdash_{\mathbf{M}_0} \neg\neg A \supset A$ 且 $\vdash_{\mathbf{M}_0} \neg\neg B \supset B$。则：
+\begin{enumerate}
+  \item $\vdash_{\mathbf{M}_0} \neg\neg(A \wedge B) \supset (A \wedge B)$
+  \item $\vdash_{\mathbf{M}_0} \neg\neg(A \supset B) \supset (A \supset B)$
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+我们证明 (1)，将 (2) 留作习题。我们当然会使用演绎定理。
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash \neg\neg A \supset A$ & （假定） \\
+2. & $\vdash \neg\neg B \supset B$ & （假定） \\
+3. & $\neg\neg(A \wedge B)$ & （假设） \\
+4. & $\vdash \neg\neg(A \wedge B) \supset (\neg\neg A \wedge \neg\neg B)$ & （习题~\ref{prob:2.18} E9） \\
+5. & $(3) \vdash \neg\neg A \wedge \neg\neg B$ & （\textsc{mp} 3, 4） \\
+6. & $\vdash (\neg\neg A \wedge \neg\neg B) \supset \neg\neg A$ & （习题~\ref{prob:2.7} E1） \\
+7. & $(3) \vdash \neg\neg A$ & （\textsc{mp} 5, 6） \\
+8. & $\vdash (\neg\neg A \wedge \neg\neg B) \supset (\neg\neg B \wedge \neg\neg A)$ & （公理 PL2） \\
+9. & $(3) \vdash \neg\neg B \wedge \neg\neg A$ & （\textsc{mp} 5, 8） \\
+10. & $\vdash (\neg\neg B \wedge \neg\neg A) \supset \neg\neg B$ & （习题~\ref{prob:2.7} E1） \\
+11. & $(3) \vdash \neg\neg B$ & （\textsc{mp} 9, 10） \\
+12. & $(3) \vdash A$ & （\textsc{mp} 1, 7） \\
+13. & $(3) \vdash B$ & （\textsc{mp} 2, 11） \\
+14. & $(3) \vdash A \wedge B$ & （$\wedge\textsc{intro}$ 12, 13）
+\end{tabular}
+\end{center}
+在上面，第 1 行和第 2 行应被视为由假定存在的两个推导的结果。第 3 行是一个真正的假设，因此整个推导是从 $\neg\neg(A \wedge B)$ 出发对 $A \wedge B$ 的推导。应用演绎定理，我们即可得出
+\[
+  \vdash_{\mathbf{M}_0} \neg\neg(A \wedge B) \supset (A \wedge B)。\qedhere
+\]
+\end{proof}
+
+\begin{problem}\label{prob:2.20}
+证明引理~\ref{lem:2.19}(2)。
+\end{problem}
+
+\subsection{从直觉主义逻辑到经典逻辑}
+\label{sec:2.10.3}
+
+系统 $\mathbf{J}_0$ 与 $\mathbf{K}_0$ 的区别在于 $\mathbf{K}_0$ 包含公理 PL12，即 $\neg\neg A \supset A$。将该图式加入 $\mathbf{J}_0$ 后，我们便能证明刻画经典演算的排中律。
+
+现在我们证明 $\vdash_{\mathbf{K}_0} A \vee \neg A$。对任意 $A$，$\neg\neg A \supset A$ 是 $\mathbf{K}_0$ 的定理。特别地，用 $A \vee \neg A$ 代入 $A$，有：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash \neg\neg(A \vee \neg A) \supset (A \vee \neg A)$ & （公理 PL12） \\
+2. & $\vdash \neg\neg(A \vee \neg A)$ & （习题~\ref{prob:2.18} E10） \\
+3. & $\vdash A \vee \neg A$ & （\textsc{mp} 1, 2）
+\end{tabular}
+\end{center}
+
+$\mathbf{J}_0$ 弱于 $\mathbf{K}_0$ 这一事实，也可以从联结词之间某些标准等价式（在 $\mathbf{K}_0$ 中成立）在 $\mathbf{J}_0$ 中失效看出来。例如，在 $\mathbf{J}_0$ 中有
+\begin{align*}
+  &\vdash_{\mathbf{J}_0} (A \vee B) \supset \neg(\neg A \wedge \neg B) \\
+  &\vdash_{\mathbf{J}_0} (A \wedge B) \supset \neg(\neg A \vee \neg B)
+\end{align*}
+但其逆命题不成立，它们仅在 $\mathbf{K}_0$ 中成立：
+\begin{align*}
+  &\vdash_{\mathbf{K}_0} \neg(\neg A \wedge \neg B) \supset (A \vee B) \\
+  &\vdash_{\mathbf{K}_0} \neg(\neg A \vee \neg B) \supset (A \wedge B)
+\end{align*}
+
+\section{独立性}
+\label{sec:2.11}
+
+前文我们笃定地宣称 $\neg A \supset (A \supset B)$ 在 $\mathbf{M}_0$ 中不可证，而 $\neg\neg A \supset A$ 在 $\mathbf{J}_0$ 中不可证。但我们何以得知？本节将介绍一种证明此类结果的技术。这种技术是模型论的（而非证明论的），其核心思想是构造公理系统的解释（或模型），使得这些解释验证所有公理并保持推理规则的有效性，却证伪我们想要证明其独立性的陈述。基本思路是把联结词视作作用于“真值”的函数符号；这些函数符号依照给定的数值表，根据自变量的输入值输出相应的值。
+
+这类系统看起来非常类似于初级逻辑课程中熟悉的真值表，只不过在许多情形下，真值不再只有两个（$0, 1$ 或 $\mathrm{T}, \mathrm{F}$），而是可能多于两个，有时还会有一个以上的真值扮演原真值表中 $\mathrm{T}$（或 $\mathrm{F}$）的角色。正如我们在命题演算中通过给出一个使 $A \vee B$ 为真（$= 0$）而 $A$ 为假（$= 1$）的真值指派（即 $0, 1$）来证明 $A$ 不能由 $A \vee B$ 推出一样，这里我们将使用更复杂的“真值”表来证明某公理图式独立于其他公理：该真值表使后者均为“真”（按我们指定的真值），却使前者为“假”（按我们指定的假值）。把数字 $0$ 指定为“真”、把 $1$（以及后文的 $2$）指定为“假”纯属约定；文献中也常以 $1$ 为“真”、$0$ 为“假”。由于需要证明相对于公理图式的独立性（请记住在 $A \supset (A \wedge A)$ 这样的公理中 $A$ 是图式性的），我们必须检验真值表在命题变元取所有可能值时都使公理图式为真，且 \textsc{mp} 在该真值表中保“真”。
+
+先证明 $\neg A \supset (A \supset B)$ 和 $\neg\neg A \supset A$ 在 $\mathbf{M}_0$ 中不可推导。考虑如下关于 $\supset, \wedge, \vee, \neg$ 的真值表，其中只有两个真值 $(0, 1)$，且 $0$ 扮演“真”的角色（使用二元联结词的真值表时，第一个自变量由最左列给出，第二个自变量由最顶行给出）：
+\begin{center}
+\begin{tabular}{c|cc}
+$\supset$ & 0 & 1 \\ \hline
+0 & 0 & 1 \\
+1 & 0 & 0
+\end{tabular}
+\qquad
+\begin{tabular}{c|cc}
+$\wedge$ & 0 & 1 \\ \hline
+0 & 0 & 1 \\
+1 & 1 & 1
+\end{tabular}
+\qquad
+\begin{tabular}{c|cc}
+$\vee$ & 0 & 1 \\ \hline
+0 & 0 & 0 \\
+1 & 0 & 1
+\end{tabular}
+\qquad
+\begin{tabular}{c|c}
+$\neg$ & \\ \hline
+0 & 0 \\
+1 & 0
+\end{tabular}
+\end{center}
+注意这一解释纯属代数的。\footnote{在此例中，除否定外的所有联结词均按经典逻辑解释。}例如，无论输入是 $0$ 还是 $1$，否定表总是输出 $0$，这当然不符合我们对否定的直觉。但这毫无关系，因为我们只关心是否存在一种把联结词解释为真值上函数的方案，使得那两个命题可以取“假”，而其他公理及其推论只能取“真”。
+
+现在我们可以对证明长度作归纳，证明 $\mathbf{M}_0$ 中每个可证公式都是上述非标准真值表意义下的重言式（无论对命题变元指派何种 $0$ 或 $1$ 的组合，整个公式的值均为 $0$）。若某个公式不具备此性质（在某种指派下取值为 $1$），它就不可能在 $\mathbf{M}_0$ 中推导出来。请你自行验证：在上述真值表下，$\mathbf{M}_0$ 的所有公理恒取值 $0$，且推理规则总是由取值为 $0$ 的公式导向取值为 $0$ 的公式。然而，只要为 $A$ 和 $B$ 指派适当的值，上述两个公式就会取值 $1$。对于第一个公式，令 $A = 0$、$B = 1$，则 $A \supset B$ 取值 $1$，$\neg A$ 取值 $0$，故 $\neg A \supset (A \supset B)$ 取值 $1$。为表明第二个公式可能为“假”，令 $A = 1$，则 $\neg\neg A = 0$，于是 $\neg\neg A \supset A$ 取值 $1$。因此，$\neg A \supset (A \supset B)$ 和 $\neg\neg A \supset A$ 在 $\mathbf{M}_0$ 中均不可证。
+
+由此推论，$(A \wedge \neg A) \supset B$ 在 $\mathbf{M}_0$ 中也不可证。事实上，若 $\vdash_{\mathbf{M}_0} (A \wedge \neg A) \supset B$，则：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash (A \wedge \neg A) \supset B$ & （假定） \\
+2. & $\vdash (\neg A \wedge A) \supset (A \wedge \neg A)$ & （公理 PL2） \\
+3. & $\vdash (\neg A \wedge A) \supset B$ & （$\supset\textsc{trans}$ 1, 2） \\
+4. & $\vdash [(\neg A \wedge A) \supset B] \supset [\neg A \supset (A \supset B)]$ & （习题~\ref{prob:2.7} E14） \\
+5. & $\vdash \neg A \supset (A \supset B)$ & （\textsc{mp} 3, 4）
+\end{tabular}
+\end{center}
+但我们已证得 $\nvdash_{\mathbf{M}_0} \neg A \supset (A \supset B)$，故 $\nvdash_{\mathbf{M}_0} (A \wedge \neg A) \supset B$。
+
+为了证明 $A \vee \neg A$ 独立于 $\mathbf{J}_0$，需要一个更复杂的三值真值表（取值为 $0, 1, 2$）：
+\begin{center}
+\begin{tabular}{c|ccc}
+$\supset$ & 0 & 1 & 2 \\ \hline
+0 & 0 & 1 & 2 \\
+1 & 0 & 0 & 0 \\
+2 & 0 & 1 & 0
+\end{tabular}
+\qquad
+\begin{tabular}{c|ccc}
+$\wedge$ & 0 & 1 & 2 \\ \hline
+0 & 0 & 1 & 2 \\
+1 & 1 & 1 & 1 \\
+2 & 2 & 1 & 2
+\end{tabular}
+\qquad
+\begin{tabular}{c|ccc}
+$\vee$ & 0 & 1 & 2 \\ \hline
+0 & 0 & 0 & 0 \\
+1 & 0 & 1 & 2 \\
+2 & 0 & 2 & 2
+\end{tabular}
+\qquad
+\begin{tabular}{c|c}
+$\neg$ & \\ \hline
+0 & 1 \\
+1 & 0 \\
+2 & 1
+\end{tabular}
+\end{center}
+你可以检验，$\mathbf{J}_0$ 的所有公理在上述真值表中都得到验证（以 $0$ 为“真”），且肯定前件式保持“真”（即 $0$）。但是，当令 $A = 2$ 时，公式 $\neg A \vee A$ 取值 $2$，因为 $\neg 2 = 1$ 且 $1 \vee 2 = 2$。同一张表也表明，令 $A = 2$ 会证伪 $\neg\neg A \supset A$：$\neg\neg 2 = 0$ 且 $0 \supset 2 = 2$。
+
+可以对上述真值表给出一种直观解释：$0$ 表示陈述正确（或为真），$1$ 表示陈述为假，$2$ 表示陈述不可能为假但也无法被证明正确。无论直观解释如何，只要表明对于 $A$ 的适当取值（即 $2$），$A \vee \neg A$ 和 $\neg\neg A \supset A$ 在上述真值表下不取值 $0$，而所有公理都取值 $0$ 且真值表在肯定前件式下保持值 $0$，独立性便得到了保证。本书后文还将展示如何用证明论方法获得此类独立性结果（见原书推论 4.47、4.49，命题 6.33 及推论 6.34）。
+
+\begin{problem}\label{prob:2.21}
+利用上面第一组真值表证明 $A \vee \neg A \nvdash_{\mathbf{M}_0} \neg\neg A \supset A$。由于 $\neg\neg A \supset A \vdash_{\mathbf{M}_0} A \vee \neg A$，这表明 $\neg\neg A \supset A$ 与 $A \vee \neg A$ 之间的等价性需要比 $\mathbf{M}_0$ 更强的背景逻辑理论；$\mathbf{J}_0$ 即足以胜任。
+\end{problem}
+
+\begin{problem}\label{prob:2.22}
+证明在第二组真值表中，$\neg\neg(A \vee \neg A)$ 恒取值 $0$。
+\end{problem}
+
+\begin{problem}\label{prob:2.23}
+检验在第二组真值表中，对于 $A$ 和 $B$ 的任意取值，公理 PL1、PL2、PL5 和 PL7 恒取值 $0$；同时检验肯定前件式保持值 $0$。
+\end{problem}
+
+\section{\texorpdfstring{$\mathbf{J}_0$}{J0} 的另一种公理化}
+\label{sec:2.12}
+
+下面是根岑在 1935c 年论文中给出的直觉主义逻辑公理化，\footnote{该公理化归功于 Glivenko (1929)，与 Gentzen (1935c) 第 V 节 §2 所用公理相同。}记为 $\mathbf{J}_0^\star$：
+\begin{align*}
+  \text{G1.} &\quad A \supset A \\
+  \text{G2.} &\quad A \supset (B \supset A) \\
+  \text{G3.} &\quad (A \supset (A \supset B)) \supset (A \supset B) \\
+  \text{G4.} &\quad (A \supset (B \supset C)) \supset (B \supset (A \supset C)) \\
+  \text{G5.} &\quad (A \supset B) \supset ((B \supset C) \supset (A \supset C)) \\
+  \text{G6.} &\quad (A \wedge B) \supset A \\
+  \text{G7.} &\quad (A \wedge B) \supset B \\
+  \text{G8.} &\quad (A \supset B) \supset ((A \supset C) \supset (A \supset (B \wedge C))) \\
+  \text{G9.} &\quad A \supset (A \vee B) \\
+  \text{G10.} &\quad B \supset (A \vee B) \\
+  \text{G11.} &\quad (A \supset C) \supset ((B \supset C) \supset ((A \vee B) \supset C)) \\
+  \text{G12.} &\quad (A \supset B) \supset ((A \supset \neg B) \supset \neg A) \\
+  \text{G13.} &\quad \neg A \supset (A \supset B)
+\end{align*}
+推理规则：
+\[
+  \infer[\textsc{mp}]{B}{A & A \supset B}
+\]
+根岑断言系统 $\mathbf{J}_0^\star$ 等价于 $\mathbf{J}_0$。
+
+\begin{problem}\label{prob:2.24}
+证明：若 $\vdash_{\mathbf{J}_0^\star} C$，则 $\vdash_{\mathbf{J}_0} C$。你可以使用 $\mathbf{J}_0$ 的演绎定理。
+\end{problem}
+
+\begin{problem}\label{prob:2.25}
+演绎定理对 $\mathbf{J}_0^\star$ 成立。为确立这一点，证明以下各条：
+\begin{description}
+  \item[E1.] 若 $\vdash_{\mathbf{J}_0^\star} A \supset B$ 且 $\vdash_{\mathbf{J}_0^\star} B \supset C$，则 $\vdash_{\mathbf{J}_0^\star} A \supset C$。
+  \item[E2.] 若 $\vdash_{\mathbf{J}_0^\star} A$ 且 $\vdash_{\mathbf{J}_0^\star} B$，则 $\vdash_{\mathbf{J}_0^\star} A \wedge B$。
+  \item[E3.] $\vdash_{\mathbf{J}_0^\star} [A \supset (B \supset C)] \supset [(A \supset B) \supset (A \supset C)]$。
+\end{description}
+\end{problem}
+
+\begin{problem}\label{prob:2.26}
+使用 $\mathbf{J}_0^\star$ 的演绎定理，证明以下各条：
+\begin{description}
+  \item[E1.] $\vdash_{\mathbf{J}_0^\star} ((C \supset A) \wedge (C \supset B)) \supset (C \supset (A \wedge B))$。
+  \item[E2.] $\vdash_{\mathbf{J}_0^\star} ((A \supset C) \wedge (B \supset C)) \supset ((A \vee B) \supset C)$。
+  \item[E3.] 若 $\vdash_{\mathbf{J}_0^\star} A \supset B$，则 $\vdash_{\mathbf{J}_0^\star} (A \wedge C) \supset (B \wedge C)$。
+  \item[E4.] 若 $\vdash_{\mathbf{J}_0^\star} B \supset A$，则 $\vdash_{\mathbf{J}_0^\star} (B \vee C) \supset (A \vee C)$。
+  \item[E5.] 若 $\vdash_{\mathbf{J}_0^\star} A \supset B$，则 $\vdash_{\mathbf{J}_0^\star} (C \wedge A) \supset (C \wedge B)$。
+  \item[E6.] 若 $\vdash_{\mathbf{J}_0^\star} B \supset A$，则 $\vdash_{\mathbf{J}_0^\star} (C \vee B) \supset (C \vee A)$。
+  \item[E7.] $\vdash_{\mathbf{J}_0^\star} (A \wedge (A \supset B)) \supset B$。
+\end{description}
+\end{problem}
+
+\begin{problem}\label{prob:2.27}
+假定前面所有习题的结论均已成立，证明：若 $\vdash_{\mathbf{J}_0} C$，则 $\vdash_{\mathbf{J}_0^\star} C$。
+\end{problem}
+
+\section{谓词逻辑}
+\label{sec:2.13}
+
+现在我们从命题逻辑过渡到谓词逻辑。回顾在谓词逻辑中，我们通过能够“深入考察”命题的内部结构来增强表达力。在命题演算中被当作基本单位的命题，如今被视为由个体变元、个体常元、谓词、函数、联结词和量词构造而成。如此一来，我们就能刻画许多命题逻辑无法处理的有效推理模式。首先我们规定任意谓词语言的基本符号，并归纳定义项类与公式类；随后给出将命题逻辑扩充为谓词逻辑所需的附加量词推理规则；最后陈述谓词逻辑的演绎定理。
+
+一阶语言的基本表达式包括个体变元、个体常元、谓词符号、函数符号、联结词和量词。我们不把等号视作逻辑常项。这在某种意义上属于约定，但遵循根岑的做法，我们更倾向于把等词公理作为数学公理添加到具体的数学理论中；并无本质性的东西依赖于此选择。
+
+\begin{definition}\label{def:2.28}
+谓词演算的语言由命题逻辑的语言加上以下部分组成：
+\begin{enumerate}
+  \item 自由变元（free variables）：$a_1, a_2, a_3, \dots$
+  \item 约束变元（bound variables）：$x_1, x_2, x_3, \dots$
+  \item 个体常元（individual constants）：$k_1, k_2, k_3, \dots$
+  \item 谓词符号（predicate symbols）：$P^n_i$，其中 $n$ 表示该谓词的目数（自变量个数），即 $P^1_1, P^1_2, \dots, P^2_1, P^2_2, \dots$ 等。
+  \item 函数符号（function symbols）：$f^n_i$，其中 $n$ 表示该函数的目数，即 $f^1_1, f^1_2, \dots, f^2_1, f^2_2, \dots$ 等。
+  \item 量词（quantifiers）：$\forall, \exists$
+\end{enumerate}
+\end{definition}
+
+我们将用 $a, b, c$ 作为正式自由变元的元变元，用 $x, y, z$ 作为正式约束变元的元变元，用 $P, Q, R$ 等作为正式谓词符号的元变元。
+
+\begin{definition}\label{def:2.29}
+\textbf{项}（terms）归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：个体常元和自由变元都是项。
+  \item \textbf{归纳条款}：若 $t_1, t_2, \dots, t_n$ 是项且 $f$ 是 $n$ 元函数符号，则 $f(t_1, \dots, t_n)$ 是项。
+  \item \textbf{极小条款}：除此以外再无其他项。
+\end{enumerate}
+不含变元的项称为\textbf{闭项}（closed term）。
+\end{definition}
+
+请注意，约束变元\emph{不是}项；严格来说，项不能包含约束变元。
+
+\begin{definition}\label{def:2.30}
+\textbf{公式}归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：若 $t_1, \dots, t_n$ 是项且 $P$ 是 $n$ 元谓词符号，则 $P(t_1, \dots, t_n)$ 是\textbf{原子公式}。
+  \item \textbf{归纳条款}：
+  \begin{enumerate}
+    \item 若 $A$ 是公式，则 $\neg A$ 是公式。
+    \item 若 $A$ 和 $B$ 是公式，则 $(A \wedge B)$、$(A \vee B)$ 和 $(A \supset B)$ 也是公式。
+    \item 若 $A$ 是公式，$a$ 是在 $A$ 中出现的自由变元，$x$ 是不在 $A$ 中出现的约束变元，则 $\forall x\,A[x/a]$ 和 $\exists x\,A[x/a]$ 是公式，其中 $A[x/a]$ 是将 $A$ 中 $a$ 的每一次出现替换为 $x$ 的结果。
+  \end{enumerate}
+  \item \textbf{极小条款}：除此以外再无其他公式。
+\end{enumerate}
+不含自由变元的公式称为\textbf{句子}（sentence）。
+\end{definition}
+
+在继续之前，有必要解释我们处理变元的方式所存在的一点差异——这一做法在证明论文献中虽属标准，但读者可能不太熟悉。大多数通识逻辑教科书不对自由变元和约束变元作范畴区分，而只有一种变元（通常写作类似我们的约束变元 $x_1, x_2$ 等）。这些变元同时出现在项和公式中，量化公式 $\forall x\,A$ 和 $\exists x\,A$ 只是简单地在公式 $A$ 前加上 $\forall$ 或 $\exists$ 及变元 $x$；随后再定义公式中变元 $x$ 的某次出现何时是“自由的”或“受约束的”（即是否落在匹配的 $\forall x$ 或 $\exists x$ 的辖域内）。在我们的进路中，我们从一开始就区分两类不同的变元——自由变元 $a_1, a_2, \dots$ 与约束变元 $x_1, x_2, \dots$。只有自由变元参与项的构成，因此原子公式不可能包含约束变元。然而，当用联结词之外的量词构成公式时，我们通过将某自由变元在公式中的所有出现都替换为约束变元 $x$，把 $x$ 引入量词之后的公式中。下面为这一操作定义记号。
+
+\begin{definition}\label{def:2.31}
+若 $A$ 是公式，$t$ 是项或约束变元，$a$ 是自由变元，则我们用 $A[t/a]$ 表示将 $A$ 中 $a$ 的每一次出现替换为 $t$ 的结果。
+\end{definition}
+
+不难看出，若 $t$ 是项，则 $A[t/a]$ 是公式。然而若 $a$ 出现在 $A$ 中，则 $A[x/a]$ \emph{不是}公式。例如，若 $A$ 是 $P(a, b)$，则 $A[x/a]$ 是 $P(x, b)$，它不是公式（因为 $x$ 不是项）。但在定义~\ref{def:2.30}(2c) 中，$A[x/a]$ 只出现在 $\forall x$ 或 $\exists x$ 之后，整个表达式是公式。换言之，既然 $P(a, b)$ 是公式，且 $x$ 不在其中出现而 $a$ 在其中出现，那么 $\forall x\,P(x, b)$ 是公式（$\exists x\,P(x, b)$ 亦然）。类似地，既然 $P(a, a)$ 是公式，那么 $\forall x\,P(x, x)$ 和 $\exists x\,P(x, x)$ 也是公式。\footnote{如果你习惯了不区分自由变元与约束变元的语言中的谓词公式形成规则，可以把我们的公式看作将每个变元 $y$ 的全部自由出现替换为特殊变元 $b$ 的结果。反过来，若取我们的任意公式 $A$ 并将其中的每个自由变元 $b$ 替换为不在 $A$ 中出现的变元 $y$，得到的就是其中 $y$ 的每次出现都是自由出现的公式。}$a$ 的角色可由其他自由变元扮演：例如 $P(c, a)$ 是包含自由变元 $c$ 且不含约束变元 $x$ 的公式，应用条款 (2c) 得 $\forall x\,P(x, a)$ 和 $\exists x\,P(x, a)$ 都是公式，因为 $P(x, a)$ 是将 $P(c, a)$ 中的 $c$ 替换为 $x$ 的结果。最后需要强调的是，形成规则要求变元 $a$ 确实出现在 $A$ 中——也就是说，我们不允许空量化（vacuous quantification），变元 $x$ 必须出现在 $A[x/a]$ 中。$\forall x\,P(a, a)$ 不是公式。
+
+为构造谓词演算，我们遵循根岑的做法，在前述命题系统中加入两条公理和两条推理规则。在下文中，设 $t$ 为项，$x$ 为不在 $A$ 中出现的约束变元。当我们写 $A(a)$ 时，意味着 $A$ 包含自由变元 $a$；在同一语境中，$A(t)$ 表示 $A[t/a]$，$A(x)$ 表示 $A[x/a]$。
+
+\paragraph{公理} 对任意公式 $A(a)$、项 $t$ 以及不在 $A(a)$ 中出现的约束变元 $x$：
+\begin{align*}
+  \text{QL1.} &\quad \forall x\,A(x) \supset A(t) \\
+  \text{QL2.} &\quad A(t) \supset \exists x\,A(x)
+\end{align*}
+注意，与命题公理一样，以上也是公理图式，即其每一个实例都是公理。
+
+\paragraph{推理规则}
+\begin{description}
+  \item[\textsc{qr}$_1$.] 若 $A \supset B(a)$ 可推导，$a$ 不在 $A$ 中出现，且 $x$ 是不在 $B(a)$ 中出现的约束变元，则 $A \supset \forall x\,B(x)$ 可推导。
+  \item[\textsc{qr}$_2$.] 若 $B(a) \supset A$ 可推导，$a$ 不在 $A$ 中出现，且 $x$ 是不在 $B(a)$ 中出现的约束变元，则 $\exists x\,B(x) \supset A$ 也可推导。
+\end{description}
+变元 $a$ 称为该推理的\textbf{特征变元}（eigenvariable）。\footnote{英文词 eigenvariable 源自德语 \textit{Eigenvariable}，仅将后半部分改作英文。前缀 \textit{Eigen-} 难以直译，大意接近“特征的”或“本征的”。正因难以翻译，“eigenvariable”如今已成为证明论中的专有术语，正如线性代数中的“eigenvalue”（特征值）与“eigenvector”（特征向量）一样。}
+
+如上所述，在只允许一种变元的教科书中，变元在公式中的某次出现是自由还是受约束，取决于它是否有“匹配的”量词。在那种设定下，必须定义项何时“对变元自由可代入”，相应公理也必须顾及这一限制。例如，公理 QL1（$\forall x\,A(x) \supset A(t)$）必须限制于项 $t$ 在 $A(x)$ 中对变元 $x$ “自由”的情形，即 $t$ 不包含任何在将 $t$ 代入 $x$ 的位置后会落入量词 $\forall y$ 或 $\exists y$ 辖域内的变元 $y$。否则，$t$ 中的变元 $y$ 会被“捕获”（captured），从而导致错误推理。例如，假设 $A(x)$ 实际上是 $\exists y\,P(x, y)$；若允许取 $t$ 为 $y$，则 QL1 的相应实例会成为
+\[
+  \forall x\exists y\,P(x, y) \supset \exists y\,P(y, y)。
+\]
+这是错误的：例如把 $P(x, y)$ 解释为“$x$ 小于 $y$”，则前件（在自然数上）为真，而后件为假！如果像本书这样区分自由变元与约束变元，这种情况根本不可能发生，原因很简单：$t$ 是项，因而不含约束变元 $y$。我们无需担心变元捕获或项是否对公式中的变元自由可代入。当自由变元与约束变元区分开来时，用项代入自由变元就只是单纯的替换（因为自由变元永不受约束），且绝不会出问题。
+
+\begin{example}\label{ex:2.32}
+下列公式
+\begin{align*}
+  \forall x\,P(x, x) &\supset P(t, t) & P(t, t) &\supset \exists x\,P(x, x) \\
+  \forall x\,P(x, t) &\supset P(t, t) & P(t, t) &\supset \exists x\,P(x, t) \\
+  \forall x\,P(x, t) &\supset P(s, t) & P(s, t) &\supset \exists x\,P(x, t) \\
+  \forall x\,P(s, x) &\supset P(s, t) & P(s, t) &\supset \exists x\,P(s, x)
+\end{align*}
+分别是 QL1 和 QL2 的实例；但
+\[
+  \forall x\,P(x, x) \supset P(s, t) \qquad \text{与} \qquad P(s, t) \supset \exists x\,P(x, x)
+\]
+不是（除非 $s$ 和 $t$ 是同一个项）。例如，若取 $A(a)$ 为 $P(a, t)$，则 $\forall x\,A(x)$ 是 $\forall x\,P(x, t)$，$A(t)$ 是 $P(t, t)$，故 $\forall x\,P(x, t) \supset P(t, t)$ 是 QL1 的正确实例。但 $P(x, x)$ 只能由 $P(a, a)$ 将所有 $a$ 替换为 $x$ 得到（请记住约束变元不是项，故 $P(a, x)$ 与 $P(x, a)$ 不是公式）。
+\end{example}
+
+直观而言，从量化公式 $\forall x\,A(x)$ 得到 $A(t)$ 时，需去掉量词并将 $x$ 的\emph{全部}出现替换为 $t$；从公式 $A(t)$ 得到 $\forall x\,A(x)$ 或 $\exists x\,A(x)$ 时，则可将 $t$ 的\emph{一处或多处}（未必全部）出现替换为 $x$。这是因为 $A(x)$ 和 $A(t)$ 实际上都是将某个公式 $A(a)$ 中的自由变元 $a$ 分别替换为 $x$ 和 $t$ 所得。由于 $t$ 是项，公式 $A(a)$ 本身可能也包含 $t$ 的出现（如 $P(a, t)$），此时相应的 $A(x)$ 也包含 $t$ 的出现（如 $P(x, t)$）——相当于我们只“替换”了部分项 $t$ 为 $x$。既然 $A(a)$ 不含 $x$（无论有无匹配量词），$A(x)$ 中 $x$ 的每一次出现都来自在 $A(a)$ 中将 $a$ 替换为 $x$。因此，$A(t)$（将 $A(a)$ 中 $a$ 的每次出现替换为 $t$ 的结果）与将 $A(x)$ 中 $x$ 的每次出现“替换”为 $t$ 的结果相同。
+
+在规则 \textsc{qr}$_1$ 和 \textsc{qr}$_2$ 中，要求 $a$ 不出现在 $A$ 中至关重要。假设没有这一限制，取 $A$ 与 $B(a)$ 相同，由于 $B(a) \supset B(a)$ 可推导，若忽略 $a$ 不得出现于前件的限制而应用 \textsc{qr}$_1$，就会推出 $B(a) \supset \forall x\,B(x)$；接着应用 \textsc{qr}$_2$ 就会推出 $\exists x\,B(x) \supset \forall x\,B(x)$（同样也可以先忽略限制应用 \textsc{qr}$_2$ 得 $\exists x\,B(x) \supset B(a)$，再应用 \textsc{qr}$_1$）。这显然是不可接受的。
+
+将 QL1、QL2、\textsc{qr}$_1$ 和 \textsc{qr}$_2$ 分别添加到 $\mathbf{M}_0$、$\mathbf{J}_0$ 和 $\mathbf{K}_0$ 中所得到的系统分别记为 $\mathbf{M}_1$、$\mathbf{J}_1$ 和 $\mathbf{K}_1$。请注意，在此语境下应用命题演算公理时，可以用谓词演算的公式（包含变元和量词）替换公理中的图式字母。例如，由 PL1 可得 $\vdash_{\mathbf{M}_1} F(a) \supset (F(a) \wedge F(a))$。
+
+\paragraph{谓词演算中的推导}
+现在来看新演算中的定理示例。用 $\mathbf{S}_1$ 表示 $\mathbf{M}_1, \mathbf{J}_1, \mathbf{K}_1$ 三个系统中的任意一个。
+
+\begin{definition}\label{def:2.33}
+$\mathbf{S}_1$ 中的一个\textbf{推导}是一个有限公式序列 $A_1, \dots, A_n$，其中每个公式要么是 $\mathbf{S}_1$ 的公理，要么由先前公式经肯定前件式或两条量词规则（\textsc{qr}$_1$ 与 \textsc{qr}$_2$）之一得到。推导的最后一个公式 $A_n$ 称为推导的\textbf{终公式}。$\mathbf{S}_1$ 的\textbf{定理}与\textbf{在 $\mathbf{S}_1$ 中可证}的定义由命题演算中的相应定义自然修改而得。
+\end{definition}
+
+\begin{example}\label{ex:2.34}
+$\vdash_{\mathbf{S}_1} F(t) \supset \neg\forall x\,\neg F(x)$
+\end{example}
+
+\begin{proof}
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.0em}}r@{}}
+1. & $\vdash \forall x\,\neg F(x) \supset \neg F(t)$ & （QL1） \\
+2. & $\vdash (\forall x\,\neg F(x) \supset \neg F(t)) \supset (\neg\neg F(t) \supset \neg\forall x\,\neg F(x))$ & （习题~\ref{prob:2.18} E2） \\
+3. & $\vdash \neg\neg F(t) \supset \neg\forall x\,\neg F(x)$ & （\textsc{mp} 1, 2） \\
+4. & $\vdash F(t) \supset \neg\neg F(t)$ & （习题~\ref{prob:2.18} E5） \\
+5. & $\vdash (F(t) \supset \neg\neg F(t)) \wedge (\neg\neg F(t) \supset \neg\forall x\,\neg F(x))$ & （$\wedge\textsc{intro}$ 3, 4） \\
+6. & $\vdash [(F(t) \supset \neg\neg F(t)) \wedge (\neg\neg F(t) \supset \neg\forall x\,\neg F(x))]$ & \\
+   & \quad $\supset (F(t) \supset \neg\forall x\,\neg F(x))$ & （公理 PL4） \\
+7. & $\vdash F(t) \supset \neg\forall x\,\neg F(x)$ & （\textsc{mp} 5, 6）
+\end{tabular}
+\end{center}
+上述结论对任意系统 $\mathbf{S}_1$ 都成立的原因在于，该推导仅使用了 $\mathbf{M}_1$ 的公理与推理规则。
+\end{proof}
+
+作为需要应用新量词规则（而不仅仅是量词公理）的推导示例，考虑下面这条后文将要用到的定理：
+
+\begin{example}\label{ex:2.35}
+若 $F(a)$ 是公式，且 $\neg\neg F(a) \supset F(a)$ 在 $\mathbf{S}_1$ 中可证，则
+\[
+  \vdash_{\mathbf{S}_1} \neg\neg\forall x\,F(x) \supset \forall x\,F(x)。
+\]
+\end{example}
+
+\begin{proof}
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.0em}}r@{}}
+1. & $\vdash \neg\neg F(a) \supset F(a)$ & （假定） \\
+2. & $\vdash \forall x\,F(x) \supset F(a)$ & （公理 QL1） \\
+3. & $\vdash (\forall x\,F(x) \supset F(a)) \supset (\neg\neg\forall x\,F(x) \supset \neg\neg F(a))$ & （习题~\ref{prob:2.18} E3） \\
+4. & $\vdash \neg\neg\forall x\,F(x) \supset \neg\neg F(a)$ & （\textsc{mp} 2, 3） \\
+5. & $\vdash \neg\neg\forall x\,F(x) \supset F(a)$ & （$\supset\textsc{trans}$ 4, 1） \\
+6. & $\vdash \neg\neg\forall x\,F(x) \supset \forall x\,F(x)$ & （\textsc{qr}$_1$）
+\end{tabular}
+\end{center}
+注意 $a$ 不出现在前件 $\neg\neg\forall x\,F(x)$ 中，因此第 6 行满足 \textsc{qr}$_1$ 的条件。
+\end{proof}
+
+现在给出 $\mathbf{S}_1$ 中从前提集 $\Gamma$ 出发的推导定义：
+
+\begin{definition}\label{def:2.36}
+若存在有限公式序列 $A_1, \dots, A_n$，使得：
+\begin{enumerate}
+  \item 对每个 $1 \le i \le n$，$A_i$ 要么是相应演算的公理，要么是 $\Gamma$ 中的公式，要么由先前公式 $A_k, A_\ell$（$k, \ell < i$）经肯定前件式、\textsc{qr}$_1$ 或 \textsc{qr}$_2$ 得到；并且
+  \item $A_n = A$，
+\end{enumerate}
+则称公式 $A$（在我们的任意演算 $\mathbf{S}_1$ 中）从假设集 $\Gamma$ \textbf{可推导}。此时称 $A_1, \dots, A_n$ 是 $A$ 在相应演算中从 $\Gamma$ 出发的\textbf{推导}。
+\end{definition}
+
+例如，由 $\Gamma = \{F(a)\}$ 我们可以推导出 $\forall x\,F(x)$。任取 $\mathbf{M}_1$ 的一条不含 $a$ 的公理实例 $G$：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash F(a) \supset (G \supset F(a))$ & （公理 PL5） \\
+2. & $F(a)$ & （$F(a) \in \Gamma$） \\
+3. & $(2) \vdash G \supset F(a)$ & （\textsc{mp} 1, 2） \\
+4. & $(2) \vdash G \supset \forall x\,F(x)$ & （\textsc{qr}$_1$） \\
+5. & $\vdash G$ & （公理） \\
+6. & $(2) \vdash \forall x\,F(x)$ & （\textsc{mp} 4, 5）
+\end{tabular}
+\end{center}
+请记住 $a$ 不在 $G$ 中出现，因此第 (4) 行满足 \textsc{qr}$_1$ 的条件。
+
+\subsection{依赖性}
+\label{sec:2.13.1}
+
+假定 $B \in \Gamma$，并设 $A_1, \dots, A_n$ 是从 $\Gamma$ 出发的附带每步依据的推导。$A_i$ \textbf{依赖于}（depends on）$B$，当且仅当：$B$ 就是公式 $A_i$ 且其依据为 $B \in \Gamma$；或者存在 $k, \ell < i$ 使得 $A_i$ 由 $A_k, A_\ell$ 经肯定前件式、\textsc{qr}$_1$ 或 \textsc{qr}$_2$ 得出，且 $A_k, A_\ell$ 中至少有一个依赖于 $B$。
+
+让我们依据依赖性的定义重温上一个例子。第 1 行不依赖于 $F(a)$；第 2 行依赖于 $F(a)$；第 3 行依赖于 $F(a)$，因为它由第 1、2 行经 \textsc{mp} 得到且第 2 行依赖于 $F(a)$；第 4 行由第 3 行经 \textsc{qr}$_1$ 得到而第 3 行依赖于 $F(a)$，故第 4 行也依赖于它。类似地，第 5 行不依赖于 $F(a)$，而第 6 行依赖于它。
+
+在陈述演绎定理之前，先证明以下引理。
+
+\begin{lemma}\label{lem:2.37}
+设 $A$ 是从 $\Gamma \cup \{B\}$ 出发的某个推导的终公式。若在 $\Gamma, B \vdash A$ 中 $A$ 不依赖于 $B$，则 $\Gamma \vdash A$。
+\end{lemma}
+
+\begin{proof}
+我们对其中 $A$ 不依赖于 $B$ 的推导 $\Gamma, B \vdash A$ 的长度作归纳。
+
+\textbf{归纳基础}：对于长度为 $1$ 的推导，$A$ 只能是公理或 $\Gamma$ 中异于 $B$ 的元素。此时显然有 $\Gamma \vdash A$。
+
+\textbf{归纳假设}：假定结论对所有 $i < n$ 成立。
+
+\textbf{归纳步骤}：若 $\Gamma, B \vdash A_i$ 且 $A_i$ 不依赖于 $B$，则由归纳假设 $\Gamma \vdash A_i$。现考察 $A_n$ 在推导 $\Gamma, B \vdash A_n$ 中是如何得到的。主要有两种情形：
+\begin{enumerate}
+  \item $A_n$ 作为公理或 $\Gamma$ 中异于 $B$ 的元素得到。则同归纳基础一样，有 $\Gamma \vdash A_n$。
+  \item $A_n$ 由先前公式 $A_\ell, A_k$（$\ell, k < n$）经肯定前件式、\textsc{qr}$_1$ 或 \textsc{qr}$_2$ 得到。由于在推导 $\Gamma, B \vdash A_n$ 中 $A_n$ 不依赖于 $B$，故 $A_k$ 和 $A_\ell$ 均不依赖于 $B$。由归纳假设，$\Gamma \vdash A_k$ 且 $\Gamma \vdash A_\ell$，从而只需从 $\Gamma$ 出发应用相应规则（\textsc{mp}、\textsc{qr}$_1$ 或 \textsc{qr}$_2$）即可不援引 $B$ 而推导出 $\Gamma \vdash A_n$。 \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{谓词演算的演绎定理}
+\label{sec:2.14}
+
+在第~\ref{sec:2.8}~节中，我们证明了命题逻辑的演绎定理：若能从公式集 $\Gamma$ 与 $A$ 推导出 $B$，就能单从 $\Gamma$ 推导出 $A \supset B$。类似的结果对谓词演算同样成立；不过在证明时必须更加谨慎，需要考虑到规则 \textsc{qr}$_1$ 和 \textsc{qr}$_2$ 的特征变元条件所带来的复杂性。
+
+\begin{theorem}\label{thm:2.38}
+假设 $\Gamma, B \vdash A$，且在该推导中每当对依赖于 $B$ 的公式应用 \textsc{qr}$_1$ 或 \textsc{qr}$_2$ 时，该推理的特征变元 $a$ 都不在 $B$ 中出现。则 $\Gamma \vdash B \supset A$。
+\end{theorem}
+
+\begin{proof}
+设 $A_1, \dots, A_n$（$A_n = A$）是满足定理假设的从 $\Gamma, B$ 出发的推导。我们对 $n$ 作归纳。证明过程中某些步骤的依据将援引证明末尾的习题。
+
+\textbf{归纳基础}：若 $n = 1$，则 $A_1$ 要么是公理，要么属于 $\Gamma, B$。此处的证明与命题情形类似。
+
+若 $A_1$ 是公理，则有：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash A_1$ & （公理） \\
+2. & $\vdash B \supset A_1$ & （习题~\ref{prob:2.7} E5） \\
+3. & $\Gamma \vdash B \supset A_1$ & （单调性）
+\end{tabular}
+\end{center}
+若 $A_1 \in \Gamma$ 且 $A_1$ 异于 $B$，则：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\Gamma \vdash A_1$ & （$A_1 \in \Gamma$） \\
+2. & $\vdash A_1 \supset (B \supset A_1)$ & （公理 PL5） \\
+3. & $\Gamma \vdash B \supset A_1$ & （\textsc{mp} 1, 2）
+\end{tabular}
+\end{center}
+若 $A_1$ 就是 $B$，则：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash B \supset B$ & （习题~\ref{prob:2.7} E2） \\
+2. & $\Gamma \vdash B \supset B$ & （单调性） \\
+3. & $\Gamma \vdash B \supset A_1$ & （因 $B$ 与 $A_1$ 相同）
+\end{tabular}
+\end{center}
+
+\textbf{归纳假设}：假定结论对所有 $m < n$ 成立。
+
+\textbf{归纳步骤}：考察 $\Gamma, B \vdash A_n$。共有四种情形：$A_n$ 是 $B$；$A_n \in \Gamma$ 且异于 $B$；$A_n$ 是公理；$A_n$ 由先前公式 $A_k, A_\ell$（$k, \ell < n$）经 \textsc{mp}、\textsc{qr}$_1$ 或 \textsc{qr}$_2$ 得到。前三种情形的处理与 $n = 1$ 时相同。最后一种情形根据推导出 $A_n$ 所用的推理规则分为三种子情形。我们处理 \textsc{mp} 和 \textsc{qr}$_1$，将 \textsc{qr}$_2$ 留作习题。
+
+先假定 $\Gamma, B \vdash A_n$ 由 $\Gamma, B \vdash A_k$ 和 $\Gamma, B \vdash A_\ell$ 得到，其中 $A_k$ 形如 $A_\ell \supset A_n$，且每个推导均满足定理假设。由归纳假设，
+\[
+  \Gamma \vdash B \supset A_\ell \qquad \text{且} \qquad \Gamma \vdash B \supset (A_\ell \supset A_n)。
+\]
+于是：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\Gamma \vdash B \supset A_\ell$ & （假定） \\
+2. & $\Gamma \vdash B \supset (A_\ell \supset A_n)$ & （假定） \\
+3. & $\vdash (B \supset (A_\ell \supset A_n)) \supset ((B \supset A_\ell) \supset (B \supset A_n))$ & （定理~\ref{thm:2.8}） \\
+4. & $\Gamma \vdash (B \supset A_\ell) \supset (B \supset A_n)$ & （\textsc{mp} 2, 3） \\
+5. & $\Gamma \vdash B \supset A_n$ & （\textsc{mp} 1, 4）
+\end{tabular}
+\end{center}
+
+再假定 $\Gamma, B \vdash A_n$ 是由 $\Gamma, B \vdash A_\ell$ 经 \textsc{qr}$_1$ 得到，其中 $A_\ell$ 形如 $D \supset C(a)$，$A_n$ 形如 $D \supset \forall x\,C(x)$。由于 $\Gamma, B \vdash A_n$ 是通过正确应用 \textsc{qr}$_1$ 得到的，可知 $D$ 不含自由变元 $a$，且 $C(a)$ 不含 $x$。于是从 $\Gamma, B \vdash D \supset C(a)$ 出发，分两种子情形讨论。
+
+第一种情形假定 $D \supset C(a)$ 不依赖于 $B$。则有：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\Gamma \vdash D \supset C(a)$ & （引理~\ref{lem:2.37}） \\
+2. & $\Gamma \vdash D \supset \forall x\,C(x)$ & （\textsc{qr}$_1$ 1） \\
+3. & $\Gamma \vdash A_n$ & （$A_n$ 的定义） \\
+4. & $\vdash A_n \supset (B \supset A_n)$ & （公理 PL5） \\
+5. & $\Gamma \vdash B \supset A_n$ & （\textsc{mp} 3, 4）
+\end{tabular}
+\end{center}
+第二种情形假定 $D \supset C(a)$ 依赖于 $B$。由定理假设，$a$ 不在 $B$ 中出现。由归纳假设，$\Gamma \vdash B \supset (D \supset C(a))$。于是经 \textsc{qr}$_1$ 得 $\Gamma \vdash B \supset \forall x\,(D \supset C(x))$。又有 $\vdash \forall x\,(D \supset C(x)) \supset (D \supset \forall x\,C(x))$（见习题）。故经 $\supset\textsc{trans}$ 得 $\Gamma \vdash B \supset (D \supset \forall x\,C(x))$，即按 $A_n$ 的定义有 $\Gamma \vdash B \supset A_n$。
+\end{proof}
+
+\begin{problem}\label{prob:2.39}
+完成定理~\ref{thm:2.38} 证明中 \textsc{qr}$_2$ 的情形。
+\end{problem}
+
+由上述定理还可以立刻推知：如果我们有一个推导 $\Gamma, B \vdash A$，且该推导没有对出现在 $B$ 中的自由变元应用 \textsc{qr}$_1$ 或 \textsc{qr}$_2$，那么 $\Gamma \vdash B \supset A$。显然，如果 $B$ 根本不含自由变元（即 $B$ 是句子），同样的结论也成立。
+
+\begin{problem}\label{prob:2.40}
+不使用演绎定理，在 $\mathbf{M}_1$ 中证明以下各条：
+\begin{description}
+  \item[E1.] 若 $\vdash A(a)$，则 $\vdash \forall x\,A(x)$。
+  \item[E2.] $\vdash \forall x\,(A(x) \supset A(x))$。
+  \item[E3.] $\vdash \forall x\,A(x) \supset \exists x\,A(x)$。
+  \item[E4.] $\vdash \forall x\,(A \supset B(x)) \supset (A \supset \forall x\,B(x))$（若 $x$ 不在 $A$ 中出现）。
+\end{description}
+使用演绎定理证明以下各条：
+\begin{description}
+  \item[E5.] $\vdash \forall x_1\forall x_2\,C(x_1, x_2) \supset \forall x_2\forall x_1\,C(x_2, x_1)$。
+  \item[E6.] $\vdash \forall x\,(A(x) \supset B(x)) \supset (\forall x\,A(x) \supset \forall x\,B(x))$。
+\end{description}
+在每条中均假定 $A(a)$、$B(a)$ 和 $C(a_1, a_2)$ 不含 $x$（或 $x_1$ 与 $x_2$）。E1、E2 和 E3 的提示见原书附录 D。
+\end{problem}
+
+\section{直觉主义算术与经典算术}
+\label{sec:2.15}
+
+\subsection{历史背景}
+\label{sec:2.15.1}
+
+现在我们介绍一项由根岑（Gentzen, 1933）以及哥德尔（Gödel, 1933）各自独立证明的卓越成果。它涉及经典算术相对于直觉主义算术的相对一致性。该结果本身并不本质地依赖于逻辑的公理化表述，也可以在基于自然演绎或相继式演算的算术系统中加以证明。我们在此呈现它有两个原因：首先，根岑本人正是在公理化逻辑框架下获得该结果的，因此整个这一节可视作 Gentzen (1933) 的详尽展开；其次，该证明为你进一步深化对公理化逻辑表述的理解提供了良机。即便你对证明本节主结果所需定理的具体公理化推导细节不那么感兴趣，通读关键定理的陈述以及证明的总体策略仍会大有裨益。此外，一旦你熟悉了自然演绎或相继式演算，也可以尝试在那些系统中重新证明相同的定理。这一结果还是对证明长度作归纳法的又一精彩应用。
+
+本节结果的背景——将经典算术解释进直觉主义算术——源于希尔伯特与布劳威尔关于数学基础的论战，以及希尔伯特所倡导的特定证明论进路。此处自然无法详述布劳威尔—希尔伯特之争或希尔伯特纲领的全部细节（导论与进一步文献见 Mancosu, 1998b 和 Zach, 2019a），但略作说明仍是必要的。
+
+希尔伯特发展证明论（或如他所称的“元数学”）的目标是认识论的。具有“构造主义”倾向的数学家——如克罗内克（Kronecker）、庞加莱、外尔和布劳威尔——基于关于“什么才算证明了数学实体的存在性或推理模式的有效性”的更严格标准，质疑了经典数学某些部分与推理方式的意义及有效性。
+
+例如，克罗内克只愿接受其元素归属关系可有效判定的集合；庞加莱拒斥通过量化包含待定义集合本身的集合族来构造集合的方式（非直谓定义）；布劳威尔则拒斥任何不能有效给出所宣称存在对象之实例的存在性证明。在这种观念下，经典数学的排中律与双重否定消去律显得缺乏依据，甚至无效。这些数学家主张放弃各自立场看来有问题的数学原理，转而发展认识论上根基更牢靠的数学：经典数学中不满足更严格“构造主义”标准的部分将被一劳永逸地切除。
+
+希尔伯特无法接受对数学的这种残害。他意识到，构造主义者所做的实际上是分离出了一个与经典数学其余部分相比更加确定、在认识论上享有特权的构造性数学核心。他的想法是：可以借助构造主义者也无可非议的推理方式，证明经典数学是可靠的。于是他试图阐明在他看来能够作为证明经典数学可靠性之无可争议起点的立场，并用“有穷主义”（finitism）一词来刻画这一立场。他纲领的第二部分是将经典数学的各个领域——如数论、分析、几何等——完全形式化，并用“有穷”推理表明所讨论的理论永远不会产生矛盾。在假定“有穷”推理绝对可靠的前提下，该纲领的成果将是表明：像完全数论或分析这样表面上不可靠的理论，除非“有穷”推理方式本身不一致，否则不可能不一致。
+
+这一纲领后来遭遇了重大挑战，但如今我们已掌握足够背景来恰当审视本章的主结果。在二十世纪二十年代的大部分时间里，“有穷”推理的确切范围尚不明朗，许多人把希尔伯特的“有穷主义”等同于布劳威尔所捍卫的“直觉主义”。
+
+直觉主义数学重构的核心是直觉主义算术。这是一个形式算术系统，它具有与经典算术相同的非逻辑公理，但只使用直觉主义逻辑；换言之，直觉主义算术不假定双重否定消去律（或排中律）。在语义上，这对应于直觉主义系统旨在刻画这样一个数域：数并非作为一个业已完成的总体给定，而是被视作处于永无止境的构造过程之中（\textit{in fieri}）。用 $\mathbf{PA}$ 表示皮亚诺算术公理，我们在其下加上下标 $M, I, K$，分别表示以极小逻辑、直觉主义逻辑和经典逻辑为背景逻辑的系统 $\mathbf{PA}_M$、$\mathbf{PA}_I$ 和 $\mathbf{PA}_K$。\footnote{本节中我们使用 $I$ 而非 $J$ 来标记直觉主义系统。}既然当时无人怀疑 $\mathbf{PA}_I$ 在有穷主义和直觉主义意义下是毫无问题的（如果当时真能区分两者的话），普遍看法认为 $\mathbf{PA}_I$（文献中称作 $\mathbf{HA}$，即海廷算术）属于数学的安全核心。因此，当哥德尔和根岑于 1933 年各自独立证明“若 $\mathbf{PA}_I$ 一致，则 $\mathbf{PA}_K$ 一致”时，学界颇感震惊。
+
+人们可以从不同角度解读这类形式结果。例如，有人可能会质疑：用来证明“若 $\mathbf{PA}_I$ 一致则 $\mathbf{PA}_K$ 一致”的推理模式本身是否“安全”？对证明的分析表明，该推理在“有穷”（“直觉主义”）意义上是完全可接受的。排除了这一异议之后，人们在哲学上就可以把该结果解释为：要么表明 $\mathbf{PA}_I$ 与 $\mathbf{PA}_K$ 同样存在问题、因而自身也需要辩护；要么表明 $\mathbf{PA}_K$ 表面上的不可靠只是假象。历史上从中汲取的教训实际上是前者：它揭示了“直觉主义”允许在认识论上存疑的推理形式，最终促使人们更精确地将希尔伯特的“有穷主义”界定为比直觉主义更为严格。
+
+希望上述说明能让你体会到我们即将深入研究的结果的哲学重要性。从技术上看，该结果并不困难，但它极好地展现了一种标准的证明论方法——即\textbf{可解释性方法}（method of interpretability，见 Tarski, Mostowski, and Robinson, 1953 与 Feferman, 1988）。
+
+\subsection{算术系统}
+\label{sec:2.15.2}
+
+形式算术系统的处理方式与第~\ref{sec:2.13}~节中逻辑演算的处理方式几乎相同。算术的项和公式的定义方式与那里相同；不过，在算术中，我们不再使用一般的逻辑词汇表，而是引入专门的非逻辑符号词汇表，并在逻辑公理之外添加若干支配非逻辑词汇表的公理。非逻辑词汇表仅由常元符号、函数符号和谓词符号组成。当然，我们仍然保留所有变元、逻辑联结词和量词，且推导允许使用迄今讨论过的所有逻辑公理与推理规则。
+
+在算术中，我们选定一个常元符号 $0$ 表示数字零；三个函数符号 $+$、$\cdot$ 和一元函数符号 $'$，分别表示加法、乘法和后继函数（即将任意数 $n$ 映为 $n+1$ 的函数）。照惯例，我们将 $+$ 和 $\cdot$ 写在两个自变量之间，将 $'$ 写在自变量之后。我们只有一个谓词符号 $=$，也写在两个自变量之间。在定义~\ref{def:2.29} 与~\ref{def:2.30} 中，我们一般地定义了谓词逻辑中的项与公式；现在我们定义算术的项与公式。定义实质上完全相同，只是把非逻辑词汇表限制为 $0, ', +, \cdot, =$，并允许使用更直观的记法，使符号可出现在自变量之间或之后而非之前（例如写作 $0 = 0$ 而非 $=(0, 0)$）。\footnote{根岑给出、并为我们此处所采用的直觉主义算术公理系统遵循 Herbrand (1931) 的表述。它与更现代的公理化不同之处在于：等号被视作非逻辑符号，等词公理被视作非逻辑公理。我们对埃尔布朗—根岑系统稍作修改，使数列从 $0$ 而非 $1$ 开始。}
+
+\begin{definition}\label{def:2.41}
+\textbf{算术项}归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：常元符号 $0$ 以及自由变元 $a_1, a_2, \dots$ 都是项。
+  \item \textbf{归纳条款}：若 $t_1, t_2$ 是项，则 $t_1'$、$(t_1 + t_2)$ 和 $(t_1 \cdot t_2)$ 也是项。
+\end{enumerate}
+\end{definition}
+
+\begin{definition}\label{def:2.42}
+\textbf{算术公式}归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：若 $t_1, t_2$ 是项，则 $t_1 = t_2$ 是（原子）公式。
+  \item \textbf{归纳条款}：
+  \begin{enumerate}
+    \item 若 $A$ 是公式，则 $\neg A$ 是公式。
+    \item 若 $A$ 和 $B$ 是公式，则 $(A \wedge B)$、$(A \vee B)$ 和 $(A \supset B)$ 也是公式。
+    \item 若 $A(a)$ 是包含自由变元 $a$ 的公式，$x$ 是不在 $A(a)$ 中出现的约束变元，则 $\forall x\,A(x)$ 和 $\exists x\,A(x)$ 是公式。
+  \end{enumerate}
+\end{enumerate}
+\end{definition}
+注意，这与定义~\ref{def:2.30} 的唯一区别在于我们将原子公式限制为形如 $t_1 = t_2$ 的公式。
+
+$\mathbf{PA}_I$ 的公理由 $\mathbf{J}_1$ 加上以下公理的全部实例得到：
+\begin{align*}
+  \text{PA1.} &\quad a = a \\
+  \text{PA2.} &\quad a = b \supset b = a \\
+  \text{PA3.} &\quad (a = b \wedge b = c) \supset a = c \\
+  \text{PA4.} &\quad \neg a' = 0 \\
+  \text{PA5.} &\quad a = b \supset a' = b' \\
+  \text{PA6.} &\quad a' = b' \supset a = b \\
+  \text{PA7.} &\quad [F(0) \wedge \forall x\,(F(x) \supset F(x'))] \supset \forall x\,F(x) \quad \text{（对任意公式 $F(a)$）} \\
+  \text{PA8.} &\quad \neg\neg a = b \supset a = b \\
+  \text{PA9.} &\quad (a + 0) = a \\
+  \text{PA10.} &\quad (a + b') = (a + b)' \\
+  \text{PA11.} &\quad (a \cdot 0) = 0 \\
+  \text{PA12.} &\quad (a \cdot b') = ((a \cdot b) + a)
+\end{align*}
+我们允许这些公式的每一个实例都作为公理，即用任意项替换 $a, b$（及 $c$）所得的任何公式。例如，$0 = 0$ 与 $(a_1 + 0') = (a_1 + 0')$ 都是公理 PA1 的实例。
+
+借助这一系统，我们可以展开直觉主义算术 $\mathbf{PA}_I$。若背景逻辑采用经典逻辑，所得系统 $\mathbf{PA}_K$ 等价于一阶皮亚诺算术。\footnote{标准文献中的一阶皮亚诺算术（$\mathbf{PA}$）由公理 PA4、PA6、PA7 和 PA9–PA12 公理化；PA1、PA2、PA3、PA5 由将 $=$ 视作逻辑常项的背景逻辑提供。在经典逻辑中，公理 PA8 是公理 PL12 的特例。}
+
+显然（在形式上，即在不引发关于直觉主义联结词含义的哲学争议的前提下），直觉主义逻辑包含于经典逻辑之中。
+
+看起来 $\mathbf{PA}_K$ 也显然比 $\mathbf{PA}_I$ 更强。例如，在 $\mathbf{PA}_K$ 中可以证明，对任意 $F(a)$，归纳原理对 $F(a)$ 的实例等价于最小数原理的相应实例：\footnote{最小数原理涉及表示“小于”的符号 $<$，它并非我们语言的正式符号。我们可以通过适当公理将其引入 $\mathbf{PA}$，或者将 $y < x$ 视作 $\exists z\,(z' + y) = x$ 的简写。}
+\[
+  \exists x\,F(x) \supset \exists x\forall y\,(y < x \supset \neg F(y))。
+\]
+令 $\mathrm{IP}(F)$ 表示针对 $F$ 的归纳原理，$\mathrm{LNP}(F)$ 表示针对 $F$ 的最小数原理；令 $\mathbf{PA}_K^-$ 表示从 $\mathbf{PA}_K$ 中去掉归纳图式 PA7 得到的系统。则同时有
+\[
+  \vdash_{\mathbf{PA}_K^-} \mathrm{IP}(F) \supset \mathrm{LNP}(F) \qquad \text{和} \qquad \vdash_{\mathbf{PA}_K^-} \mathrm{LNP}(F) \supset \mathrm{IP}(F)。
+\]
+然而，在相应的系统 $\mathbf{PA}_I^-$ 中，只有第二个条件式 $\mathrm{LNP}(F) \supset \mathrm{IP}(F)$ 可证，第一个条件式并非对所有 $F$ 都在 $\mathbf{PA}_I^-$ 中可证。结果，至少对某些 $F$，有 $\nvdash_{\mathbf{PA}_I} \mathrm{LNP}(F)$。
+
+\subsection{哥德尔—根岑翻译}
+\label{sec:2.15.3}
+
+尽管乍看之下 $\mathbf{PA}_K$ 似乎强于 $\mathbf{PA}_I$，根岑与哥德尔证明：当按直觉主义可接受的含义解释经典联结词时，可以将 $\mathbf{PA}_K$ 翻译进 $\mathbf{PA}_I$。该翻译的定义方式恰好能推出：若 $\mathbf{PA}_I$ 一致，则 $\mathbf{PA}_K$ 也一致。
+
+我们已经确立了以下定理：
+
+\begin{theorem}\label{thm:2.43}
+若 $\neg\neg B \supset B$ 和 $\neg\neg C \supset C$ 在 $\mathbf{J}_1$ 中可推导，则以下公式同样在 $\mathbf{J}_1$ 中可推导：
+\begin{align*}
+  &\neg\neg\neg B \supset \neg B && \text{（习题~\ref{prob:2.18} E7）} \\
+  &\neg\neg(B \wedge C) \supset (B \wedge C) && \text{（引理~\ref{lem:2.19}(1)）} \\
+  &\neg\neg(B \supset C) \supset (B \supset C) && \text{（引理~\ref{lem:2.19}(2)）}
+\end{align*}
+若 $B$ 包含 $a$，则还有
+\begin{align*}
+  &\neg\neg\forall x\,B[x/a] \supset \forall x\,B[x/a] && \text{（例~\ref{ex:2.35}）}
+\end{align*}
+\end{theorem}
+
+\begin{theorem}\label{thm:2.44}
+若 $A$ 是既不含 $\vee$ 也不含 $\exists$ 的算术公式，则 $\neg\neg A \supset A$ 在 $\mathbf{PA}_I$ 中可推导。
+\end{theorem}
+
+定理~\ref{thm:2.44} 的证明是对 $A$ 的复杂度作归纳，这一思路我们在第~\ref{sec:2.7}~节已初步勾勒。由于公式是归纳定义的，我们可以按如下步骤对所有公式证明某结论：
+\begin{enumerate}
+  \item[(a)] 建立归纳基础：对原子公式证明该结论；
+  \item[(b)] 假定（作为归纳假设）该结论对 $B$（与 $C$）成立；
+  \item[(c)] 实施归纳步骤：利用归纳假设，证明该结论对 $\neg B$、$B \wedge C$、$B \vee C$、$B \supset C$、$\forall x\,B[x/a]$ 和 $\exists x\,B[x/a]$ 也成立。
+\end{enumerate}
+从形式上看，这是对 $A$ 的度作强归纳。算术公式的度可以仿照定义~\ref{def:2.5} 定义如下：
+
+\begin{definition}\label{def:2.45}
+公式 $A$ 的\textbf{度} $d(A)$ 归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：若 $A$ 是原子公式，则 $d(A) = 0$。
+  \item \textbf{归纳条款}：
+  \begin{enumerate}
+    \item 若 $A$ 形如 $\neg B$、$\forall x\,B[x/a]$ 或 $\exists x\,B[x/a]$，则 $d(A) = d(B) + 1$。
+    \item 若 $A$ 形如 $(B \wedge C)$、$(B \vee C)$ 或 $(B \supset C)$，则 $d(A) = d(B) + d(C) + 1$。
+  \end{enumerate}
+\end{enumerate}
+\end{definition}
+
+\begin{proof}[定理~\ref{thm:2.44} 的证明]
+对 $A$ 的度作归纳。
+
+\textbf{归纳基础}：若 $d(A) = 0$，则 $A$ 是原子公式，故形如 $t_1 = t_2$。但 $\vdash_{\mathbf{PA}_I} \neg\neg t_1 = t_2 \supset t_1 = t_2$，因为这是公理（PA8）。
+
+\textbf{归纳假设}：假定结论对所有度 $< d(A)$ 的公式成立。
+
+\textbf{归纳步骤}：基于归纳假设，我们证明结论对 $A$ 成立。若 $d(A) > 0$ 且 $A$ 既不含 $\vee$ 也不含 $\exists$，则 $A$ 必为以下形式之一：
+\begin{enumerate}
+  \item[(a)] $A$ 是 $\neg B$；
+  \item[(b)] $A$ 是 $B \wedge C$；
+  \item[(c)] $A$ 是 $B \supset C$；或者
+  \item[(d)] $A$ 是 $\forall x\,B[x/a]$（若 $B$ 含 $a$）。
+\end{enumerate}
+在每一种情形中，$B$ 与 $C$ 的度均小于 $d(A)$，因而归纳假设适用，即 $\neg\neg B \supset B$ 和 $\neg\neg C \supset C$ 在 $\mathbf{PA}_I$ 中可推导。由定理~\ref{thm:2.43}，结论对 $A$ 成立。
+\end{proof}
+
+\begin{definition}\label{def:2.46}
+我们归纳地定义公式 $G$ 的翻译 $G^*$ 如下：
+\begin{enumerate}
+  \item \textbf{基础情形}：若 $G$ 是原子公式，则 $G^* = G$。
+  \item \textbf{归纳条款}：若 $G$ 非原子，则 $G^*$ 定义为：
+  \begin{align*}
+    (\neg F)^* &= \neg F^* \\
+    (F \wedge H)^* &= F^* \wedge H^* \\
+    (F \vee H)^* &= \neg(\neg F^* \wedge \neg H^*) \\
+    (F \supset H)^* &= F^* \supset H^* \\
+    (\forall x\,F[x/a])^* &= \forall x\,F^*[x/a] \\
+    (\exists x\,F[x/a])^* &= \neg\forall x\,\neg F^*[x/a]
+  \end{align*}
+\end{enumerate}
+\end{definition}
+
+回顾任何量化公式 $\forall x\,F(x)$ 都是由包含自由变元 $a$ 的某个公式 $F(a)$ 将 $a$ 处处替换为 $x$ 并在前面加上 $\forall x$ 得到的（$\exists x\,A(x)$ 同理）。因此任何此类公式都形如 $\forall x\,F[x/a]$。$F$ 的度低于 $\forall x\,F(x)$，故 $F$ 是 $F^*$ 有定义的正式公式。尽管 $*$ 对含未匹配约束变元 $x$ 的表达式 $F(x)$ 没有定义，但它对 $F(a)$ 有定义。$\forall x\,F(x)$ 的翻译通过先计算 $F(a)$ 的翻译、再将结果中的自由变元 $a$ 替换为 $x$ 并重新冠以 $\forall x$ 而得到。
+
+不难证明：若 $G$ 不含 $\vee$ 和 $\exists$，则 $G^* = G$。也不难证明同时有
+\[
+  \vdash_{\mathbf{K}_1} G \supset G^* \qquad \text{与} \qquad \vdash_{\mathbf{K}_1} G^* \supset G。
+\]
+
+\begin{problem}\label{prob:2.47}
+通过对 $d(G)$ 作归纳证明：$G^*$ 不含 $\vee$ 和 $\exists$。
+\end{problem}
+
+我们的主结果如下：
+
+\begin{theorem}\label{thm:2.48}
+$\mathbf{PA}_K$ 中以 $G$ 为终公式的任意推导，都可以转化为 $\mathbf{PA}_I$ 中以 $G^*$ 为终公式的推导。
+\end{theorem}
+
+\begin{proof}
+证明分两步进行。首先，我们将 $\mathbf{PA}_K$ 中 $G$ 的推导 $\delta$ 转化为（仍在 $\mathbf{PA}_K$ 中的）$G^*$ 的推导 $\delta^*$，这一转化所得的推导 $\delta^*$ 不含任何 $\vee$ 或 $\exists$ 的出现。然后，我们将 $\delta^*$ 转化为 $G^*$ 的直觉主义推导 $\delta^{**}$。
+
+设 $\mathbf{PA}_K$ 中的推导 $\delta$ 形如
+\[
+  S_1, S_2, \dots, S_n = G，
+\]
+其中每个 $S_i$ 要么是公理，要么由前面的公式经由规则之一（肯定前件式、\textsc{qr}$_1$、\textsc{qr}$_2$）得到。我们或许希望
+\[
+  S_1^*, S_2^*, \dots, S_n^* = G^*
+\]
+也是 $\mathbf{PA}_K$ 中的推导。
+
+然而上述设想过于简单。假设原证明以公理 PL7（$A \supset (A \vee B)$）的一个实例开头，例如 $S_1$ 是
+\[
+  0 = 0 \supset (0 = 0 \vee \neg(0 = 0))。
+\]
+其翻译 $S_1^*$ 为 $(0 = 0)^* \supset (0 = 0 \vee \neg(0 = 0))^*$，即
+\[
+  (0 = 0) \supset \neg(\neg(0 = 0) \wedge \neg\neg(0 = 0))。
+\]
+但推导不能以 $S_1^*$ 开头，因为 $S_1^*$ 不是公理。不过我们可以证明 $S_1^*$ 在 $\mathbf{PA}_K$ 中可推导。因此，我们需要证明：每当翻译 $*$ 改变了某条公理或推理规则的形式时，我们都可以通过提供恰当的推导来填补空隙。我们需要逐一考察数学公理、逻辑公理以及推理规则。
+
+下面我们证明：凡是翻译 $*$ 改变了公理或推理规则形式的地方，都可以通过补入缺失环节，从而得到 $\mathbf{PA}_K$ 中 $G^*$ 的新推导。
+
+先看数学公理。算术公理（除归纳图式外）不含 $\exists$ 或 $\vee$，因此翻译 $*$ 不改变它们：对任何数学公理 $A$，有 $A^* = A$。那么归纳图式呢？在
+\[
+  [F(0) \wedge \forall x\,(F(x) \supset F(x'))] \supset \forall x\,F(x)
+\]
+中，公式 $F$ 可能包含 $\vee$ 和 $\exists$，从而例如 $F(0)^* \neq F(0)$。然而，该归纳实例整体的翻译
+\[
+  [F^*(0) \wedge \forall x\,(F^*(x) \supset F^*(x'))] \supset \forall x\,F^*(x)
+\]
+仍然是归纳图式的一个实例，因而仍算作公理。由习题~\ref{prob:2.47}，$F^*(a)$ 不含 $\vee$ 或 $\exists$。我们在证明的其余部分也将隐含地使用习题~\ref{prob:2.47} 的结果。
+
+再看逻辑公理。我们只需处理其中出现 $\vee$ 或 $\exists$ 的命题公理（如 $(A \vee B) \supset (B \vee A)$）或量词公理（如 $F(t) \supset \exists x\,F(x)$）。如果公理本身未提及 $\vee$ 或 $\exists$，则其翻译仍是公理。例如，公理 PL1（即 $A \supset (A \wedge A)$）未提及 $\vee$ 或 $\exists$；当然在其某个实例中 $A$ 可能包含 $\vee$ 或 $\exists$，但公理 PL1 的翻译是 $A^* \supset (A^* \wedge A^*)$，它依然是公理 PL1 的实例。
+
+因此，我们只需处理四种情形，对应于公理 PL7、PL8、PL9 和 QL2：
+\begin{align*}
+  \text{PL7.} &\quad A \supset (A \vee B) \\
+  \text{PL8.} &\quad (A \vee B) \supset (B \vee A) \\
+  \text{PL9.} &\quad ((A \supset C) \wedge (B \supset C)) \supset ((A \vee B) \supset C) \\
+  \text{QL2.} &\quad F(t) \supset \exists x\,F(x)
+\end{align*}
+需要证明它们的翻译，即：
+\begin{align*}
+  \text{PL7}^*. &\quad A^* \supset \neg(\neg A^* \wedge \neg B^*) \\
+  \text{PL8}^*. &\quad \neg(\neg A^* \wedge \neg B^*) \supset \neg(\neg B^* \wedge \neg A^*) \\
+  \text{PL9}^*. &\quad ((A^* \supset C^*) \wedge (B^* \supset C^*)) \supset (\neg(\neg A^* \wedge \neg B^*) \supset C^*) \\
+  \text{QL2}^*. &\quad F^*(t) \supset \neg\forall x\,\neg F^*(x)
+\end{align*}
+$(\text{QL2}^*)$ 已在例~\ref{ex:2.34} 中证明，且该推导没有使用任何含 $\vee$ 或 $\exists$ 的公理。
+
+\textbf{$\text{PL7}^*$ 的推导}：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash (\neg A^* \wedge \neg B^*) \supset \neg A^*$ & （习题~\ref{prob:2.7} E1） \\
+2. & $\vdash [(\neg A^* \wedge \neg B^*) \supset \neg A^*] \supset [A^* \supset \neg(\neg A^* \wedge \neg B^*)]$ & （习题~\ref{prob:2.18} E4） \\
+3. & $\vdash A^* \supset \neg(\neg A^* \wedge \neg B^*)$ & （\textsc{mp} 1, 2）
+\end{tabular}
+\end{center}
+
+\textbf{$\text{PL8}^*$ 的推导}：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash (\neg B^* \wedge \neg A^*) \supset (\neg A^* \wedge \neg B^*)$ & （公理 PL2） \\
+2. & $\vdash ((\neg B^* \wedge \neg A^*) \supset (\neg A^* \wedge \neg B^*)) \supset$ & \\
+   & \quad $(\neg(\neg A^* \wedge \neg B^*) \supset \neg(\neg B^* \wedge \neg A^*))$ & （习题~\ref{prob:2.18} E2） \\
+3. & $\vdash \neg(\neg A^* \wedge \neg B^*) \supset \neg(\neg B^* \wedge \neg A^*)$ & （\textsc{mp} 1, 2）
+\end{tabular}
+\end{center}
+
+\textbf{$\text{PL9}^*$ 的推导}：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $(A^* \supset C^*) \wedge (B^* \supset C^*)$ & （假设） \\
+2. & $\vdash (1) \supset (A^* \supset C^*)$ & （习题~\ref{prob:2.7} E1） \\
+3. & $(1) \vdash A^* \supset C^*$ & （\textsc{mp} 1, 2） \\
+4. & $\vdash (A^* \supset C^*) \supset (\neg C^* \supset \neg A^*)$ & （习题~\ref{prob:2.18} E2） \\
+5. & $(1) \vdash \neg C^* \supset \neg A^*$ & （\textsc{mp} 3, 4） \\
+6. & $\vdash (1) \supset (B^* \supset C^*)$ & （习题~\ref{prob:2.7} E3） \\
+7. & $(1) \vdash B^* \supset C^*$ & （\textsc{mp} 1, 6） \\
+8. & $\vdash (B^* \supset C^*) \supset (\neg C^* \supset \neg B^*)$ & （习题~\ref{prob:2.18} E2） \\
+9. & $(1) \vdash \neg C^* \supset \neg B^*$ & （\textsc{mp} 7, 8） \\
+10. & $(1) \vdash (5) \wedge (9)$ & （$\wedge\textsc{intro}$ 5, 9） \\
+11. & $\vdash ((5) \wedge (9)) \supset [\neg C^* \supset (\neg A^* \wedge \neg B^*)]$ & （习题~\ref{prob:2.7} E9） \\
+12. & $(1) \vdash \neg C^* \supset (\neg A^* \wedge \neg B^*)$ & （\textsc{mp} 10, 11） \\
+13. & $\vdash (12) \supset [\neg(\neg A^* \wedge \neg B^*) \supset \neg\neg C^*]$ & （习题~\ref{prob:2.18} E2） \\
+14. & $(1) \vdash \neg(\neg A^* \wedge \neg B^*) \supset \neg\neg C^*$ & （\textsc{mp} 12, 13） \\
+15. & $\vdash \neg\neg C^* \supset C^*$ & （公理 PL12） \\
+16. & $(1) \vdash \neg(\neg A^* \wedge \neg B^*) \supset C^*$ & （$\supset\textsc{trans}$ 14, 15） \\
+17. & $\vdash ((A^* \supset C^*) \wedge (B^* \supset C^*)) \supset$ & \\
+    & \quad $[\neg(\neg A^* \wedge \neg B^*) \supset C^*]$ & （演绎定理, 16）
+\end{tabular}
+\end{center}
+至关重要的是，我们所使用的这些推导都没有引入任何含 $\vee$ 或 $\exists$ 的公式；特别地，所援引的各习题的推导均避免使用 $\vee$ 和 $\exists$。
+
+现在检查推理规则。若 $B$ 由 $A$ 和 $A \supset B$ 经肯定前件式得出，则 $B^*$ 也由 $A^*$ 和 $A^* \supset B^*$ 经肯定前件式得出。因此肯定前件式的应用翻译为肯定前件式的应用。\textsc{qr}$_1$ 同理：
+\[
+  \infer[\textsc{qr}_1]{A^* \supset \forall x\,B^*(x)}{A^* \supset B^*(a)}
+\]
+唯一需要处理的推理形式是 \textsc{qr}$_2$：
+\[
+  \infer[\textsc{qr}_2]{\exists x\,B(x) \supset A}{B(a) \supset A}
+\]
+它被翻译为
+\[
+  \infer[\textsc{qr}_2^*]{\neg\forall x\,\neg B^*(x) \supset A^*}{B^*(a) \supset A^*}
+\]
+以下是推导：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.2em}}r@{}}
+1. & $\vdash B^*(a) \supset A^*$ & （假定） \\
+2. & $\vdash (1) \supset (\neg A^* \supset \neg B^*(a))$ & （习题~\ref{prob:2.18} E2） \\
+3. & $\vdash \neg A^* \supset \neg B^*(a)$ & （\textsc{mp} 1, 2） \\
+4. & $\vdash \neg A^* \supset \forall x\,\neg B^*(x)$ & （\textsc{qr}$_1$ 3） \\
+5. & $\vdash (4) \supset (\neg\forall x\,\neg B^*(x) \supset \neg\neg A^*)$ & （习题~\ref{prob:2.18} E2） \\
+6. & $\vdash \neg\forall x\,\neg B^*(x) \supset \neg\neg A^*$ & （\textsc{mp} 4, 5） \\
+7. & $\vdash \neg\neg A^* \supset A^*$ & （公理 PL12） \\
+8. & $\vdash \neg\forall x\,\neg B^*(x) \supset A^*$ & （$\supset\textsc{trans}$ 6, 7）
+\end{tabular}
+\end{center}
+由于 $a$ 不在 $A^*$ 中出现，第 4 行满足 \textsc{qr}$_1$ 的条件。此外，所援引的习题均不使用 $\vee$ 或 $\exists$。
+
+在上述推导中，我们使用了形如 $\neg\neg A^* \supset A^*$ 的 PL12 实例。在先前关于翻译的定理中所用到的所有 PL12 实例（例如在 $\text{PL9}^*$ 的推导中）也都是这种形式。
+
+现在我们可以为序列 $S_1^*, \dots, S_n^*$ 中的每一步提供依据。换言之，若在 $\mathbf{PA}_K$ 中有 $G$ 的推导 $\delta$：
+\[
+  S_1, S_2, \dots, S_n = G，
+\]
+我们就能填补翻译可能在 $S_1^*, S_2^*, \dots, S_n^* = G^*$ 之间造成的空隙，得到形如
+\[
+  \dots, S_1^*, \dots, S_2^*, \dots, \dots, S_n^* = G^*
+\]
+的推导（其中部分或全部省略号可能为空）。这就是 $\mathbf{PA}_K$ 中 $G^*$ 的推导 $\delta^*$。请注意，在 $\delta$ 和 $\delta^*$ 中都可能出现经典公理 PL12，即 $\neg\neg A \supset A$；但在转化后的 $\delta^*$ 中，它变成了 $\neg\neg A^* \supset A^*$。由定理~\ref{thm:2.44} 可知，对于像 $A^*$ 这样不含 $\vee$ 或 $\exists$ 的公式，$\neg\neg A^* \supset A^*$ 在直觉主义算术中是可证的。因此，我们可以逐一扫描 $\delta^*$，用 $\neg\neg A^* \supset A^*$ 的显式直觉主义推导来替换每一次出现。最终得到的推导 $\delta^{**}$ 就是 $G^*$ 在 $\mathbf{PA}_I$ 中的推导。
+\end{proof}
+
+\begin{corollary}\label{cor:2.49}
+设 $\delta$ 是 $\mathbf{PA}_K$ 中终公式 $G$ 不含 $\vee$ 和 $\exists$ 的推导，则 $\delta$ 可转化为 $\mathbf{PA}_I$ 中 $G$ 的推导 $\delta^{**}$。
+\end{corollary}
+
+\begin{proof}
+由于 $G$ 不含 $\vee$ 和 $\exists$，其翻译 $G^*$ 与 $G$ 相同。于是应用定理~\ref{thm:2.48}，我们先得到 $G$ 在 $\mathbf{PA}_K$ 中的证明 $\delta^*$，进而得到 $G$ 在 $\mathbf{PA}_I$ 中的证明 $\delta^{**}$。
+\end{proof}
+
+\begin{corollary}\label{cor:2.50}
+对算术的每一个公式 $A$，都存在一个与它在经典逻辑下等价的公式 $B$，使得若 $\vdash_{\mathbf{PA}_K} A$，则 $\vdash_{\mathbf{PA}_I} B$。
+\end{corollary}
+
+\begin{proof}
+在经典谓词演算中可以证明
+\[
+  \vdash_{\mathbf{K}_1} (A \supset A^*) \wedge (A^* \supset A)
+\]
+（其中 $A^*$ 按上述翻译定义）。对任意 $A$，取 $B$ 为 $A^*$。由定理~\ref{thm:2.48}，
+\[
+  \vdash_{\mathbf{PA}_K} A \;\Longrightarrow\; \vdash_{\mathbf{PA}_K} A^* \;\Longrightarrow\; \vdash_{\mathbf{PA}_I} A^*，
+\]
+故结论成立。
+\end{proof}
+
+此外请注意，若 $\vdash_{\mathbf{PA}_I} A^*$，则 $\vdash_{\mathbf{PA}_K} A^*$，从而 $\vdash_{\mathbf{PA}_K} A$（因为 $\mathbf{PA}_I \subseteq \mathbf{PA}_K$，且 $A$ 与 $A^*$ 在 $\mathbf{PA}_K$ 中逻辑等价）。
+
+\begin{definition}\label{def:2.51}
+若理论 $T$（如经典算术或直觉主义算术）不能同时推导出 $A$ 和 $\neg A$，则称 $T$ 是\textbf{一致的}（consistent）；否则称其为\textbf{不一致的}（inconsistent）。
+\end{definition}
+
+在布劳威尔等直觉主义倡导者与希尔伯特等经典数学捍卫者的争论中，直觉主义者提出了经典数学实际上可能不一致的担忧。这种担忧并非杞人忧天，因为康托尔集合论和弗雷格的数学公理化等理论确实已被证明不一致。直觉主义者认为症结在于排中律等经典原理，并认为只要移除这些原理就能避免矛盾。下面这条推论则是对经典算术的有力辩护：它表明，如果直觉主义算术是一致的，那么经典算术也是一致的。
+
+\begin{corollary}\label{cor:2.52}
+若 $\mathbf{PA}_I$ 一致，则 $\mathbf{PA}_K$ 一致。
+\end{corollary}
+
+\begin{proof}
+若 $\vdash_{\mathbf{PA}_K} \neg 0 = 0$，则由推论~\ref{cor:2.49} 得 $\vdash_{\mathbf{PA}_I} \neg 0 = 0$。但在假定 $\mathbf{PA}_I$ 一致的前提下，既然 $\vdash_{\mathbf{PA}_I} 0 = 0$，就不可能同时有 $\vdash_{\mathbf{PA}_I} \neg 0 = 0$。因此由归谬法可知 $\nvdash_{\mathbf{PA}_K} \neg 0 = 0$，即 $\mathbf{PA}_K$ 是一致的。
+\end{proof}
+
+在上述证明中，我们用到了关于直觉主义与经典理论一致性的如下事实：既然 $\vdash_{\mathbf{PA}_K} 0 = 0$，则 $\mathbf{PA}_K$ 一致当且仅当 $\nvdash_{\mathbf{PA}_K} \neg(0 = 0)$。
+
+\begin{proposition}\label{prop:2.53}
+若 $\vdash_T B$，则 $T$ 一致当且仅当 $\nvdash_T \neg B$。
+\end{proposition}
+
+\begin{proof}
+若 $\vdash_T \neg B$，因同时有 $\vdash_T B$，按定义 $T$ 不一致。反之，假设 $T$ 不一致，即存在 $A$ 使得 $\vdash_T A$ 且 $\vdash_T \neg A$，则由公理 PL11 得 $\vdash_T \neg B$。
+\end{proof}
+
+\begin{problem}\label{prob:2.54}
+定理~\ref{thm:2.48} 证明中给出的 $\text{PL7}^*$–$\text{PL9}^*$ 的推导以及例~\ref{ex:2.34} 中 $\text{QL2}^*$ 的推导，用到了导出规则 $\wedge\textsc{intro}$、$\supset\textsc{trans}$、若干习题以及演绎定理。请复查这些结论的证明，确认其中均未动用包含 $\vee$ 或 $\exists$ 的公理。
+\end{problem}
+
+\begin{problem}\label{prob:2.55}
+为了练习翻译 $*$，考虑如下 $B \vee \neg B$ 的证明：
+\begin{center}
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{1.0em}}r@{}}
+1. & $\vdash B \supset (B \vee \neg B)$ & （公理 PL7） \\
+2. & $\vdash \neg B \supset (\neg B \vee B)$ & （公理 PL7） \\
+3. & $\vdash (\neg B \vee B) \supset (B \vee \neg B)$ & （公理 PL8） \\
+4. & $\vdash \neg B \supset (B \vee \neg B)$ & （$\supset\textsc{trans}$ 2, 3） \\
+5. & $\vdash [\neg B \supset (B \vee \neg B)] \supset [\neg(B \vee \neg B) \supset \neg\neg B]$ & （习题~\ref{prob:2.18} E2） \\
+6. & $\vdash \neg(B \vee \neg B) \supset \neg\neg B$ & （\textsc{mp} 4, 5） \\
+7. & $\vdash [B \supset (B \vee \neg B)] \supset [\neg(B \vee \neg B) \supset \neg B]$ & （习题~\ref{prob:2.18} E2） \\
+8. & $\vdash \neg(B \vee \neg B) \supset \neg B$ & （\textsc{mp} 1, 7） \\
+9. & $\vdash [\neg(B \vee \neg B) \supset \neg B] \wedge [\neg(B \vee \neg B) \supset \neg\neg B]$ & （$\wedge\textsc{intro}$ 6, 8） \\
+10. & $\vdash \{[\neg(B \vee \neg B) \supset \neg B] \wedge [\neg(B \vee \neg B) \supset \neg\neg B]\} \supset \neg\neg(B \vee \neg B)$ & （公理 PL10） \\
+11. & $\vdash \neg\neg(B \vee \neg B)$ & （\textsc{mp} 9, 10） \\
+12. & $\vdash \neg\neg(B \vee \neg B) \supset (B \vee \neg B)$ & （公理 PL12） \\
+13. & $\vdash B \vee \neg B$ & （\textsc{mp} 11, 12）
+\end{tabular}
+\end{center}
+现在假定在前述翻译 $*$ 下有 $B = B^*$（例如当 $B$ 为原子公式时即如此）。
+\begin{description}
+  \item[E1.] 写出 $(B \vee \neg B)^*$。
+  \item[E2.] 写出 $(B \vee \neg B)^*$ 的经典证明 $\delta^*$。
+  \item[E3.] 写出 $(B \vee \neg B)^*$ 的直觉主义证明 $\delta^{**}$。
+\end{description}
+\end{problem}
+
+
+\chapter{自然演绎}
+\label{ch:3}
+
+\section{引言}
+\label{sec:3.1}
+
+公理化方法在精确刻画某一科学领域的基本原理、阐明该科学基本概念之间的逻辑联系方面极为成功。当弗雷格、皮亚诺、罗素和希尔伯特将公理化方法应用于逻辑本身时，所产生的是功能强大而又简洁的系统。这些系统清楚地揭示了哪些原理可以构成逻辑的公理基础，以及不同的逻辑基本符号——联结词、量词、变元——如何相互作用。不过，不同系统在这方面的成功程度不尽相同。弗雷格和罗素的系统都缩减了基本符号的数量，因而其公理只直接展示了这一缩减词汇表内部各成分之间的联系：对弗雷格而言，基本逻辑常项是条件式、否定和全称量词；对罗素而言，则是析取、否定以及全称与存在量词。这些逻辑形式化进路的另一个共同点是只关注极少数推理规则：通常只有肯定前件式被显式处理，而概括规则和代入规则则常常被使用却未加以精确化。
+
+希尔伯特学派关于逻辑公理化的工作在一定程度上弥补了这一不足。在其关于命题演算公理化的学位论文中，贝尔奈斯（Bernays, 1918）探讨了用推理规则替代公理的问题，并证明了罗素的经典命题逻辑公理化等价于若干使用多种推理规则的替代系统，不过仍仅以析取和否定作为基本符号。在后来的工作中，他给出了使用较多公理的命题逻辑公理化，但这些公理系统被划分为分别对应不同联结词的若干组（例如条件式公理、析取公理等，见 Zach, 1999）。
+
+然而，这一切都未能解决凡是尝试使用此类逻辑演算的人都会痛切意识到的另一个问题（见上一章）：寻找证明极其困难。原因有二。其一，尽管肯定前件式无疑是数学推理中常用的推理规则，但它绝非唯一规则。其他基本推理模式还包括间接证明、分情形证明、一般条件证明或存在实例化等。每当一个数学证明出现“假设……”或“设 $x$ 满足……”这样的措辞时，都是在引入一个假设。例如，分情形证明：“$X$ 要么有限，要么无限。情形 1：假定 $X$ 有限……”；或一般性证明：“设 $p$ 为素数。……既然 $p$ 是任意素数，故所有素数都……”这种仅在证明中临时假定并暂时使用的假设，无法在公理化推导中直接处理；在公理化推导中，写下的每一个公式都必须是已经确立的、由公理经推理规则推导出的公式。
+
+公理化演绎难以使用的另一个原因在于，公理和规则并不能帮助你寻找证明。它们作为涉及基本符号的基本原理被设定下来，却并非为了使发现证明变得容易而挑选。在主要（或唯一）推理规则是肯定前件式的情形下，还存在一个额外困难：每个不单由公理构成的证明都必须使用肯定前件式，即必须由前提 $A$ 与 $A \supset B$ 推导出结论 $B$。但我们试图证明的定理（$B$）与用来证明它的前提（$A$）之间并无表面上的联系——$A$ 与 $B$ 在句法或其他方面可能毫无关联，我们只能靠猜测。
+
+根岑试图构建一种没有这些缺陷的证明系统。在其博士论文中，他引入了\textbf{自然演绎}（natural deduction）系统（Gentzen, 1935b）。\footnote{斯坦尼斯瓦夫·亚希科夫斯基（{\latinextfont Stanisław Jaśkowski}）在 1926 年前后发展了类似思想，但直到后来才发表（{\latinextfont Jaśkowski}, 1934）。}自然演绎不再从选定的一组公理出发借助少数简单规则推导定理，而是把推理规则置于核心地位。根岑试图以数学家实际运用的推理模式来塑造其系统规则。例如，为证明形如“若 $P$ 则 $Q$”的条件陈述，数学家通常先\emph{假定}前件 $P$，然后在该假设基础上论证后件 $Q$。一旦得出结论 $Q$，该条件式便得以确立。从整体上看，该条件式的证明不再依赖于起初所作的假设 $P$。尽管 $Q$ 的证明依赖于假设 $P$，但“若 $P$ 则 $Q$”的证明并不依赖它——假设 $P$ 被“解除”（discharged）了。
+
+另一种同样常见的证明模式是分情形论证。例如，为了证明每个素数 $p$ 都具有某种性质，常常需要将 $p = 2$ 的情形单独处理，从而将证明分为 $p$ 为偶数（$p = 2$）和 $p$ 为奇数两种情形。两种情形需要不同的论证，但最终每一种论证都得出 $p$ 具有所求性质的结论。一般而言，其模式是：我们知道两种情形必居其一——$p$ 为偶数或 $p$ 为奇数；我们先在 $p$ 为偶数的假设下证明 $p$ 具有该性质，再在 $p$ 为奇数的假设下证明它具有该性质；既然两个假设之一必成立，结论（$p$ 具有该性质）就独立于这两个假设而成立。这一场景还凸显了另一种证明模式：为证明\emph{每一个}素数都具有该性质，我们假定 $p$ 是任意一个素数并证明 $p$ 具有该性质。在证明中我们利用了“$p$ 是素数”这一假设；但一旦确立 $p$ 具有该性质，我们就能得出每个素数都具有该性质，同时忘掉变元 $p$ 并解除“$p$ 是素数”这一假设。
+
+这些证明模式在某种程度上可以在公理化演算中得到模拟。例如，分情形证明对应于极小逻辑的公理 PL9：
+\[
+  ((A \supset C) \wedge (B \supset C)) \supset ((A \vee B) \supset C)。
+\]
+条件证明对应于演绎定理。而规则 \textsc{qr}$_1$ 可用于为从 $A(a) \supset B(a)$ 的证明推出 $\forall x\,(A(x) \supset B(x))$ 提供依据（将 $a$ 读作 $p$，$A(a)$ 读作“$p$ 是素数”的假设，$B(a)$ 读作“$p$ 具有所求性质”的主张）。而在自然演绎中，这三者都直接对应于一条推理规则。
+
+在正式介绍自然演绎系统之前，我们想提醒读者本章与第~\ref{ch:2}~章在行文安排上的一点差异。在第~\ref{ch:2}~章中，我们先介绍了三个命题演算系统（极小逻辑 $\mathbf{M}_0$、直觉主义逻辑 $\mathbf{J}_0$、经典逻辑 $\mathbf{K}_0$），然后通过添加量词公理和规则发展出三个谓词演算系统 $\mathbf{M}_1, \mathbf{J}_1, \mathbf{K}_1$。在本章中，我们将沿用第~\ref{ch:2}~章关于公式和项的全部定义，并从一开始就呈现谓词系统，而不再经历从命题系统到谓词系统的过渡。因此，我们将直接用 $\mathbf{NM}$、$\mathbf{NJ}$ 和 $\mathbf{NK}$ 指称分别对应于极小、直觉主义和经典谓词逻辑的三大自然演绎系统。换言之，$\mathbf{NM}$、$\mathbf{NJ}$ 和 $\mathbf{NK}$ 分别代表 $\mathbf{NM}_1$、$\mathbf{NJ}_1$ 和 $\mathbf{NK}_1$（如需强调仅讨论这些系统的命题片段，可写作 $\mathbf{NM}_0$、$\mathbf{NJ}_0$ 和 $\mathbf{NK}_0$）。此外，我们的讨论重心将放在 $\mathbf{NJ}$ 与 $\mathbf{NK}$——自根岑 1935 年引入以来一直备受关注的两个系统；不过，关于 $\mathbf{NJ}$ 的许多结论也适用于 $\mathbf{NM}$，我们偶尔也会请读者在 $\mathbf{NM}$ 中证明一些结论。
+
+\section{规则与演绎}
+\label{sec:3.2}
+
+与公理化推导一样，根岑系统 $\mathbf{NJ}$ 和 $\mathbf{NK}$ 中的演绎（或称“自然演绎证明”）也遵循特定的推理规则，事实上熟悉的肯定前件式便是其中之一。但与公理化推导不同，$\mathbf{NJ}$ 或 $\mathbf{NK}$ 中的演绎不必包含（通常也确实不含）任何公理。相反，演绎的起点是\textbf{假设}（assumptions），而公式 $A$ 的一个自然演绎证明就是一个所有假设都已被“解除”的演绎。因此，在自然演绎中，推理规则占据了核心地位。在根岑的直觉主义自然演绎系统 $\mathbf{NJ}$ 中，每个逻辑算子（联结词或量词）都配有一对规则：一条“引入”（introduction）规则和一条“消去”（elimination）规则。例如，条件式 $\supset$ 由以下两条规则支配：
+\[
+  \infer[\supset\textsc{i}]{A \supset B}{\subderiv{[A]}{}{B}}
+  \qquad\qquad
+  \infer[\supset\textsc{e}]{B}{A \supset B & A}
+\]
+$\supset\textsc{e}$ 规则就是熟悉的肯定前件式。$\supset\textsc{i}$ 规则是非形式“条件证明”的形式版本：要确立“若 $A$ 则 $B$”，只需从（临时）假设 $A$ 出发证明 $B$。在 $\mathbf{NJ}$ 的演绎中，当临时假设被用于（比如说）根据从 $A$ 到 $B$ 的演绎来推出 $A \supset B$ 时，假设 $A$ 便可以被解除。在上述规则中，这一点通过将假设置于方括号中来表示。$\supset\textsc{i}$ 规则应理解为允许如下操作：若给定一个以 $B$ 结尾的演绎，则我们可以将其扩充为一个经 $\supset\textsc{i}$ 规则推出的 $A \supset B$ 的演绎，并同时解除 $B$ 的演绎中所使用的形如 $A$ 的假设。为了追踪假设的解除，我们用相同的（数字）标号来标记解除假设的那一步推理以及在该步被解除的假设。
+
+由于 $\mathbf{NJ}$ 中的演绎使用假设，而且某些推理规则的正确形式取决于哪些前提“依赖于”哪些假设，因此必须追踪规则的每个前提依赖于哪些假设。如果像在公理化推导中那样把演绎仅仅看作一个公式序列，这一点就很难做到。例如，在公理化推导中，得出 $B$ 的肯定前件式推理只要在序列中先前同时出现过形如 $A$ 和形如 $A \supset B$ 的公式就是正确的。在 $\mathbf{NJ}$ 的演绎中，有些推理同样由肯定前件式（在 $\mathbf{NJ}$ 中称为“$\supset$-消去规则”）辩护；但 $\supset$-引入规则对应于条件证明，即它基于可能依赖于假设 $A$ 的前提 $B$ 来推出形如 $A \supset B$ 的公式。因此，$A$ 和 $B$ 虽都会出现在 $A \supset B$ 之前，但它们扮演着截然不同的角色。
+
+此外，更重要的是，我们必须确保假设 $A$ 不能被证明中不导向该 $\supset$-引入规则前提的其他部分援引（用作前提）。实现这一点最简便的方法是赋予演绎一种二维结构：不再视作简单序列，而是将演绎看作一棵树，其中每次推理的结论连接到其前提，这些前提又连接到为它们提供依据的推理规则的前提，如此上溯，直至某个不由推理规则推出的公式，即一个假设。演绎中公式的每一次出现只能充当唯一一次推理的前提，也只能充当唯一一次推理的结论。因此，与公理化推导相反，公式不能被“重复使用”，即不能充当两次不同推理的前提。这并非真正的限制，因为任何需要作为第二次推理前提的公式只需再演绎一次即可（回想第~\ref{sec:2.9}~节，每个公理化推导也都可以转化为树形）。
+
+因此，$\mathbf{NJ}$ 中的演绎不是序列，而是一棵公式树。最底端的公式是\textbf{终公式}（end-formula），而最顶端的公式（树的叶节点上的公式）全部都是假设。由于演绎的定义要求有一个最底端公式，不含任何推理的演绎只能由单个假设构成，该假设同时也是终公式。某些规则允许在以该规则前提结尾的演绎子树中\textbf{解除}（discharge）假设。在演绎中的任意给定位置，截至该位置尚未被解除的假设称为\textbf{开放假设}（open assumptions）。稍后我们将使这些概念更加精确；眼下重要的是先引入开放假设的概念，因为某些规则既允许解除开放假设，又带有依赖于导向规则前提的那部分演绎中之开放假设的限制条件。
+
+\begin{definition}\label{def:3.1}
+公式 $A$ 的一个\textbf{演绎}（deduction）是一棵公式树，其中每一个非假设的公式都是某条推理规则的正确应用的结论。演绎中未被其中任何规则解除的假设称为该演绎的\textbf{开放假设}（open assumptions）。如果每一个假设都已被解除（即根本没有开放假设），则称该演绎是 $A$ 的一个\textbf{证明}（proof），并称 $A$ 是一个\textbf{定理}（theorem）。
+\end{definition}
+
+演绎中的每一步都必须由一条推理规则提供依据。$\mathbf{NJ}$ 的推理规则成对出现，每个联结词和量词各有一对，记作所涉及的联结词（或量词）后接小型大写字母 \textsc{i}（表示引入，introduction）或 \textsc{e}（表示消去，elimination）。在某些情形下——即 $\wedge$-消去与 $\vee$-引入——规则有两种变体。规则的这种对偶性在后文讨论正规化定理时将十分重要。
+
+引入规则的结论是以相应联结词或量词为主算子的公式；换言之，引入规则推出的结论形如 $A \wedge B$、$A \vee B$、$A \supset B$、$\neg A$、$\forall x\,A(x)$ 或 $\exists x\,A(x)$。消去规则都以相应的复合公式作为前提之一，从而允许我们在演绎中从形如（比如说）$A \wedge B$ 的公式过渡到另一个公式。在 $\wedge\textsc{e}$、$\supset\textsc{e}$、$\forall\textsc{e}$ 的情形下，结论是大前提的直接子公式；在 $\vee\textsc{e}$ 与 $\exists\textsc{e}$ 的情形下，可以在导向小前提的子证明中解除某个直接子公式作为假设。（在规则的图式形式中）包含所消去联结词或量词的前提称为\textbf{大前提}（major premise），其余前提称为\textbf{小前提}（minor premises）。\footnote{直接子公式的定义见第~\ref{sec:2.3}~节。}在 $\neg\textsc{e}$ 中，结论是 $\bot$，我们可以将其算作 $\neg A$ 的子公式——把 $\neg A$ 视作 $A \supset \bot$ 的简写即可。\footnote{回顾第~\ref{sec:2.10.1}~节对否定的解释。}
+
+在第~\ref{sec:3.2.1}~至~\ref{sec:3.2.6}~节中，我们将逐一呈现联结词与量词的全部规则。这些规则为 $\mathbf{NM}$、$\mathbf{NJ}$ 和 $\mathbf{NK}$ 所共有。$\mathbf{NM}$ 与 $\mathbf{NJ}$ 的区别在讨论 $\bot$ 的推理规则（第~\ref{sec:3.2.4}~节）时显现；关于 $\mathbf{NJ}$ 与 $\mathbf{NK}$ 关系的讨论留待第~\ref{sec:3.3}~节。自然演绎规则的总览见表~\ref{tab:3.1}。
+
+\subsection{\texorpdfstring{$\wedge$}{∧} 的规则}
+\label{sec:3.2.1}
+
+$\wedge$ 的规则（根岑称之为“推理图式”，inference figures）较为简单：它们不涉及假设，也没有附加限制。$\wedge\textsc{e}$ 规则有两个版本：
+\[
+  \infer[\wedge\textsc{i}]{A \wedge B}{A & B}
+  \qquad\qquad
+  \infer[\wedge\textsc{e}]{A}{A \wedge B}
+  \qquad\qquad
+  \infer[\wedge\textsc{e}]{B}{A \wedge B}
+\]
+习惯上将上方的公式称为规则的前提（premises），下方的公式称为结论（conclusion）。正确应用这些规则将得到这样一个演绎：水平线上方是一个以 $\wedge\textsc{e}$ 前提结尾的演绎（或两个分别以 $\wedge\textsc{i}$ 两个前提结尾的演绎），水平线下方是与规则结论相匹配的单个公式。所得演绎的开放假设与以各前提结尾的子演绎的开放假设相同。
+
+例如，下面是从 $B \wedge A$ 出发对 $A \wedge B$ 的演绎：
+\[
+  \infer[\wedge\textsc{i}]{A \wedge B}{
+    \infer[\wedge\textsc{e}]{A}{B \wedge A} &
+    \infer[\wedge\textsc{e}]{B}{B \wedge A}
+  }
+\]
+注意假设 $B \wedge A$ 出现了两次，且两次出现都未被解除。我们在左侧使用了 $\wedge\textsc{e}$ 的第二个版本，在右侧使用了第一个版本。
+
+\begin{problem}\label{prob:3.2}
+\begin{enumerate}
+  \item 证明由假设 $A$ 可推出 $A \wedge A$。
+  \item 证明由假设 $(A \wedge B) \wedge C$ 可推出 $A \wedge (C \wedge B)$。
+\end{enumerate}
+\end{problem}
+
+\subsection{\texorpdfstring{$\supset$}{⊃} 的规则}
+\label{sec:3.2.2}
+
+条件式 $\supset$ 的规则如下：
+\[
+  \infer[\supset\textsc{i}]{A \supset B}{\subderiv{[A]}{}{B}}
+  \qquad\qquad
+  \infer[\supset\textsc{e}]{B}{A \supset B & A}
+\]
+$\supset\textsc{e}$ 规则同样毫不奇特：它就是肯定前件式。但与消去规则 $\wedge\textsc{e}$ 不同，它需要第二个前提。只有当我们同时拥有 $A$ 的演绎时，才能从 $A \supset B$ 中“消去” $\supset$，消去的结果是 $B$。不存在与之类似的从 $A \supset B$ 和 $B$ 推出 $A$ 的消去规则——那显然是无效推理。在具有多于一个前提的消去规则（如 $\supset\textsc{e}$）中，包含被消去联结词的前提（此处为 $A \supset B$）称为\textbf{大前提}，其余前提称为\textbf{小前提}（$\wedge\textsc{e}$ 只有大前提而无小前提）。\footnote{注意我们将大前提放在左侧。在根岑的原始表述中，大前提位于右侧。这当然只是记法差异，而本书的用法现已成为文献标准。}应用 $\supset\textsc{e}$ 所得演绎的开放假设，与分别以两个前提结尾的子演绎的开放假设相同。
+
+有趣的规则是 $\supset\textsc{i}$。直观上它对应于条件证明原理：若我们能由某个假设 $A$ 证明 $B$，则有权推出条件式“若 $A$ 则 $B$”为真（且独立于假设 $A$ 为真）。在我们的三个系统中，从假设 $A$ 到 $B$ 的演绎代表了这样的证明，而“解除”假设的约定则标志着从依赖于假设的假言证明向无条件证明的过渡。
+
+记号 $[A]$ 表示：在演绎中由前提 $B$ 过渡到结论 $A \supset B$ 的那一步，我们可以解除以该前提结尾的演绎中任意形如 $A$ 的开放假设。请注意，只有 $B$ 算作 $\supset\textsc{i}$ 推理的前提；在该步被解除的形如 $A$ 的假设不是前提。我们通过给该推理步骤及相应的被解除假设标注相同的标号，来指明哪些假设是在哪一步推理中被解除的。当然，我们要求任意两步推理不得使用相同的标号来解除假设；这总可以通过更换标号来实现。
+
+先看一个简单的演绎例子。公式 $(A \wedge B) \supset (B \wedge A)$ 无论在经典逻辑还是直觉主义逻辑中显然都是有效的。注意到 $\supset\textsc{i}$ 规则的结论形如 $C \supset D$，而我们要演绎的公式也具有这一形式。因此在寻找演绎时，一种推进方式是寻找最后一步为 $\supset\textsc{i}$ 的演绎。正确应用 $\supset\textsc{i}$ 需要以该条件式的后件（此处为 $B \wedge A$）作为前提；在这次 $\supset\textsc{i}$ 应用中，我们可以解除任意与所证条件式的前件同形（即 $A \wedge B$）的开放假设。\footnote{这是一条通用策略：当寻找非原子公式的演绎时，尝试寻找以其主联结词的 \textsc{i}-规则结尾的演绎。将待演绎公式与该推理规则相匹配：它会告诉你最后一步推理的前提应当是什么，以及该步可以解除哪些公式；然后对前提重复应用此策略，依此类推。关于公式的主联结词，可复习第~\ref{sec:2.3}~节。}换言之，这种形式的演绎如下所示：
+\[
+  \inferl[1]{\supset\textsc{i}}{(A \wedge B) \supset (B \wedge A)}{
+    \subderiv{\disch{A \wedge B}{1}}{}{B \wedge A}
+  }
+\]
+这个演绎当然尚未完成：我们仍需从 $A \wedge B$ 推导出 $B \wedge A$。不过，既然最后一步 $\supset\textsc{i}$ 允许解除任意形如 $A \wedge B$ 的假设，我们就可以放心使用这种形式的假设而不必担心它们在结尾处仍未解除。因此，我们的任务是寻找从（可能多份副本的）假设 $A \wedge B$ 出发对 $B \wedge A$ 的演绎。同样，不妨设想一个以结论 $B \wedge A$ 的主联结词引入规则结尾的演绎。$\wedge\textsc{i}$ 规则需要分别形如 $B$ 和 $A$ 的两个前提，且不解除任何假设；而以这两个前提结尾的演绎各自都可以使用假设 $A \wedge B$。于是演绎的中间部分如下：
+\[
+  \infer[\wedge\textsc{i}]{B \wedge A}{
+    \subderiv{A \wedge B}{}{B} &
+    \subderiv{A \wedge B}{}{A}
+  }
+\]
+我们还差最后一步：必须（在右侧）由 $A \wedge B$ 演绎出 $A$，（在左侧）由 $A \wedge B$ 演绎出 $B$。但这各自只需一步推理，即 $\wedge\textsc{e}$：
+\[
+  \infer[\wedge\textsc{e}]{B}{A \wedge B}
+  \qquad\qquad
+  \infer[\wedge\textsc{e}]{A}{A \wedge B}
+\]
+将它们嵌入由 $A \wedge B$ 到 $B \wedge A$ 的演绎中，得到：
+\[
+  \infer[\wedge\textsc{i}]{B \wedge A}{
+    \infer[\wedge\textsc{e}]{B}{A \wedge B} &
+    \infer[\wedge\textsc{e}]{A}{A \wedge B}
+  }
+\]
+现在用它作为提供 $\supset\textsc{i}$ 前提的演绎。牢记此步 $\supset\textsc{i}$ 解除形如 $A \wedge B$ 的假设，我们为这两处假设标上对应于该 $\supset\textsc{i}$ 推理的标号 $1$：
+\[
+  \inferl[1]{\supset\textsc{i}}{(A \wedge B) \supset (B \wedge A)}{
+    \infer[\wedge\textsc{i}]{B \wedge A}{
+      \infer[\wedge\textsc{e}]{B}{\disch{A \wedge B}{1}} &
+      \infer[\wedge\textsc{e}]{A}{\disch{A \wedge B}{1}}
+    }
+  }
+\]
+这便是一个完整的 $(A \wedge B) \supset (B \wedge A)$ 的演绎：其中每个假设都已解除，且每个非假设公式都是某条推理规则正确应用的结论。
+
+就解除假设而言，像 $\supset\textsc{i}$ 这样的规则是\textbf{许可性的}（permissive）：任意形如 $A$ 的开放假设都\emph{可以}被解除，但并\emph{不要求}我们必须解除其中任何一个，也不要求原先必须存在形如 $A$ 的开放假设。例如，在下面这个简单演绎中，第一次应用 $\supset\textsc{i}$ 并未解除任何假设（而第二次解除了）：
+\[
+  \inferl[1]{\supset\textsc{i}}{A \supset (B \supset A)}{
+    \infer[\supset\textsc{i}]{B \supset A}{\disch{A}{1}}
+  }
+\]
+在演绎中，我们往往可以选择哪一处假设由哪一步推理来解除，而不改变整个证明的终公式或开放假设集。我们坚持使这种选择显式化：每一步解除假设的推理都带有唯一标号，且解除所有且仅解除带有相同标号的假设。如果两个演绎除了哪次假设出现由哪步推理解除之外完全相同，我们仍将它们视作不同的演绎。\footnote{也可以考虑其他约定。例如，“完全解除约定”要求每步推理都解除它所能解除的全部开放假设。就哪些公式可证而言结果相同，但下一章的某些结果将不再成立；见 Leivant (1979)。}以下四个都是不同的演绎：
+\begin{gather*}
+  \inferl[2]{\supset\textsc{i}}{A \supset (A \supset (A \wedge A))}{
+    \inferl[1]{\supset\textsc{i}}{A \supset (A \wedge A)}{
+      \infer[\wedge\textsc{i}]{A \wedge A}{\disch{A}{1} & \disch{A}{2}}
+    }
+  }
+  \qquad
+  \inferl[2]{\supset\textsc{i}}{A \supset (A \supset (A \wedge A))}{
+    \inferl[1]{\supset\textsc{i}}{A \supset (A \wedge A)}{
+      \infer[\wedge\textsc{i}]{A \wedge A}{\disch{A}{2} & \disch{A}{1}}
+    }
+  }
+  \\[1ex]
+  \infer[\supset\textsc{i}]{A \supset (A \supset (A \wedge A))}{
+    \inferl[1]{\supset\textsc{i}}{A \supset (A \wedge A)}{
+      \infer[\wedge\textsc{i}]{A \wedge A}{\disch{A}{1} & \disch{A}{1}}
+    }
+  }
+  \qquad
+  \inferl[2]{\supset\textsc{i}}{A \supset (A \supset (A \wedge A))}{
+    \infer[\supset\textsc{i}]{A \supset (A \wedge A)}{
+      \infer[\wedge\textsc{i}]{A \wedge A}{\disch{A}{2} & \disch{A}{2}}
+    }
+  }
+\end{gather*}
+
+演绎中的一个公式可以同时既充当某步推理的前提，又充当在该步被解除的假设。最简单的演绎就足以说明这一点：
+\[
+  \inferl[1]{\supset\textsc{i}}{A \supset A}{\disch{A}{1}}
+\]
+单独一个 $A$ 本身就是从假设 $A$（即公式 $A$ 自身）出发对 $A$ 的演绎。$\supset\textsc{i}$ 允许我们添加 $A \supset A$ 以扩充该演绎：$A$ 是该步推理的前提；但 $\supset\textsc{i}$ 同时也允许解除前提所依赖的任意形如 $A$ 的假设——在此情形下，前提自身就是假设，因而依赖于它自身。
+
+\begin{problem}\label{prob:3.3}
+\begin{enumerate}
+  \item 给出 $A \supset (A \wedge A)$ 的证明（即不含开放假设的演绎）。（PL1）
+  \item 证明 $(A \supset B) \supset [(A \wedge C) \supset (B \wedge C)]$。（PL3）
+  \item 证明 $[(A \supset B) \wedge (B \supset C)] \supset (A \supset C)$。（PL4）
+  \item 证明 $(A \wedge (A \supset B)) \supset B$。（PL6）
+  \item 证明 $[A \supset (B \supset C)] \supset [(A \supset B) \supset (A \supset C)]$。（定理~\ref{thm:2.8}）
+  \item 证明 $(A \supset B) \supset ((A \supset C) \supset (A \supset (B \wedge C)))$。（G8）
+\end{enumerate}
+\end{problem}
+
+\subsection{\texorpdfstring{$\vee$}{∨} 的规则}
+\label{sec:3.2.3}
+
+析取 $\vee$ 的规则如下：
+\[
+  \infer[\vee\textsc{i}]{A \vee B}{A}
+  \qquad
+  \infer[\vee\textsc{i}]{A \vee B}{B}
+  \qquad
+  \infer[\vee\textsc{e}]{C}{
+    A \vee B &
+    \subderiv{[A]}{}{C} &
+    \subderiv{[B]}{}{C}
+  }
+\]
+$\vee$ 的引入规则同样直观无碍：它允许我们由任一析取支推出 $A \vee B$。与 $\wedge\textsc{e}$ 规则一样，它有两个版本，分别对应左析取支和右析取支。$\vee\textsc{e}$ 规则较为复杂，它是 $\mathbf{NJ}$ 中非形式分情形讨论原理的对应物：若我们知道析取式 $A \vee B$ 由我们的假设推出，那么任何能分别由两种情形推出的结论也都由相同假设推出。换言之，若 $A \vee B$ 成立，由 $A$ 可推出 $C$，且由 $B$ 也可推出 $C$，那么 $C$ 成立。
+
+与 $\supset\textsc{e}$ 规则一样，$\vee\textsc{e}$ 允许我们“消去”一个析取式。在 $\vee\textsc{e}$ 规则中，包含 $\vee$ 的左侧前提仍称为\textbf{大前提}，中间和右侧的前提称为\textbf{小前提}。与 $\supset\textsc{i}$ 的情形类似，记号 $[A]$ 与 $[B]$ 表示在应用 $\vee\textsc{e}$ 时，可以解除以中间前提结尾的演绎中任意形如 $A$ 的开放假设，以及以右侧前提结尾的演绎中任意形如 $B$ 的开放假设。该规则不允许解除以最左侧前提结尾的演绎中的假设，也不允许解除导向另外两个前提的演绎中形式不符的假设。书写演绎时，我们同样通过给规则和相应被解除的假设加上标号来追踪解除关系。
+
+下面尝试应用这些规则来演绎以下公式，它可视作分情形证明的直接表述，即“若 $A$ 蕴涵 $C$ 且 $B$ 也蕴涵 $C$，则 $A \vee B$ 蕴涵 $C$”：
+\[
+  ((A \supset C) \wedge (B \supset C)) \supset ((A \vee B) \supset C)
+\]
+寻找演绎的第一步仍是猜测演绎如何结尾：主联结词是中间的 $\supset$，待证定理是一个以前件 $(A \supset C) \wedge (B \supset C)$ 和后件 $(A \vee B) \supset C$ 构成的条件式。因此我们的演绎应以 $\supset\textsc{i}$ 结尾，由前提 $(A \vee B) \supset C$ 推出该定理；该前提本身的演绎可以使用假设 $(A \supset C) \wedge (B \supset C)$（同样可能使用多份副本），并由该 $\supset\textsc{i}$ 规则解除。于是整个演绎将形如：
+\[
+  \inferl[1]{\supset\textsc{i}}{((A \supset C) \wedge (B \supset C)) \supset ((A \vee B) \supset C)}{
+    \subderiv{\disch{(A \supset C) \wedge (B \supset C)}{1}}{}{(A \vee B) \supset C}
+  }
+\]
+现在需要由上述假设演绎出前提 $(A \vee B) \supset C$。其主联结词仍是 $\supset$，故其演绎也应以 $\supset\textsc{i}$ 结尾，前提为后件 $C$；而 $C$ 的演绎可以使用假设 $A \vee B$，由这步新的 $\supset\textsc{i}$ 规则解除。当然，这个 $C$ 的演绎还会用到将由最下方 $\supset\textsc{i}$ 解除的假设 $(A \supset C) \wedge (B \supset C)$。因此我们需要寻找如下形式的演绎：
+\[
+  \inferl[2]{\supset\textsc{i}}{(A \vee B) \supset C}{
+    \subderiv{(A \supset C) \wedge (B \supset C) \quad \disch{A \vee B}{2}}{}{C}
+  }
+\]
+现在任务转化为由这两个假设演绎出 $C$。此前“找出主联结词并以相应引入规则作为最后一步”的策略在此不适用，因为 $C$ 未必有主联结词。另一方面，我们的假设之一是析取式 $A \vee B$，因此一条颇有希望的途径是分情形演绎 $C$：一次从假设 $A$ 出发，一次从假设 $B$ 出发，再将这两个演绎与作为大前提的假设 $A \vee B$ 通过 $\vee\textsc{e}$ 结合起来。这两个 $C$ 的演绎同样可以使用稍后会被解除的假设 $(A \supset C) \wedge (B \supset C)$（理论上也可使用 $A \vee B$，但实际上不需要，故省略）。我们要寻找如下形式的演绎：
+\[
+  \inferl[3]{\vee\textsc{e}}{C}{
+    A \vee B &
+    \subderiv{(A \supset C) \wedge (B \supset C) \quad \disch{A}{3}}{}{C} &
+    \subderiv{(A \supset C) \wedge (B \supset C) \quad \disch{B}{3}}{}{C}
+  }
+\]
+将目光聚焦到中间那个从 $(A \supset C) \wedge (B \supset C)$ 与 $A$ 出发对 $C$ 的演绎。不难猜出其构造：由第一个假设经 $\wedge\textsc{e}$ 得 $A \supset C$，再将其与假设 $A$ 结合应用 $\supset\textsc{e}$ 即得 $C$：
+\[
+  \infer[\supset\textsc{e}]{C}{
+    \infer[\wedge\textsc{e}]{A \supset C}{(A \supset C) \wedge (B \supset C)} & A
+  }
+\]
+由 $(A \supset C) \wedge (B \supset C)$ 与 $B$ 出发对 $C$ 的演绎完全类似，只是用 $B \supset C$ 替代 $A \supset C$。将这两个子演绎代入由 $A \vee B$ 出发的 $\vee$-消去，得到：
+\[
+  \fitmath{
+  \inferl[3]{\vee\textsc{e}}{C}{
+    A \vee B &
+    \infer[\supset\textsc{e}]{C}{
+      \infer[\wedge\textsc{e}]{A \supset C}{(A \supset C) \wedge (B \supset C)} & \disch{A}{3}
+    } &
+    \infer[\supset\textsc{e}]{C}{
+      \infer[\wedge\textsc{e}]{B \supset C}{(A \supset C) \wedge (B \supset C)} & \disch{B}{3}
+    }
+  }}
+\]
+最后，以此演绎提供标号为 $2$ 的 $\supset\textsc{i}$ 规则的前提，再将结果作为标号为 $1$ 的 $\supset\textsc{i}$ 规则的前提，即得完整演绎：
+\[
+  \fitmath{
+  \inferl[1]{\supset\textsc{i}}{((A \supset C) \wedge (B \supset C)) \supset ((A \vee B) \supset C)}{
+    \inferl[2]{\supset\textsc{i}}{(A \vee B) \supset C}{
+      \inferl[3]{\vee\textsc{e}}{C}{
+        \disch{A \vee B}{2} &
+        \infer[\supset\textsc{e}]{C}{
+          \infer[\wedge\textsc{e}]{A \supset C}{\disch{(A \supset C) \wedge (B \supset C)}{1}} & \disch{A}{3}
+        } &
+        \infer[\supset\textsc{e}]{C}{
+          \infer[\wedge\textsc{e}]{B \supset C}{\disch{(A \supset C) \wedge (B \supset C)}{1}} & \disch{B}{3}
+        }
+      }
+    }
+  }}
+\]
+
+在演绎上述定理的过程中，我们构造了若干部分演绎，其中一些假设暂时保持开放，直到最后拼接在一起时才被解除。有时我们也会单独考察带有开放假设的演绎：它们表明终公式是该演绎所有开放假设的后承。下面给出从假设 $(A \vee B) \wedge (A \vee C)$ 出发对公式 $A \vee (B \wedge C)$ 的演绎示例。作为练习，请尝试像前面那样逐步思考哪些推理、前提和假设能导向所需结论，自己构造该演绎：
+\[
+  \fitmath{
+  \inferl[1]{\vee\textsc{e}}{A \vee (B \wedge C)}{
+    \infer[\wedge\textsc{e}]{A \vee B}{(A \vee B) \wedge (A \vee C)} &
+    \infer[\vee\textsc{i}]{A \vee (B \wedge C)}{\disch{A}{1}} &
+    \inferl[2]{\vee\textsc{e}}{A \vee (B \wedge C)}{
+      \infer[\wedge\textsc{e}]{A \vee C}{(A \vee B) \wedge (A \vee C)} &
+      \infer[\vee\textsc{i}]{A \vee (B \wedge C)}{\disch{A}{2}} &
+      \infer[\vee\textsc{i}]{A \vee (B \wedge C)}{
+        \infer[\wedge\textsc{i}]{B \wedge C}{\disch{B}{1} & \disch{C}{2}}
+      }
+    }
+  }}
+\]
+在两次 $\vee\textsc{e}$ 应用中，规则陈述中“$C$”（即小前提）的角色都由 $A \vee (B \wedge C)$ 扮演。两处假设 $(A \vee B) \wedge (A \vee C)$ 均未被解除，且它们是仅有的未解除假设。我们可以在末尾添上一步 $\supset\textsc{i}$ 推理将它们解除，其结论将是 $((A \vee B) \wedge (A \vee C)) \supset (A \vee (B \wedge C))$。
+
+正如 $\supset\textsc{i}$ 的情形，在导向 $\vee\textsc{e}$ 小前提的演绎中解除假设是允许的，但并\emph{不要求}必须解除。例如，下面是从 $A$ 出发对 $(A \vee B) \supset A$ 的一个正确演绎：
+\[
+  \inferl[1]{\supset\textsc{i}}{(A \vee B) \supset A}{
+    \inferl[2]{\vee\textsc{e}}{A}{\disch{A \vee B}{1} & \disch{A}{2} & A}
+  }
+\]
+此处，导向 $\vee\textsc{e}$ 左侧小前提 $A$ 的子证明（仅由假设 $A$ 构成）解除了 $A$（标号 $2$）；而导向右侧小前提 $A$ 的子证明没有解除 $B$（也不可能解除，因为 $B$ 不是该子证明的开放假设）。于是第二处形如 $A$ 的假设保持未解除，$A$ 成为整个证明的开放假设。注意在此例中，我们也可以让 $\vee\textsc{e}$ 推理不解除任何假设，这会得到一个略有不同的证明（被解除的假设不同），但它以相同的开放假设集推出相同的终公式。
+
+\begin{problem}\label{prob:3.4}
+\begin{enumerate}
+  \item 证明 $A \supset (A \vee B)$。（PL7）
+  \item 证明 $(A \vee B) \supset (B \vee A)$。（PL8）
+  \item 给出从假设 $A \vee (B \wedge C)$ 出发对 $(A \vee B) \wedge (A \vee C)$ 的演绎。
+  \item 证明 $[(A \supset B) \vee (A \supset C)] \supset [A \supset (B \vee C)]$。
+\end{enumerate}
+\end{problem}
+
+\subsection{\texorpdfstring{$\neg$ 与 $\bot$}{¬ 与 ⊥} 的规则}
+\label{sec:3.2.4}
+
+回顾 $\bot$ 是代表明显矛盾的原子公式（见第~\ref{sec:2.10.1}~节）。$\mathbf{NJ}$ 包含一条关于 $\bot$ 的规则，称为 $\bot_J$，即直觉主义归谬（爆炸）规则：
+\[
+  \infer[\bot_J]{D}{\bot}
+\]
+其中 $D$ 为任意公式。
+
+若去掉 $\bot_J$，我们就得到极小逻辑的自然演绎系统（见第~\ref{sec:2.4.1}~节）；也就是说，我们定义 $\mathbf{NM}$ 由 $\mathbf{NJ}$ 的所有 \textsc{i}-规则和 \textsc{e}-规则组成，但不含 $\bot_J$ 规则。
+
+如果将 $\neg A$ 作为 $A \supset \bot$ 的定义性简写引入，那么 $\supset\textsc{i}$ 与 $\supset\textsc{e}$ 在 $B \equiv \bot$ 时的特例：
+\[
+  \infer[\supset\textsc{i}]{A \supset \bot}{\subderiv{[A]}{}{\bot}}
+  \qquad\qquad
+  \infer[\supset\textsc{e}]{\bot}{A \supset \bot & A}
+\]
+就足以充当否定符号的引入与消去规则。根岑最初将否定作为基本符号，并添加了显式的 $\neg\textsc{i}$ 与 $\neg\textsc{e}$ 规则：
+\[
+  \infer[\neg\textsc{i}]{\neg A}{\subderiv{[A]}{}{\bot}}
+  \qquad\qquad
+  \infer[\neg\textsc{e}]{\bot}{\neg A & A}
+\]
+可以看出，如果我们把 $\neg A$ 视作 $A \supset \bot$ 的简写，$\neg\textsc{i}$ 与 $\neg\textsc{e}$ 就是 $\supset\textsc{i}$ 与 $\supset\textsc{e}$ 的特例，因而在下文证明中本无需单独处理 $\neg\textsc{i}$ 与 $\neg\textsc{e}$。不过为了清晰起见，我们仍将显式地讨论这两条规则。
+
+下面给出若干使用 $\neg$ 规则的演绎示例。首先表明显式规则确实将 $\neg A$ 定义为 $A \supset \bot$，即它们允许我们同时演绎出 $\neg A \supset (A \supset \bot)$ 与 $(A \supset \bot) \supset \neg A$。这两个演绎不难找出；作为练习，请先不要看解答，试着自己构造：
+\[
+  \inferl[1]{\supset\textsc{i}}{\neg A \supset (A \supset \bot)}{
+    \inferl[2]{\supset\textsc{i}}{A \supset \bot}{
+      \infer[\neg\textsc{e}]{\bot}{\disch{\neg A}{1} & \disch{A}{2}}
+    }
+  }
+  \qquad\qquad
+  \inferl[1]{\supset\textsc{i}}{(A \supset \bot) \supset \neg A}{
+    \inferl[2]{\neg\textsc{i}}{\neg A}{
+      \infer[\supset\textsc{e}]{\bot}{\disch{A \supset \bot}{1} & \disch{A}{2}}
+    }
+  }
+\]
+
+再看另一个简单例子：$\neg(A \wedge \neg A)$。为了使用 $\neg\textsc{i}$，我们应尝试从 $A \wedge \neg A$ 演绎出 $\bot$。当然，我们可以使用多份假设 $A \wedge \neg A$ 的副本；利用 $\wedge\textsc{e}$，由此可以分别演绎出 $A$ 和 $\neg A$，正好构成应用 $\neg\textsc{e}$ 所需的两个前提：
+\[
+  \inferl[1]{\neg\textsc{i}}{\neg(A \wedge \neg A)}{
+    \infer[\neg\textsc{e}]{\bot}{
+      \infer[\wedge\textsc{e}]{\neg A}{\disch{A \wedge \neg A}{1}} &
+      \infer[\wedge\textsc{e}]{A}{\disch{A \wedge \neg A}{1}}
+    }
+  }
+\]
+
+作为需要用到 $\bot_J$ 的简单例子——即一个属于直觉主义逻辑而非极小逻辑的定理——考察“由假得一切” $(A \wedge \neg A) \supset B$ 的演绎：
+\[
+  \inferl[1]{\supset\textsc{i}}{(A \wedge \neg A) \supset B}{
+    \infer[\bot_J]{B}{
+      \infer[\neg\textsc{e}]{\bot}{
+        \infer[\wedge\textsc{e}]{\neg A}{\disch{A \wedge \neg A}{1}} &
+        \infer[\wedge\textsc{e}]{A}{\disch{A \wedge \neg A}{1}}
+      }
+    }
+  }
+\]
+
+现在考察假言易位律（contraposition）在直觉主义下可接受的方向：$(A \supset B) \supset (\neg B \supset \neg A)$（另一个方向需要经典逻辑，见第~\ref{sec:3.3}~节）。演绎的最后一步将由前提 $\neg B \supset \neg A$ 经 $\supset\textsc{i}$ 得出，并解除形如 $A \supset B$ 的假设。为演绎该前提，我们需要由假设 $\neg B$ 和 $A \supset B$ 共同演绎出 $\neg A$；这进而需要由假设 $A$（连同 $\neg B$ 和 $A \supset B$）演绎出 $\bot$，再对其应用 $\neg\textsc{i}$。这一思路引导我们得到：
+\[
+  \inferl[1]{\supset\textsc{i}}{(A \supset B) \supset (\neg B \supset \neg A)}{
+    \inferl[2]{\supset\textsc{i}}{\neg B \supset \neg A}{
+      \inferl[3]{\neg\textsc{i}}{\neg A}{
+        \infer[\neg\textsc{e}]{\bot}{
+          \disch{\neg B}{2} &
+          \infer[\supset\textsc{e}]{B}{\disch{A \supset B}{1} & \disch{A}{3}}
+        }
+      }
+    }
+  }
+\]
+
+\begin{problem}\label{prob:3.5}
+在 $\mathbf{NM}$ 中寻找习题~\ref{prob:2.18} 中下列公式的证明：
+\begin{enumerate}
+  \item $(A \supset B) \supset (\neg\neg A \supset \neg\neg B)$。（E3）
+  \item $(A \supset \neg B) \supset (B \supset \neg A)$。（E4）
+  \item $A \supset \neg\neg A$。（E5）
+  \item $\neg\neg\neg A \supset \neg A$。（E7）
+  \item $\neg\neg(A \wedge B) \supset (\neg\neg A \wedge \neg\neg B)$。（E9）
+  \item $\neg\neg(A \vee \neg A)$。（E10）
+\end{enumerate}
+\end{problem}
+
+\begin{problem}\label{prob:3.6}
+在 $\mathbf{NJ}$ 中证明：
+\begin{enumerate}
+  \item $((A \vee B) \wedge \neg A) \supset B$。
+  \item $\neg A \supset (A \supset B)$。（PL11）
+\end{enumerate}
+\end{problem}
+
+\subsection{\texorpdfstring{$\forall$}{∀} 的规则}
+\label{sec:3.2.5}
+
+与第~\ref{ch:2}~章相同，我们用 $a, b, c$ 等作为自由变元的元变元，用 $x, y, z$ 等作为约束变元的元变元。$\forall$ 的规则对应于规则 \textsc{qr}$_1$ 与公理 QL1：
+\[
+  \infer[\forall\textsc{i}]{\forall x\,A(x)}{A(c)}
+  \qquad\qquad
+  \infer[\forall\textsc{e}]{A(t)}{\forall x\,A(x)}
+\]
+回顾第~\ref{sec:2.13}~节的约定：我们写作 $A(c)$ 表示公式 $A$ 包含自由变元 $c$；在此语境下，$A(x)$ 代表 $A[x/c]$，$A(t)$ 代表 $A[t/c]$。这意味着在 $\forall\textsc{i}$ 中，结论 $\forall x\,A(x)$ 不含 $c$（因为 $A[x/c]$ 中 $c$ 的每一次出现都已替换为 $x$）。当然，$A(c)$ 可以包含 $t$，因此我们可以利用 $\forall\textsc{e}$ 从例如 $\forall x\,P(x, t)$ 过渡到 $P(t, t)$。
+
+规则 \textsc{qr}$_1$（见第~\ref{sec:2.13}~节）允许我们在条件式的后件中引入全称量词，而 $\forall\textsc{i}$ 规则则作用于单个公式。之所以能够如此，是因为自然演绎允许存在开放假设；条件式可以随后单独引入，并将对应于前件公式的假设解除。然而，正如规则 \textsc{qr}$_1$ 必须要求被全称量化的变元不得出现在条件式的前件中一样，相应的自然演绎规则 $\forall\textsc{i}$ 也必须受到限制：仅当在以该前提结尾的演绎中，前提所标示的变元 $c$ 不出现在任何开放假设中时，才可以应用 $\forall\textsc{i}$。受此限制的自由变元称为该推理的\textbf{特征变元}（eigenvariable）。
+
+这一限制对于阻止如下推演是必不可少的：
+\[
+  \inferl[1]{\supset\textsc{i}}{A(c) \supset \forall x\,A(x)}{
+    \infer[\forall\textsc{i}]{\forall x\,A(x)}{\disch{A(c)}{1}}
+  }
+\]
+这个“演绎”的终公式并非有效式，因此它不应有证明。事实上它并非一个\emph{正确的}演绎，因为在应用 $\forall\textsc{i}$ 时，假设 $A(c)$ 仍然开放（它直到下一步推理才被解除），故特征变元出现在一个开放假设中，违反了 $\forall\textsc{i}$ 的限制条件。
+
+例如，有人可能以为借助 $\forall$ 与 $\supset$ 的规则，我们可以导出规则 \textsc{qr}$_1$，即只要 $c$ 不在 $A$ 或 $\forall x\,B(x)$ 中出现，就能由 $A \supset B(c)$ 演绎出 $A \supset \forall x\,B(x)$：
+\[
+  \inferl[1]{\supset\textsc{i}}{A \supset \forall x\,B(x)}{
+    \infer[\forall\textsc{i}]{\forall x\,B(x)}{
+      \infer[\supset\textsc{e}]{B(c)}{A \supset B(c) & \disch{A}{1}}
+    }
+  }
+\]
+然而，此处并未满足 $\forall\textsc{i}$ 的限制条件：尽管我们假定 $c$ 不在 $\forall x\,B(x)$（即 $B(x)$ 是将 $B(c)$ 中 $c$ 的所有出现替换为 $x$ 的结果）和 $A$ 中出现，但它确实出现在开放假设 $A \supset B(c)$ 中！因此这本身不是一个正确的演绎（如果它是，我们就能再用 $\supset\textsc{i}$ 得到无效公式 $(A \supset B(c)) \supset (A \supset \forall x\,B(x))$ 的证明）。
+
+但是，如果我们把开放假设 $A \supset B(c)$ 替换为一个完整的、其开放假设中均不含 $c$ 的 $A \supset B(c)$ 的演绎的结论，就确实会得到一个正确的演绎。例如，如果那个 $A \supset B(c)$ 的演绎根本没有任何开放假设，就说明 $A \supset B(c)$ 是定理（从而有效），此时 $A \supset \forall x\,B(x)$ 也是定理。因此我们真正拥有的是：若 $A \supset B(c)$ 有一个正确演绎，且 $c$ 不出现在任何开放假设中也不出现在 $A$ 中，则 $A \supset \forall x\,B(x)$ 有一个正确演绎。
+
+最后再次提醒，按约定 $A(x)$ 是将 $A(c)$ 中 $c$ 的\emph{每一次}出现替换为 $x$ 的结果，故 $c$ 不会出现在 $\forall\textsc{i}$ 的结论中。这一点同样至关重要：倘若允许如下推理
+\[
+  \infer[\forall\textsc{i}^*]{\forall y\,P(c, y)}{P(c, c)}
+\]
+我们就能证明 $\forall x\,P(x, x) \supset \forall x\forall y\,P(x, y)$，但这是无效的。
+
+$\forall\textsc{e}$ 规则没有任何限制，配合 $\supset\textsc{i}$ 可以直接证明公理 QL1：
+\[
+  \inferl[1]{\supset\textsc{i}}{\forall x\,A(x) \supset A(t)}{
+    \infer[\forall\textsc{e}]{A(t)}{\disch{\forall x\,A(x)}{1}}
+  }
+\]
+
+再看一个简单例子：$\forall x\,(A \wedge B(x)) \supset (A \wedge \forall x\,B(x))$。为演绎之，我们像之前那样，先尝试从假设 $\forall x\,(A \wedge B(x))$ 演绎出后件 $A \wedge \forall x\,B(x)$。为证明这一合取结论，需分别证明两个合取支。设 $a$ 为不在 $A$ 或 $\forall x\,B(x)$ 中出现的自由变元。我们可由 $\forall x\,(A \wedge B(x))$ 演绎出 $A \wedge B(a)$，经 $\wedge\textsc{e}$ 一方面得到 $A$，另一方面得到 $B(a)$。由于假定 $a$ 既不在 $A$ 中也不在 $\forall x\,B(x)$ 中出现，它也不在假设 $\forall x\,(A \wedge B(x))$ 中出现；于是可以将如此得到的 $B(a)$ 作为 $\forall\textsc{i}$ 的前提，推出 $\forall x\,B(x)$。用 $\wedge\textsc{i}$ 合并两部分，最后用 $\supset\textsc{i}$ 解除假设，便得如下演绎：
+\[
+  \inferl[1]{\supset\textsc{i}}{\forall x\,(A \wedge B(x)) \supset (A \wedge \forall x\,B(x))}{
+    \infer[\wedge\textsc{i}]{A \wedge \forall x\,B(x)}{
+      \infer[\wedge\textsc{e}]{A}{
+        \infer[\forall\textsc{e}]{A \wedge B(a)}{\disch{\forall x\,(A \wedge B(x))}{1}}
+      } &
+      \infer[\forall\textsc{i}]{\forall x\,B(x)}{
+        \infer[\wedge\textsc{e}]{B(a)}{
+          \infer[\forall\textsc{e}]{A \wedge B(a)}{\disch{\forall x\,(A \wedge B(x))}{1}}
+        }
+      }
+    }
+  }
+\]
+
+\begin{problem}\label{prob:3.7}
+在 $\mathbf{NM}$ 中给出下列公式的证明（参见习题~\ref{prob:2.40}）：
+\begin{enumerate}
+  \item $\forall x\,(A(x) \supset A(x))$。（E2）
+  \item $\forall x\,(A \supset B(x)) \supset (A \supset \forall x\,B(x))$。（E4）
+  \item $\forall x_1\forall x_2\,B(x_1, x_2) \supset \forall x_2\forall x_1\,B(x_2, x_1)$。（E5）
+  \item $\forall x\,(A(x) \supset B(x)) \supset (\forall x\,A(x) \supset \forall x\,B(x))$。（E6）
+\end{enumerate}
+\end{problem}
+
+\subsection{\texorpdfstring{$\exists$}{∃} 的规则}
+\label{sec:3.2.6}
+
+存在量词 $\exists$ 的规则如下：
+\[
+  \infer[\exists\textsc{i}]{\exists x\,A(x)}{A(t)}
+  \qquad\qquad
+  \infer[\exists\textsc{e}]{C}{
+    \exists x\,A(x) &
+    \subderiv{[A(c)]}{}{C}
+  }
+\]
+$\exists$ 的引入规则与 $\forall$ 的消去规则运作方式相同，只是方向相反。配合 $\supset\textsc{i}$，我们可以用它证明 $\exists$ 的特征公理 QL2：
+\[
+  \inferl[1]{\supset\textsc{i}}{A(t) \supset \exists x\,A(x)}{
+    \infer[\exists\textsc{i}]{\exists x\,A(x)}{\disch{A(t)}{1}}
+  }
+\]
+请再次记住，$A(t)$ 与 $A(x)$ 分别是某个公式 $A(c)$ 的 $A[t/c]$ 与 $A[x/c]$ 的简写。由于 $A(c)$ 本身可能包含 $t$，例如我们被允许用 $\exists\textsc{i}$ 由 $P(t, t)$ 推出 $\exists x\,P(x, t)$——前提中并非每一处 $t$ 的出现都必须被“替换”为约束变元 $x$。
+
+存在消去规则要棘手得多。与 $\vee\textsc{e}$ 规则一样，它有一个大前提 $\exists x\,A(x)$ 和一个小前提 $C$。直观上，该规则对应如下原理：若我们知道存在（至少一个）满足 $A$ 的对象，就可以让自由变元 $c$ 代表其中任意一个，从而假定 $A(c)$。一旦假定 $c$ 是满足 $A$ 的对象之一，就可以利用这一假设去证明 $C$；完成之后，只要 $c$ 不出现在结论 $C$ 中，假设 $A(c)$ 就不再需要。当然，并非任意自由变元都适合用于此目的：只有尚未对其作出任何假设的变元才行，也就是说，它不得出现在大前提中，也不得出现在大前提或辅助结论 $C$ 所依赖的任何开放假设中。这些关于变元 $c$ 的颇为复杂的先决条件，体现为对 $\exists\textsc{e}$ 应用的一条限制：仅当变元 $c$ 不出现在 $C$ 中，也不出现在该步推理之后仍保持开放的任何假设中时，才允许应用 $\exists\textsc{e}$。这特别意味着：$c$ 不得在导向大前提 $\exists x\,A(x)$ 的子演绎的开放假设中出现，不得在导向小前提 $C$ 的子演绎中任何异于 $A(c)$ 的开放假设中出现，且该右侧子演绎中所有形如 $A(c)$ 的开放假设都必须在该步推理中被解除。
+
+与 $\forall\textsc{i}$ 规则一样，我们假定所标示的自由变元 $c$ 被替换为 $x$ 以形成 $A(x)$；换言之，$\exists x\,A(x)$ 是 $\exists x\,A[x/c]$ 的简写，因此 $c$ 也不可能出现在该规则的大前提中。$A(c)$ 中必须满足上述限制的变元 $c$ 称为该 $\exists\textsc{e}$ 推理的\textbf{特征变元}（eigenvariable）。在应用 $\exists\textsc{e}$ 时，以小前提结尾的演绎中任意形如 $A(c)$ 的开放假设均可被解除。
+
+为了看看如果不满足特征变元条件会出什么问题，考虑明显无效的公式 $\exists x\,A(x) \supset \forall x\,A(x)$。“证明”它的一种尝试如下：
+\[
+  \inferl[1]{\supset\textsc{i}}{\exists x\,A(x) \supset \forall x\,A(x)}{
+    \infer[\forall\textsc{i}]{\forall x\,A(x)}{
+      \inferl[2]{\exists\textsc{e}}{A(c)}{\disch{\exists x\,A(x)}{1} & \disch{A(c)}{2}}
+    }
+  }
+\]
+这违反了 $\exists\textsc{e}$ 的条件，因为结论 $A(c)$ 包含特征变元 $c$。注意，我们也不能通过交换 $\forall\textsc{i}$ 与 $\exists\textsc{e}$ 的次序来“证明”它，如下所示：
+\[
+  \inferl[1]{\supset\textsc{i}}{\exists x\,A(x) \supset \forall x\,A(x)}{
+    \inferl[2]{\exists\textsc{e}}{\forall x\,A(x)}{
+      \disch{\exists x\,A(x)}{1} &
+      \infer[\forall\textsc{i}]{\forall x\,A(x)}{\disch{A(c)}{2}}
+    }
+  }
+\]
+此处虽然满足了 $\exists\textsc{e}$ 的条件（$c$ 不出现在结论 $\forall x\,A(x)$ 或除 $A(c)$ 外的任何开放假设中），却违反了 $\forall\textsc{i}$ 的条件：因为被全称概括的自由变元 $c$ 出现在应用 $\forall\textsc{i}$ 时仍处于开放状态的假设中，即公式 $A(c)$ 本身——它直到 $\forall\textsc{i}$ 推理之下的 $\exists\textsc{e}$ 规则处才被解除。
+
+下面尝试演绎公式
+\[
+  \exists x\,(A(x) \supset B) \supset (\forall x\,A(x) \supset B)。
+\]
+注意 $B$ 不能包含约束变元 $x$，否则右侧的 $B$ 将包含未受量词约束的 $x$，从而不是合式公式。
+
+构造演绎的第一步仍是借助 $\supset\textsc{i}$ 设定最后一步推理：
+\[
+  \inferl[1]{\supset\textsc{i}}{\exists x\,(A(x) \supset B) \supset (\forall x\,A(x) \supset B)}{
+    \subderiv{\disch{\exists x\,(A(x) \supset B)}{1}}{}{\forall x\,A(x) \supset B}
+  }
+\]
+为补全缺失的前提演绎，我们重复这一步，同时牢记从 $\forall x\,A(x)$ 到 $B$ 的演绎也可以使用假设 $\exists x\,(A(x) \supset B)$：
+\[
+  \inferl[2]{\supset\textsc{i}}{\forall x\,A(x) \supset B}{
+    \subderiv{\exists x\,(A(x) \supset B) \quad \disch{\forall x\,A(x)}{2}}{}{B}
+  }
+\]
+那么如何由 $\exists x\,(A(x) \supset B)$ 和 $\forall x\,A(x)$ 演绎出 $B$？这里必须使用 $\exists\textsc{e}$ 规则来利用第一个假设。它允许我们只要能从大前提的一个实例演绎出目标结论 $B$，就能由存在量化的大前提 $\exists x\,(A(x) \supset B)$ 演绎出 $B$：
+\[
+  \inferl[3]{\exists\textsc{e}}{B}{
+    \exists x\,(A(x) \supset B) &
+    \subderiv{\disch{A(c) \supset B}{3} \quad \forall x\,A(x)}{}{B}
+  }
+\]
+我们把 $\forall x\,A(x)$ 放在上方，以提醒自己它是一个稍后将被解除的假设，因此在 $B$ 的演绎中可以按需使用它（同样也可以使用 $\exists x\,(A(x) \supset B)$，但实际上用不到，故省略）。当然，我们也必须小心选取一个既不出现在 $\exists x\,(A(x) \supset B)$、$B$ 中，也不出现在任何其他未解除假设（如 $\forall x\,A(x)$）中的自由变元 $c$，否则会违反 $\exists\textsc{e}$ 的特征变元条件。导向小前提 $B$ 的最后一块拼图非常简单：
+\[
+  \infer[\supset\textsc{e}]{B}{
+    A(c) \supset B &
+    \infer[\forall\textsc{e}]{A(c)}{\forall x\,A(x)}
+  }
+\]
+将其填入以 $\exists\textsc{e}$ 结尾的演绎中，得到：
+\[
+  \inferl[3]{\exists\textsc{e}}{B}{
+    \exists x\,(A(x) \supset B) &
+    \infer[\supset\textsc{e}]{B}{
+      \disch{A(c) \supset B}{3} &
+      \infer[\forall\textsc{e}]{A(c)}{\forall x\,A(x)}
+    }
+  }
+\]
+完整的演绎为：
+\[
+  \inferl[1]{\supset\textsc{i}}{\exists x\,(A(x) \supset B) \supset (\forall x\,A(x) \supset B)}{
+    \inferl[2]{\supset\textsc{i}}{\forall x\,A(x) \supset B}{
+      \inferl[3]{\exists\textsc{e}}{B}{
+        \disch{\exists x\,(A(x) \supset B)}{1} &
+        \infer[\supset\textsc{e}]{B}{
+          \disch{A(c) \supset B}{3} &
+          \infer[\forall\textsc{e}]{A(c)}{\disch{\forall x\,A(x)}{2}}
+        }
+      }
+    }
+  }
+\]
+
+\begin{problem}\label{prob:3.8}
+在 $\mathbf{NM}$ 中给出下列公式的证明：
+\begin{enumerate}
+  \item $\exists x\,(A(x) \wedge B(x)) \supset (\exists x\,A(x) \wedge \exists x\,B(x))$。
+  \item $\exists x\,(A(x) \vee B(x)) \supset (\exists x\,A(x) \vee \exists x\,B(x))$。
+  \item $\exists x\forall y\,C(y, x) \supset \forall x\exists y\,C(x, y)$。
+  \item $\forall x\,(A(x) \supset B) \supset (\exists x\,A(x) \supset B)$。
+\end{enumerate}
+\end{problem}
+
+作为本节最后一个例子，我们来构造 $\exists x\,\neg A(x) \supset \neg\forall x\,A(x)$ 的演绎。最后一步使用 $\supset\textsc{i}$，先由假设 $\exists x\,\neg A(x)$ 演绎出 $\neg\forall x\,A(x)$。手头有 $\exists x\,\neg A(x)$ 提示我们应使用 $\exists\textsc{e}$：从形如 $\neg A(c)$ 的假设演绎出目标 $\neg\forall x\,A(x)$，并由 $\exists\textsc{e}$ 推理将其解除。为由 $\neg A(c)$ 演绎出 $\neg\forall x\,A(x)$，应使用 $\neg\textsc{i}$，这需要由 $\forall x\,A(x)$（连同假设 $\neg A(c)$）演绎出 $\bot$。最后，对假设 $\forall x\,A(x)$ 应用 $\forall\textsc{e}$ 得 $A(c)$，再将其与假设 $\neg A(c)$ 结合应用 $\neg\textsc{e}$ 即可得到 $\bot$。由此得到如下演绎：
+\[
+  \inferl[1]{\supset\textsc{i}}{\exists x\,\neg A(x) \supset \neg\forall x\,A(x)}{
+    \inferl[2]{\exists\textsc{e}}{\neg\forall x\,A(x)}{
+      \disch{\exists x\,\neg A(x)}{1} &
+      \inferl[3]{\neg\textsc{i}}{\neg\forall x\,A(x)}{
+        \infer[\neg\textsc{e}]{\bot}{
+          \disch{\neg A(c)}{2} &
+          \infer[\forall\textsc{e}]{A(c)}{\disch{\forall x\,A(x)}{3}}
+        }
+      }
+    }
+  }
+\]
+
+\begin{problem}\label{prob:3.9}
+在 $\mathbf{NM}$ 中证明：
+\begin{enumerate}
+  \item $\forall x\,\neg A(x) \supset \neg\exists x\,A(x)$。
+  \item $\neg\exists x\,A(x) \supset \forall x\,\neg A(x)$。
+\end{enumerate}
+\end{problem}
+
+
+\section{经典逻辑的自然演绎}
+\label{sec:3.3}
+
+本节聚焦于 $\mathbf{NJ}$ 与 $\mathbf{NK}$ 之间的区别。系统 $\mathbf{NJ}$ 是直觉主义的；要将其扩充为经典逻辑，有多种途径。如前所见（第~\ref{sec:2.4}~节），经典逻辑可由直觉主义逻辑加上公理图式 $\neg\neg A \supset A$（双重否定规则）得到。这提示了一种将 $\mathbf{NJ}$ 扩充为经典逻辑的方法：允许将此形式的公式作为无需解除的假设。或者，也可以添加图式 $A \vee \neg A$（排中律），将其作为公理加入直觉主义逻辑同样会使所有经典有效公式变得可证。事实上，根岑（Gentzen, 1935b）正是以这种方式定义经典自然演绎演算 $\mathbf{NK}$ 的。他还提到，除了将 $A \vee \neg A$ 作为公理加入外，也可以添加附加规则
+\[
+  \infer[\neg\neg]{A}{\neg\neg A}
+\]
+但他思忖认为，该规则的性质“超出了框架……因为它代表了一种新的否定消去，其可容许性根本不能从我们通过 $\neg\textsc{i}$ 规则引入 $\neg$ 符号的方法中得出”。
+
+普拉维茨（Prawitz, 1965）则通过在 $\mathbf{NJ}$ 中添加推广的 $\bot_J$ 规则来定义经典自然演绎系统：
+\[
+  \infer[\bot_K]{A}{\subderiv{[\neg A]}{}{\bot}}
+\]
+它之所以推广了 $\bot_J$，是因为形如 $\neg A$ 的开放假设\emph{可以}、但\emph{不必}由 $\bot_K$ 解除。换言之，$\bot_J$ 的每一次正确应用也都是 $\bot_K$ 的一次正确应用，只不过我们没有利用其解除假设的许可罢了。
+
+让我们看看普拉维茨的这条附加规则如何使我们能够证明单靠 $\mathbf{NJ}$ 无法证明的定理。最著名的例子当然是排中律 $A \vee \neg A$。如果想用 $\bot_K$ 证明它，我们应尝试由 $\neg(A \vee \neg A)$ 演绎出 $\bot$。我们可以通过 $\neg\textsc{e}$ 得到 $\bot$，前提是先演绎出两个公式 $\neg B$ 和 $B$。虽然没有一目了然的候选者，但我们可以取 $B$ 为 $A$——换言之，尝试由 $\neg(A \vee \neg A)$ 同时演绎出 $\neg A$ 和 $A$。
+
+为了演绎 $\neg A$，我们应使用 $\neg\textsc{i}$：为此需从 $A$ 演绎出 $\bot$。当然我们也可以使用 $\neg(A \vee \neg A)$。这几乎立刻给出了方案，因为由假设 $A$ 经 $\vee\textsc{i}$ 即可得 $A \vee \neg A$：
+\[
+  \inferl[2]{\neg\textsc{i}}{\neg A}{
+    \infer[\neg\textsc{e}]{\bot}{
+      \neg(A \vee \neg A) &
+      \infer[\vee\textsc{i}]{A \vee \neg A}{\disch{A}{2}}
+    }
+  }
+\]
+几乎完全相同的演绎即可由 $\neg(A \vee \neg A)$ 给出 $A$：只需假定 $\neg A$ 而非 $A$，并在最后应用 $\bot_K$ 而非 $\neg\textsc{i}$：
+\[
+  \inferl[3]{\bot_K}{A}{
+    \infer[\neg\textsc{e}]{\bot}{
+      \neg(A \vee \neg A) &
+      \infer[\vee\textsc{i}]{A \vee \neg A}{\disch{\neg A}{3}}
+    }
+  }
+\]
+用 $\neg\textsc{e}$ 以及最后的 $\bot_K$ 将两个演绎合并起来，即可解除 $\neg(A \vee \neg A)$：
+\[
+  \fitmath{
+  \inferl[1]{\bot_K}{A \vee \neg A}{
+    \infer[\neg\textsc{e}]{\bot}{
+      \inferl[2]{\neg\textsc{i}}{\neg A}{
+        \infer[\neg\textsc{e}]{\bot}{
+          \disch{\neg(A \vee \neg A)}{1} &
+          \infer[\vee\textsc{i}]{A \vee \neg A}{\disch{A}{2}}
+        }
+      } &
+      \inferl[3]{\bot_K}{A}{
+        \infer[\neg\textsc{e}]{\bot}{
+          \disch{\neg(A \vee \neg A)}{1} &
+          \infer[\vee\textsc{i}]{A \vee \neg A}{\disch{\neg A}{3}}
+        }
+      }
+    }
+  }}
+\]
+作为练习，请构造另一个演绎，使最后一次 $\neg\textsc{e}$ 不是作用于 $\neg A$ 和 $A$，而是作用于 $\neg(A \vee \neg A)$ 和 $A \vee \neg A$。
+
+前文我们证明了假言易位律的一个方向，并提到另一个方向需要经典逻辑。下面是该方向的演绎：
+\[
+  \inferl[1]{\supset\textsc{i}}{(\neg B \supset \neg A) \supset (A \supset B)}{
+    \inferl[2]{\supset\textsc{i}}{A \supset B}{
+      \inferl[3]{\bot_K}{B}{
+        \infer[\neg\textsc{e}]{\bot}{
+          \disch{A}{2} &
+          \infer[\supset\textsc{e}]{\neg A}{\disch{\neg B \supset \neg A}{1} & \disch{\neg B}{3}}
+        }
+      }
+    }
+  }
+\]
+此处我们将 $\neg\textsc{e}$ 的两个前提 $A$ 与 $\neg A$ 按相反次序排列，以更清楚地凸显假言易位律两个方向的演绎在结构上的相似性。
+
+作为最后一个例子，我们来演绎定理 $\neg\forall x\,A(x) \supset \exists x\,\neg A(x)$，即前文所证定理的逆命题。它同样需要经典逻辑，而非单靠 $\mathbf{NJ}$ 可证的定理。我们首先注意到：若能从假设 $\neg\forall x\,A(x)$ 演绎出 $\exists x\,\neg A(x)$，即可借 $\supset\textsc{i}$ 确立该定理。在此情形下，一个有效策略是利用 $\bot_K$ 演绎 $\exists x\,\neg A(x)$，即寻找如下形式的演绎：
+\[
+  \inferl[1]{\supset\textsc{i}}{\neg\forall x\,A(x) \supset \exists x\,\neg A(x)}{
+    \inferl[2]{\bot_K}{\exists x\,\neg A(x)}{
+      \subderiv{\disch{\neg\forall x\,A(x)}{1} \quad \disch{\neg\exists x\,\neg A(x)}{2}}{}{\bot}
+    }
+  }
+\]
+如何得到 $\bot$？通常使用 $\neg\textsc{e}$ 规则，它需要前提 $\neg B$ 和 $B$。$B$ 的一个候选者是 $\forall x\,A(x)$，因为对应的前提 $\neg B$（即 $\neg\forall x\,A(x)$）已作为假设在手。于是挑战转化为从假设 $\neg\exists x\,\neg A(x)$ 演绎出 $\forall x\,A(x)$。我们自然希望用 $\forall\textsc{i}$ 来完成，即尝试如下演绎：
+\[
+  \infer[\forall\textsc{i}]{\forall x\,A(x)}{
+    \subderiv{\neg\exists x\,\neg A(x)}{}{A(c)}
+  }
+\]
+为构造缺失的由 $\neg\exists x\,\neg A(x)$ 到 $A(c)$ 的演绎，我们再次诉诸 $\bot_K$：从 $\neg A(c)$ 连同 $\neg\exists x\,\neg A(x)$ 演绎出 $\bot$。但这如今轻而易举，因为由 $\neg A(c)$ 经 $\exists\textsc{i}$ 即得 $\exists x\,\neg A(x)$：
+\[
+  \inferl[3]{\bot_K}{A(c)}{
+    \infer[\neg\textsc{e}]{\bot}{
+      \neg\exists x\,\neg A(x) &
+      \infer[\exists\textsc{i}]{\exists x\,\neg A(x)}{\disch{\neg A(c)}{3}}
+    }
+  }
+\]
+将这一演绎嵌入前一个演绎，再嵌入初始框架，便得到：
+\[
+  \inferl[1]{\supset\textsc{i}}{\neg\forall x\,A(x) \supset \exists x\,\neg A(x)}{
+    \inferl[2]{\bot_K}{\exists x\,\neg A(x)}{
+      \infer[\neg\textsc{e}]{\bot}{
+        \disch{\neg\forall x\,A(x)}{1} &
+        \infer[\forall\textsc{i}]{\forall x\,A(x)}{
+          \inferl[3]{\bot_K}{A(c)}{
+            \infer[\neg\textsc{e}]{\bot}{
+              \disch{\neg\exists x\,\neg A(x)}{2} &
+              \infer[\exists\textsc{i}]{\exists x\,\neg A(x)}{\disch{\neg A(c)}{3}}
+            }
+          }
+        }
+      }
+    }
+  }
+\]
+
+如果这看起来繁琐而晦涩——它确实如此。在 $\mathbf{NK}$ 中寻找演绎远不如在 $\mathbf{NJ}$ 中直截了当，因为往往只有使用 $\bot_K$ 才能推导出某个结论。尽管 $\bot_K$ 与 $\neg\textsc{i}$ 在某种意义上都是“间接”证明，但何时使用 $\neg\textsc{i}$ 十分明确（即待演绎公式是否定式时），而何时使用 $\bot_K$ 却往往并不清晰。
+
+\begin{problem}\label{prob:3.10}
+在 $\mathbf{NK}$ 中证明：
+\begin{enumerate}
+  \item $\neg(A \wedge B) \supset (\neg A \vee \neg B)$。
+  \item $(A \supset B) \vee (B \supset A)$。
+  \item $\forall x\,\neg\neg A(x) \supset \neg\neg\forall x\,A(x)$。
+  \item $(B \supset \exists x\,A(x)) \supset \exists x\,(B \supset A(x))$。
+  \item $\forall x\,(A(x) \vee B) \supset (\forall x\,A(x) \vee B)$。
+\end{enumerate}
+\end{problem}
+
+\begin{problem}\label{prob:3.11}
+证明根岑版本与普拉维茨版本的 $\mathbf{NK}$ 等价：
+\begin{enumerate}
+  \item 使用 $\bot_K$ 规则（以及必要时 $\mathbf{NJ}$ 的其他规则），由 $\neg\neg A$ 推导出 $A$。
+  \item 说明如何利用双重否定规则，将从开放假设 $\Gamma \cup \{\neg A\}$ 出发对 $\bot$ 的演绎转化为从开放假设 $\Gamma$ 出发对 $A$ 的演绎。
+\end{enumerate}
+\end{problem}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+\multicolumn{3}{c}{
+  $\infer[\wedge\textsc{i}]{A \wedge B}{A & B}$
+  \qquad\qquad
+  $\infer[\wedge\textsc{e}]{A}{A \wedge B}$
+  \qquad\qquad
+  $\infer[\wedge\textsc{e}]{B}{A \wedge B}$
+} \\[2.2ex]
+\multicolumn{3}{c}{
+  $\infer[\supset\textsc{i}]{A \supset B}{\subderiv{[A]}{}{B}}$
+  \qquad\qquad
+  $\infer[\supset\textsc{e}]{B}{A \supset B & A}$
+} \\[3.2ex]
+\multicolumn{3}{c}{
+  $\infer[\vee\textsc{i}]{A \vee B}{A}$
+  \qquad
+  $\infer[\vee\textsc{i}]{A \vee B}{B}$
+  \qquad
+  $\infer[\vee\textsc{e}]{C}{A \vee B & \subderiv{[A]}{}{C} & \subderiv{[B]}{}{C}}$
+} \\[3.2ex]
+\multicolumn{3}{c}{
+  $\infer[\neg\textsc{i}]{\neg A}{\subderiv{[A]}{}{\bot}}$
+  \qquad\qquad
+  $\infer[\neg\textsc{e}]{\bot}{\neg A & A}$
+  \qquad\qquad
+  $\infer[\bot_J]{D}{\bot}$
+} \\[3.2ex]
+\multicolumn{3}{c}{
+  $\infer[\bot_K]{A}{\subderiv{[\neg A]}{}{\bot}}$
+} \\[3.2ex]
+\multicolumn{3}{c}{
+  $\infer[\forall\textsc{i}]{\forall x\,A(x)}{A(c)}$
+  \qquad\qquad
+  $\infer[\forall\textsc{e}]{A(t)}{\forall x\,A(x)}$
+} \\[2.2ex]
+\multicolumn{3}{c}{
+  $\infer[\exists\textsc{i}]{\exists x\,A(x)}{A(t)}$
+  \qquad\qquad
+  $\infer[\exists\textsc{e}]{C}{\exists x\,A(x) & \subderiv{[A(c)]}{}{C}}$
+} \\
+\bottomrule
+\end{tabular}
+\caption{自然演绎的推理规则}
+\label{tab:3.1}
+\end{table}
+
+\section{经典逻辑的其他自然演绎系统}
+\label{sec:3.4}
+
+除了将 $A \vee \neg A$ 作为公理添加或添加 $\bot_K$ 作为规则之外，还有其他获得经典自然演绎系统的途径。例如，可以添加以下两条规则之一：
+\[
+  \infer[\textsc{gem}]{B}{
+    \subderiv{[A]}{}{B} &
+    \subderiv{[\neg A]}{}{B}
+  }
+  \qquad\qquad
+  \infer[\textsc{nd}]{A}{
+    \subderiv{[\neg A]}{}{A}
+  }
+\]
+规则 \textsc{gem} 由 Tennant (1978) 引入，规则 \textsc{nd} 由 Curry (1963) 提出并由 Seldin (1989) 和 Zimmermann (2002) 研究。
+
+\begin{problem}\label{prob:3.12}
+证明上述规则 \textsc{gem} 和 \textsc{nd} 均等价于 $\bot_K$。
+\end{problem}
+
+获得经典自然演绎系统的另一种方式是允许演绎中出现公式序列（或集合），而不仅仅是单个公式（例如见 {\latinextfont Boričić}, 1985; Cellucci, 1992; Parigot, 1992; Zach, 2021）。此时，演绎树中的每个节点不再是单个公式，而可能是多个公式，推理规则可作用于其中任意一个（但仅一个）公式。设我们用 $\Gamma$ 表示公式集，用 $A, \Gamma$ 表示集合 $\Gamma \cup \{A\}$。则 $\wedge\textsc{i}$ 与 $\supset\textsc{i}$ 规则例如变为：
+\[
+  \infer[\wedge\textsc{i}]{A \wedge B, \Gamma, \Delta}{A, \Gamma & B, \Delta}
+  \qquad\qquad
+  \infer[\supset\textsc{i}]{A \supset B, \Gamma}{\subderiv{[A]}{}{B, \Gamma}}
+\]
+在这样的系统中，无需任何附加规则即可推导出 $A \vee \neg A$。$\neg\textsc{i}$ 规则取如下形式：
+\[
+  \infer[\neg\textsc{i}]{\neg A, \Sigma}{\subderiv{[A]}{}{\Sigma}}
+\]
+空的 $\Sigma$ 解释为 $\bot$。当 $\Sigma$ 为空时，上述规则就是通常的 $\neg\textsc{i}$ 规则；但在多结论设定下，$\Sigma$ 不必为空。于是排中律可以直接如下推导：
+\[
+  \infer[\vee\textsc{i}]{A \vee \neg A, A \vee \neg A = A \vee \neg A}{
+    \infer[\vee\textsc{i}]{A \vee \neg A, A}{
+      \inferl[1]{\neg\textsc{i}}{\neg A, A}{\disch{A}{1}}
+    }
+  }
+\]
+最后一步其实不是推理：公式集 $\{A \vee \neg A, A \vee \neg A\}$ 就是 $\{A \vee \neg A\}$——若某条规则得出的结论公式已在集合中存在，则两份副本自动“缩并”为一份。
+
+\section{演绎的度量}
+\label{sec:3.5}
+
+证明论的很大一部分工作致力于对演绎实施变换，并借助此类变换证明关于演绎结构的结果。所使用的核心证明方法是归纳法。在我们对公理化推导的讨论中——例如演绎定理的证明——归纳法是沿着推导的\emph{长度}进行的。为了证明某性质对\emph{所有}推导都成立，我们证明：对每一个 $n$，每个长度为 $n$ 的推导都具有该性质。证明论问题经由略微改写为关于自然数的问题，便可以应用归纳法：要证明每个推导都具有某性质，只需证明长度为 $1$ 的推导具有该性质，且当所有长度 $< n$ 的推导都具有该性质时，长度为 $n$ 的推导也具有该性质。
+
+当然，长度并非唯一可以关联到推导的数值。由于 $\mathbf{NK}$ 中的演绎是一棵公式树而非线性序列，其“长度”该是什么并不明确。我们将定义另一种刻画演绎复杂度的度量：它的“大小”（size）。在证明关于 $\mathbf{NK}$-演绎的结果时，我们有时也使用演绎的“高度”（height，即终公式与某一假设之间的分支上推理步数的最大值加 $1$）。\footnote{当然，$\mathbf{NM}$ 和 $\mathbf{NJ}$ 中演绎的大小与高度的定义完全相同，相应的证明方法同样适用。}这些度量本身可以通过归纳法定义，即分别考察仅由单个假设构成的演绎，以及以某步推理结尾、由导向该推理各前提的子演绎构成的演绎。例如，演绎 $\delta$ 中的推理次数——即 $\delta$ 的大小——可以按 $\delta$ 的构造归纳定义。
+
+\begin{definition}\label{def:3.13}
+演绎 $\delta$ 的\textbf{大小}（size）归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：若 $\delta$ 仅由一个假设构成，则 $\delta$ 的大小为 $0$。
+  \item \textbf{归纳条款}：若 $\delta$ 以一步推理结尾，则 $\delta$ 的大小等于 $1$ 加上以该推理各前提结尾的子演绎的大小之和。
+\end{enumerate}
+\end{definition}
+由于我们计数的是推理步数而非公式出现次数，最简单的演绎（即仅由单个假设构成、不含任何推理的演绎）的大小为 $0$。因此，对大小作归纳的证明以大小为 $0$ 的情形作为归纳基础。
+
+\begin{definition}\label{def:3.14}
+演绎 $\delta$ 的\textbf{高度}（height）归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：若 $\delta$ 仅由一个假设构成，则 $\delta$ 的高度为 $1$。
+  \item \textbf{归纳条款}：若 $\delta$ 以一步推理结尾，则 $\delta$ 的高度等于 $1$ 加上以最后一步推理各前提结尾的子演绎的高度的最大值。
+\end{enumerate}
+\end{definition}
+
+这里的关键在于：最简单的演绎（单独的单个假设）具有最小的可能值（大小、高度），而通过推理合并演绎（或通过推理扩充单个演绎）会增大该值。反之，若一个演绎包含至少一步推理，则以最底端推理的各前提结尾的子演绎都具有比整个演绎更小的值。
+
+看一个例子：
+\[
+  \infer[\wedge\textsc{i}]{B \wedge A}{
+    \infer[\wedge\textsc{e}]{B}{A \wedge B} & A
+  }
+\]
+由于它以一步推理结尾而非单独的假设，其大小等于 $1$ 加上两个子演绎的大小之和：
+\[
+  \infer[\wedge\textsc{e}]{B}{A \wedge B}
+  \qquad\qquad
+  A
+\]
+右侧子演绎只是一个单独的假设，故其大小为 $0$。左侧子演绎以一步推理结尾，故其大小等于 $1$ 加上以左前提结尾的子演绎 $A \wedge B$ 的大小；后者仍是单独的假设，大小为 $0$，从而左侧子演绎的大小为 $1$。因此整个演绎的大小为 $1 + (1 + 0) = 2$。一般而言，演绎的大小显然就是其中的推理次数。
+
+相比之下，演绎的高度等于 $1$ 加上两个子演绎高度的最大值。右侧子演绎仅为单个假设，高度为 $1$；左侧子演绎高度为 $2$。二者的最大值为 $2$，故整个演绎的高度为 $1 + 2 = 3$。一般而言，演绎的高度是沿着一条“分支”（即从某个假设出发、由前提过渡到结论、最终抵达终公式的公式出现序列）的公式个数的最大值。尽管在本例中高度大于大小，但通常情况恰恰相反。
+
+\begin{problem}\label{prob:3.15}
+重写第~\ref{sec:3.3}~节给出的 $A \vee \neg A$ 的演绎。在每一公式与/或推理线处计算并标出相应（子）演绎的大小与高度。
+\end{problem}
+
+\section{演绎的操作与关于演绎的证明}
+\label{sec:3.6}
+
+让我们从一个通过对演绎大小作归纳来证明演绎性质的例子开始。如果存在从假设 $\Gamma$ 出发对 $A$ 的演绎，且 $t$ 是任意项、$c$ 是任意自由变元，我们可以在整个演绎中用 $t$ 替换 $c$。然而，所得结果未必仍是一个正确的演绎：项 $t$ 可能包含在演绎某处用作特征变元的自由变元 $a$，从而这一替换可能会破坏演绎中的特征变元条件。例如：
+\[
+  \fitmath{
+  \infer[\wedge\textsc{i}]{A(a) \wedge \forall x\,(A(x) \supset (A(x) \wedge A(b)))}{
+    A(a) &
+    \infer[\forall\textsc{i}]{\forall x\,(A(x) \supset (A(x) \wedge A(b)))}{
+      \inferl[1]{\supset\textsc{i}}{A(a) \supset (A(a) \wedge A(b))}{
+        \infer[\wedge\textsc{i}]{A(a) \wedge A(b)}{\disch{A(a)}{1} & A(b)}
+      }
+    }
+  }}
+\]
+若处处将 $a$ 替换为 $t$，则 $\forall\textsc{i}$ 的前提会变成 $A(t) \supset (A(t) \wedge A(b))$。如果 $t$ 不是自由变元，这根本不是一次正确的推理；而如果 $t$ 恰好是 $b$，那么将 $a$ 统一替换为 $b$ 就会违反特征变元条件。然而，“若 $A$ 有从 $\Gamma$ 出发的演绎，则 $A[t/c]$ 有从 $\Gamma[t/c]$ 出发的演绎”这一结论确实是真的——只是我们在证明时必须更加谨慎。下面我们来证明这一结果（下文的定理~\ref{thm:3.20}）。
+
+作为预备步骤，先建立以下引理：
+
+\begin{lemma}\label{lem:3.16}
+若 $\delta$ 是从开放假设 $\Gamma$ 出发对 $A$ 的 $\mathbf{NK}$-演绎，且 $a$ 与 $c$ 都是未在 $\delta$ 中用作特征变元的自由变元，则将 $a$ 处处替换为 $c$ 得到的结果 $\delta[c/a]$ 是从 $\Gamma[c/a]$ 出发对 $A[c/a]$ 的正确演绎。\footnote{我们针对 $\mathbf{NK}$ 陈述这一结果，因为对 $\mathbf{NK}$ 的证明覆盖了我们考察的所有推理规则。本节的所有结果对 $\mathbf{NM}$、$\mathbf{NJ}$ 和 $\mathbf{NK}$ 三个系统同样成立。这并非完全显然：请你自行验证我们所描述的变换均不会分别向 $\mathbf{NM}$ 或 $\mathbf{NJ}$ 的演绎中引入 $\bot_J$ 或 $\bot_K$ 推理。}
+\end{lemma}
+
+\begin{proof}
+这里需要证明：只要满足引理条件，对任意大小为 $n$ 的演绎，处处将 $a$ 替换为 $c$ 所得的 $\delta[c/a]$ 都是正确的演绎。由于演绎的最小可能大小为 $0$，归纳基础是 $n = 0$ 的情形。
+
+\textbf{归纳基础}：若 $n = 0$，则 $\delta$ 仅是假设 $A$ 本身。于是 $\delta[c/a]$ 仅是 $A[c/a]$ 本身。这显然是从开放假设 $\Gamma[c/a] = \{A[c/a]\}$ 出发对 $A[c/a]$ 的正确演绎。
+
+\textbf{归纳步骤}：若 $n > 0$，则 $\delta$ 与 $\delta[c/a]$ 均以一步推理结尾。我们检视两种情形作为示例，其余情形留作习题。
+
+假设最后一步推理是 $\wedge\textsc{i}$，即：
+\[
+  \infer[\wedge\textsc{i}]{B \wedge C}{
+    \subderiv{\Gamma_1}{\delta_1}{B} &
+    \subderiv{\Gamma_2}{\delta_2}{C}
+  }
+\]
+由归纳假设，引理适用于 $\delta_1$ 和 $\delta_2$，即 $\delta_1[c/a]$ 是从 $\Gamma_1[c/a]$ 出发对 $B[c/a]$ 的正确演绎，$\delta_2[c/a]$ 是从 $\Gamma_2[c/a]$ 出发对 $C[c/a]$ 的正确演绎。用 $\wedge\textsc{i}$ 将这两个演绎合并起来，得：
+\[
+  \infer[\wedge\textsc{i}]{B[c/a] \wedge C[c/a]}{
+    \subderiv{\Gamma_1[c/a]}{\delta_1[c/a]}{B[c/a]} &
+    \subderiv{\Gamma_2[c/a]}{\delta_2[c/a]}{C[c/a]}
+  }
+\]
+由于 $(B \wedge C)[c/a] = (B[c/a] \wedge C[c/a])$，这正是 $\delta[c/a]$。因此 $\delta[c/a]$ 是从 $\Gamma[c/a]$ 出发对 $A[c/a] = (B \wedge C)[c/a]$ 的正确演绎。
+
+假设 $\delta$ 以 $\forall\textsc{i}$ 结尾：
+\[
+  \infer[\forall\textsc{i}]{\forall x\,A(x)}{
+    \subderiv{\Gamma}{\delta_1}{A(b)}
+  }
+\]
+由归纳假设，$\delta_1[c/a]$ 是从 $\Gamma[c/a]$ 出发对 $A(b)[c/a]$ 的正确演绎。我们需要验证最后一步——即推出 $(\forall x\,A(x))[c/a]$——是一次正确的 $\forall\textsc{i}$ 推理。为使该步推理正确，结论中 $\forall x$ 之后的表达式必须与将前提中的特征变元替换为 $x$ 的结果一致。$\forall x$ 之后的表达式是 $A(x)[c/a]$，即 $(A(b)[x/b])[c/a]$；现在的前提是 $A(b)[c/a]$，特征变元仍是 $b$。因此必须验证：
+\[
+  A(x)[c/a] = (A(b)[c/a])[x/b]。
+\]
+由引理条件，$b$ 不是 $a$，故在 $A(b)$ 中将 $a$ 替换为 $c$ 不会干扰 $b$ 的出现；又因 $c$ 也不是 $b$，将 $a$ 替换为 $c$ 不会引入任何新的 $b$ 的出现。因此，以 $x$ 替换 $b$ 与以 $c$ 替换 $a$ 互不干扰。\footnote{对此的严格证明需先归纳定义替换运算 $A[t/a]$，再对 $A$ 的复杂度作归纳，证明在引理条件下替换的次序无关紧要。若缺少这些条件，次序就会产生影响。反例如下：若 $a$ 是 $b$，则 $P(b)[c/a] = P(b)[c/b] = P(c)$，于是 $(P(b)[c/a])[x/b] = P(c)$ 而 $(P(b)[x/b])[c/a] = P(x)$。另一方面，若 $c$ 是 $b$，则 $P(a, b)[c/a] = P(a, b)[b/a] = P(b, b)$，此时 $(P(a, b)[c/a])[x/b] = P(x, x)$ 而 $(P(a, b)[x/b])[c/a] = P(b, x)$。}
+
+此外，由特征变元条件知 $b$ 不出现在 $\Gamma$ 中，而 $c$ 不是 $b$，故在 $\Gamma$ 中将 $a$ 替换为 $c$ 不会向开放假设中引入 $b$。换言之，$b$ 不出现在 $\Gamma[c/a]$ 中。因此可以在 $\delta_1[c/a]$ 下方正确添加一步 $\forall\textsc{i}$ 推理：
+\[
+  \infer[\forall\textsc{i}]{\forall x\,A(x)[c/a]}{
+    \subderiv{\Gamma[c/a]}{\delta_1[c/a]}{A(b)[c/a]}
+  }
+\]
+所得的正确演绎正是 $\delta[c/a]$。其余情形留作习题。
+\end{proof}
+
+\begin{problem}\label{prob:3.17}
+验证其余情形，完成引理~\ref{lem:3.16} 的证明。
+\end{problem}
+
+\begin{lemma}\label{lem:3.18}
+设 $\delta$ 是从 $\Gamma$ 出发对 $A$ 的 $\mathbf{NK}$-演绎，且 $V$ 为某个有限自由变元集。则存在一个从 $\Gamma$ 出发对 $A$ 的 $\mathbf{NK}$-演绎 $\delta'$，使得其中任意两步 $\forall\textsc{i}$ 或 $\exists\textsc{e}$ 推理都不使用相同的特征变元，且 $\delta'$ 中没有任何特征变元属于 $V$。
+\end{lemma}
+
+\begin{proof}
+\textbf{归纳基础}：若 $\delta$ 的大小为 $0$，则它不含任何推理，从而不含 $\forall\textsc{i}$ 与 $\exists\textsc{e}$ 推理，也没有特征变元。因此所有特征变元自然两两不同且均不在 $V$ 中，此时只需取 $\delta' = \delta$。
+
+\textbf{归纳步骤}：若 $\delta$ 的大小 $n > 0$，则它以一步推理结尾。唯一有趣的情形是最后一步推理为 $\forall\textsc{i}$ 或 $\exists\textsc{e}$。在其余情形中，我们以 $\wedge\textsc{i}$ 为例处理，其他情形均完全类似，留作习题。
+
+假设 $\delta$ 以 $\wedge\textsc{i}$ 结尾：
+\[
+  \infer[\wedge\textsc{i}]{A \wedge B}{
+    \subderiv{\Gamma_1}{\delta_1}{A} &
+    \subderiv{\Gamma_2}{\delta_2}{B}
+  }
+\]
+$\delta_1$ 与 $\delta_2$ 的大小均 $< n$，故由归纳假设存在 $A$ 的演绎 $\delta_1'$，其所有特征变元两两不同且异于 $V$ 中的所有自由变元。归纳假设覆盖所有大小 $< n$ 的演绎，且适用于任意终公式、假设集与集合 $V$。特别地，取 $V'$ 为 $V$ 与 $\delta_1'$ 中所有特征变元之并，归纳假设又给出从 $\Gamma_2$ 出发对 $B$ 的演绎 $\delta_2'$，其所有特征变元两两不同且不在 $V'$ 中，从而特别地 $\delta_1'$ 与 $\delta_2'$ 之间没有相同的特征变元。现应用 $\wedge\textsc{i}$ 得到 $\delta'$：
+\[
+  \infer[\wedge\textsc{i}]{A \wedge B}{
+    \subderiv{\Gamma_1}{\delta_1'}{A} &
+    \subderiv{\Gamma_2}{\delta_2'}{B}
+  }
+\]
+在所得演绎中，所有特征变元两两不同，且没有任何特征变元出现在 $V$ 中。
+
+现在看有趣的情形。假设 $\delta$ 以 $\forall\textsc{i}$ 结尾：
+\[
+  \infer[\forall\textsc{i}]{\forall x\,A(x)}{
+    \subderiv{\Gamma}{\delta_1}{A(c)}
+  }
+\]
+归纳假设适用于 $\delta_1$，故存在 $A(c)$ 的演绎 $\delta_1'$，其中所有特征变元两两不同且不在 $V$ 中。任取一个既未在 $\delta_1'$ 中用作特征变元、又不在 $V$ 中、也不在 $\Gamma$ 中出现的自由变元 $d$（变元 $c$ 本身或许已满足此条件，若不满足，总存在另一个满足条件的自由变元）。由前一条引理，$\delta_1'[d/c]$ 是从 $\Gamma[d/c]$ 出发对 $A(d)$ 的正确演绎。由 $\forall\textsc{i}$ 的特征变元条件知 $c$ 不在 $\Gamma$ 中出现，故 $\Gamma[d/c]$ 就是 $\Gamma$，且 $d$ 不在 $\Gamma$ 中出现。因此满足应用 $\forall\textsc{i}$ 的特征变元条件，我们可以在 $\delta_1'[d/c]$ 下方添加一步 $\forall\textsc{i}$ 推理，取 $\delta'$ 为：
+\[
+  \infer[\forall\textsc{i}]{\forall x\,A(x)}{
+    \subderiv{\Gamma}{\delta_1'[d/c]}{A(d)}
+  }
+\]
+由于所选 $d$ 异于 $\delta_1'$ 中的所有特征变元且不在 $V$ 中，所得演绎 $\delta'$ 的所有特征变元两两不同且均不在 $V$ 中。
+
+假设 $\delta$ 以 $\exists\textsc{e}$ 结尾：
+\[
+  \inferl[1]{\exists\textsc{e}}{C}{
+    \subderiv{\Gamma_1}{\delta_1}{\exists x\,A(x)} &
+    \subderiv{\Gamma_2, \disch{A(c)}{1}}{\delta_2}{C}
+  }
+\]
+归纳假设适用于 $\delta_1$，故存在 $\exists x\,A(x)$ 的演绎 $\delta_1'$，其所有特征变元两两不同且不在 $V$ 中。它同样适用于 $\delta_2$，此时我们取的集合不是 $V$，而是 $V$ 与 $\delta_1'$ 的特征变元集之并；由此 $\delta_1'$ 与 $\delta_2'$ 中的特征变元也两两不同。
+
+同样取自由变元 $d$，使其未在 $\delta_1'$ 或 $\delta_2'$ 中用作特征变元、不在 $V$ 中，且不在 $\Gamma_1, \Gamma_2$ 或 $C$ 中出现。同前，$\delta_2'[d/c]$ 是从 $\Gamma_2 \cup \{A(d)\}$ 出发对 $C$ 的正确演绎（由特征变元条件，$c$ 不出现在 $C$ 或 $\Gamma_2$ 中）。$d$ 不出现在 $\Gamma_1, \Gamma_2$ 或 $C$ 中，故满足应用 $\exists\textsc{e}$ 的特征变元条件，于是可取 $\delta'$ 为：
+\[
+  \inferl[1]{\exists\textsc{e}}{C}{
+    \subderiv{\Gamma_1}{\delta_1'}{\exists x\,A(x)} &
+    \subderiv{\Gamma_2, \disch{A(d)}{1}}{\delta_2'[d/c]}{C}
+  }
+\]
+由于所选 $d$ 异于 $\delta_1'$ 与 $\delta_2'$ 中的所有特征变元且不在 $V$ 中，所得演绎 $\delta'$ 的所有特征变元两两不同且均不在 $V$ 中。
+\end{proof}
+
+\begin{problem}\label{prob:3.19}
+验证其余情形，完成引理~\ref{lem:3.18} 的证明。
+\end{problem}
+
+\begin{theorem}\label{thm:3.20}
+若 $\delta$ 是从 $\Gamma$ 出发对 $A$ 的 $\mathbf{NK}$-演绎，则对任意自由变元 $c$ 和任意项 $t$，存在从 $\Gamma[t/c]$ 出发对 $A[t/c]$ 的 $\mathbf{NK}$-演绎。
+\end{theorem}
+
+\begin{proof}
+设 $V$ 为 $t$ 中所有自由变元连同 $c$ 组成的集合。由引理~\ref{lem:3.18}，存在一个演绎 $\delta'$，其中没有任何特征变元属于 $V$，即所有特征变元均异于 $c$ 以及 $t$ 中的自由变元。在这样的演绎中处处将 $c$ 替换为 $t$，便得到从 $\Gamma[t/c]$ 出发对 $A[t/c]$ 的正确演绎（我们将这最后一步的验证留作习题）。
+\end{proof}
+
+\begin{problem}\label{prob:3.21}
+通过对大小作归纳验证：$\delta'[t/c]$ 确实是从 $\Gamma[t/c]$ 出发对 $A[t/c]$ 的正确演绎。
+\end{problem}
+
+\section{自然演绎与公理化推导的等价性}
+\label{sec:3.7}
+
+为了替自己的新证明系统提供正当性，根岑（Gentzen, 1935c）必须证明它们所证明的公式集合与既有的公理化系统完全相同。这可以看作验证（比如说）$\mathbf{NJ}$ 相对于 $\mathbf{J}_1$ 的可靠性（不多证于 $\mathbf{J}_1$）与完全性（证明 $\mathbf{J}_1$ 所能证明的一切），$\mathbf{NK}$ 与 $\mathbf{K}_1$ 同理。现代对 $\mathbf{NJ}$ 和 $\mathbf{NK}$ 的表述或许会直接证明它们相对于直觉主义语义和经典语义的可靠性与完全性。然而在根岑写作之时，尚无可供证明可靠性与完全性的直觉主义语义，而哥德尔关于经典逻辑的完全性证明也不过问世三年。剩下的——也更简便的——选择，就是直接证明 $\mathbf{J}_1$ 与 $\mathbf{NJ}$、$\mathbf{K}_1$ 与 $\mathbf{NK}$ 证明相同的公式。根岑的做法是：证明每个 $\mathbf{K}_1$-推导都可翻译为 $\mathbf{NK}$-演绎，每个 $\mathbf{NK}$-演绎都可转化为根岑相继式演算 $\mathbf{LK}$（见原书第 5 章）中的推导，并且 $\mathbf{LK}$ 中的推导又可翻译为 $\mathbf{K}_1$-推导——当然全部针对同一个公式。\footnote{具体而言，根岑首先对 $\mathbf{J}_1$、$\mathbf{NJ}$ 和 $\mathbf{LJ}$ 证明了这一等价性，随后说明如何将该证明推广以涵盖经典演算 $\mathbf{K}_1$、（他的版本的）$\mathbf{NK}$ 以及 $\mathbf{LK}$。他未涉及极小演算，因为其论文早于约翰松（Johansson, 1937）引入极小逻辑。不过同样的思路在此也行得通：极小逻辑的自然演绎演算 $\mathbf{NM}$ 是去掉 $\bot_J$ 规则的 $\mathbf{NJ}$，而极小相继式演算 $\mathbf{LM}$ 则是去掉 \textsc{wr} 规则的 $\mathbf{LJ}$（见原书第 5.2 节）。}
+
+\begin{theorem}\label{thm:3.22}
+若 $A$ 在 $\mathbf{K}_1$ 中有推导，则存在 $A$ 的 $\mathbf{NK}$ 证明。
+\end{theorem}
+
+\begin{proof}
+我们对 $A$ 的推导中的推理步数作归纳。
+
+\textbf{归纳基础}是推理步数为 $0$ 的情形，即推导仅由公理组成。此时 $A$ 必是 $\mathbf{K}_0$ 的某条公理图式，或 QL1、QL2 的实例。
+
+因此为验证结论，只需证明 $\mathbf{K}_0$ 的所有公理以及 QL1、QL2 在 $\mathbf{NK}$ 中都有证明。前文我们已经作为示例给出了以下公理的 $\mathbf{NJ}$ 证明：
+\begin{align*}
+  \text{PL2.} &\quad (A \wedge B) \supset (B \wedge A) \\
+  \text{PL5.} &\quad B \supset (A \supset B) \\
+  \text{PL9.} &\quad ((A \supset C) \wedge (B \supset C)) \supset ((A \vee B) \supset C) \\
+  \text{PL11.} &\quad \neg A \supset (A \supset B) \\
+  \text{QL1.} &\quad \forall x\,A(x) \supset A(t)
+\end{align*}
+下面是公理 PL10（$((A \supset B) \wedge (A \supset \neg B)) \supset \neg A$）的 $\mathbf{NJ}$-证明：
+\[
+  \fitmath{
+  \inferl[2]{\supset\textsc{i}}{((A \supset B) \wedge (A \supset \neg B)) \supset \neg A}{
+    \inferl[1]{\neg\textsc{i}}{\neg A}{
+      \infer[\neg\textsc{e}]{\bot}{
+        \infer[\supset\textsc{e}]{\neg B}{
+          \infer[\wedge\textsc{e}]{A \supset \neg B}{\disch{(A \supset B) \wedge (A \supset \neg B)}{2}} & \disch{A}{1}
+        } &
+        \infer[\supset\textsc{e}]{B}{
+          \infer[\wedge\textsc{e}]{A \supset B}{\disch{(A \supset B) \wedge (A \supset \neg B)}{2}} & \disch{A}{1}
+        }
+      }
+    }
+  }}
+\]
+QL2 是平凡的；其余情形均已作为习题布置（PL1、PL3、PL4、PL6 见习题~\ref{prob:3.3}，PL7、PL8 见习题~\ref{prob:3.4}）。
+
+请注意，只有公理 PL12（$\neg\neg A \supset A$）需要 $\bot_K$ 规则，只有 PL11（$\neg A \supset (A \supset B)$）需要 $\bot_J$ 规则。这意味着：凡由 $\mathbf{M}_1$ 公理可证的公式都在 $\mathbf{NM}$（即不含 $\bot$ 规则的系统）中有演绎；凡由 $\mathbf{J}_1$ 公理可证的公式都在 $\mathbf{NJ}$ 中有演绎。
+
+现在进行\textbf{归纳步骤}。假设 $A$ 的推导包含 $n$ 步推理（$n > 0$）。我们可以假定最后一个公式是一步推理的结论。归纳假设是：结论对任意至多包含 $n-1$ 步推理的推导所证的公式均成立。特别地，推导中位于最后公式之前的每个公式在 $\mathbf{NK}$ 中都有证明；具体而言，为 $A$ 提供依据的那步推理的每一个前提在 $\mathbf{NK}$ 中都有证明。
+
+现在按得出终公式 $A$ 所应用的推理规则分情形讨论。
+
+若 $A$ 由肯定前件式得出，则其前提形如 $B \supset A$ 和 $B$。由于它们出现在推导的最后公式之前，各自都有推理步数 $< n$ 的推导。由归纳假设，它们在 $\mathbf{NK}$ 中都有证明，分别记为 $\delta_2$ 和 $\delta_1$。应用一步 $\supset\textsc{e}$ 将二者合并，即得 $A$ 的证明：
+\[
+  \infer[\supset\textsc{e}]{A}{
+    \subderiv{}{\delta_2}{B \supset A} &
+    \subderiv{}{\delta_1}{B}
+  }
+\]
+
+若 $A$ 由 \textsc{qr}$_1$ 得出，则 $A$ 形如 $B \supset \forall x\,C(x)$，而该推理的前提形如 $B \supset C(a)$。\textsc{qr}$_1$ 的条件保证 $a$ 不在 $B$ 中出现。该前提有推理步数 $< n$ 的推导，故由归纳假设存在 $B \supset C(a)$ 的 $\mathbf{NK}$-证明 $\delta$，且 $a$ 不在 $B$ 中出现。前文我们已经展示过如何将其扩充为以 $A$ 结尾的证明，此处再次写出：
+\[
+  \inferl[1]{\supset\textsc{i}}{B \supset \forall x\,C(x)}{
+    \infer[\forall\textsc{i}]{\forall x\,C(x)}{
+      \infer[\supset\textsc{e}]{C(a)}{
+        \subderiv{}{\delta}{B \supset C(a)} & \disch{B}{1}
+      }
+    }
+  }
+\]
+由于 $a$ 不在 $B$ 中出现，且 $B \supset C(a)$ 的演绎 $\delta$ 没有开放假设，因此满足特征变元条件。
+
+我们将最后一种情形（$A$ 是 \textsc{qr}$_2$ 推理的结论）留作习题。
+\end{proof}
+
+\begin{problem}\label{prob:3.23}
+处理最后一个公式为 \textsc{qr}$_2$ 推理结论的情形，完成定理~\ref{thm:3.22} 的证明。
+\end{problem}
+
+逆命题的证明略难一些，根岑并未直接证明它。我们必须表明 $\mathbf{NK}$ 形式化带假设推理的方式可以在公理化推导中加以模拟。我们的做法是证明：若 $A$ 有从假设集 $\Gamma$ 出发的 $\mathbf{NK}$-演绎，则存在条件式 $G \supset A$ 的 $\mathbf{K}_1$-推导，其中 $G$ 是 $\Gamma$ 中所有公式的合取。当然，$\Gamma$ 是一个集合，一般并不存在唯一的合取式 $G$；但在 $\mathbf{K}_1$ 中，$\Gamma$ 中所有公式的任意两个合取式 $G, G'$ 都是可证等价的，即条件式 $G \supset G'$ 与 $G' \supset G$ 均可推导。
+
+\begin{theorem}\label{thm:3.24}
+若 $A$ 在 $\mathbf{NK}$ 中有证明，则 $A$ 在 $\mathbf{K}_1$ 中有推导。
+\end{theorem}
+
+\begin{proof}
+我们将通过对 $\delta$ 的大小 $n$ 作归纳证明：若存在从开放假设 $B_1, \dots, B_k$ 出发对 $A$ 的 $\mathbf{NK}$-演绎 $\delta$，则存在
+\[
+  (B_1 \wedge (B_2 \wedge \dots (B_{k-1} \wedge B_k) \dots)) \supset A
+\]
+在 $\mathbf{K}_1$ 中的推导（当开放假设集为空时，即存在 $A$ 在 $\mathbf{K}_1$ 中的推导）。
+
+\textbf{归纳基础}：若 $n = 0$，则 $\delta$ 仅由假设 $A$ 本身组成。相应的 $\mathbf{K}_1$ 推导证明 $A \supset A$（见习题~\ref{prob:2.7} E2）。
+
+\textbf{归纳步骤}：若 $n > 0$，则按 $\delta$ 中最后一步（最底端）推理的类型分情形讨论。该步推理的结论为 $A$。以最后一步推理的任一前提 $C$ 结尾的子演绎本身也是一个正确演绎，其推理次数 $< n$，故归纳假设适用：在 $\mathbf{K}_1$ 中存在 $G \supset C$ 的推导，其中 $G$ 是以 $C$ 结尾的子演绎的所有开放假设的合取。
+
+各情形的处理思路相似：每个前提的演绎都在 $\mathbf{K}_1$ 中给出一个条件式的推导，其后件为该前提，前件为相应子演绎开放假设的合取。如果某个前提 $C$ 依赖于该 $\mathbf{NK}$-规则所解除的假设 $B$，则我们必须给出对应于整个演绎的条件式的推导，使其前件中不再出现 $B$。
+
+先假定 $A$ 在开放假设 $\Gamma$ 下由 $A \wedge B$ 经 $\wedge\textsc{e}$ 推出，即演绎如下结尾：
+\[
+  \infer[\wedge\textsc{e}]{A}{\subderiv{\Gamma}{\delta_1}{A \wedge B}}
+\]
+以 $A \wedge B$ 结尾的演绎 $\delta_1$ 大小为 $n - 1$；整个演绎大小为 $n$（$\delta_1$ 中的推理步数加上最后的 $\wedge\textsc{e}$）。由于 $\wedge\textsc{e}$ 不解除任何假设，$\delta_1$ 的开放假设 $\Gamma$ 与整个演绎的开放假设相同。归纳假设适用于 $A \wedge B$ 的演绎 $\delta_1$，故在 $\mathbf{K}_1$ 中存在 $G \supset (A \wedge B)$ 的推导，其中 $G$ 是 $\Gamma$ 中所有公式的合取。由习题~\ref{prob:2.7} E1，又有 $(A \wedge B) \supset A$ 的推导。于是既有 $\vdash G \supset (A \wedge B)$ 又有 $\vdash (A \wedge B) \supset A$，由第~\ref{sec:2.5}~节的导出规则 $\supset\textsc{trans}$ 得 $\vdash G \supset A$。
+
+再假定 $A$ 由 $B \supset A$ 和 $B$ 经 $\supset\textsc{e}$ 推出。设以 $B \supset A$ 和 $B$ 结尾的子演绎的开放假设分别为 $\Gamma_1$ 与 $\Gamma_2$（且 $\Gamma = \Gamma_1 \cup \Gamma_2$），即演绎如下结尾：
+\[
+  \infer[\supset\textsc{e}]{A}{
+    \subderiv{\Gamma_1}{\delta_1}{B \supset A} &
+    \subderiv{\Gamma_2}{\delta_2}{B}
+  }
+\]
+若整个演绎大小为 $n$，则 $\delta_1$ 与 $\delta_2$ 的大小均 $< n$。由归纳假设，在 $\mathbf{K}_1$ 中存在 $G_1 \supset (B \supset A)$ 与 $G_2 \supset B$ 的推导，其中 $G_1$ 与 $G_2$ 分别是 $\Gamma_1$ 与 $\Gamma_2$ 中公式的合取。由第~\ref{sec:2.5}~节的导出规则 $\wedge\textsc{intro}$，有
+\[
+  \vdash (G_2 \supset B) \wedge (G_1 \supset (B \supset A))。
+\]
+由习题~\ref{prob:2.7} E8 可知
+\[
+  \vdash [(G_2 \supset B) \wedge (G_1 \supset (B \supset A))] \supset [(G_2 \wedge G_1) \supset (B \wedge (B \supset A))]。
+\]
+经肯定前件式得 $\vdash (G_2 \wedge G_1) \supset (B \wedge (B \supset A))$。而 $(B \wedge (B \supset A)) \supset A$ 是公理 PL6 的实例，故由 $\supset\textsc{trans}$ 得 $\vdash (G_2 \wedge G_1) \supset A$，其中 $G_2 \wedge G_1$ 正是 $\Gamma$ 中所有公式的一个合取。
+
+再假定 $A$ 形如 $B \supset C$，且演绎以 $\supset\textsc{i}$ 结尾：
+\[
+  \inferl[1]{\supset\textsc{i}}{B \supset C}{
+    \subderiv{\Gamma, \disch{B}{1}}{\delta_1}{C}
+  }
+\]
+从假设 $\Gamma, B$ 出发对 $C$ 的演绎 $\delta_1$ 大小为 $n - 1$，归纳假设适用：在 $\mathbf{K}_1$ 中存在推导给出 $\vdash G_1 \supset C$，其中 $G_1$ 是 $\Gamma \cup \{B\}$ 中所有公式的合取。令 $G_2$ 为合取式 $G \wedge B$，其中 $G$ 仅是 $\Gamma$ 中所有公式的合取。$G_1$ 与 $G_2$ 都是 $\Gamma \cup \{B\}$ 中所有公式的合取，故 $\vdash G_2 \supset G_1$。由 $\supset\textsc{trans}$ 得 $\vdash G_2 \supset C$，即 $\vdash (G \wedge B) \supset C$。由习题~\ref{prob:2.7} E14，
+\[
+  \vdash ((G \wedge B) \supset C) \supset (G \supset (B \supset C))。
+\]
+最后经肯定前件式得 $\vdash G \supset (B \supset C)$，即 $\vdash G \supset A$。
+
+假定 $\delta$ 以 $\forall\textsc{e}$ 结尾：
+\[
+  \infer[\forall\textsc{e}]{A(t)}{\subderiv{\Gamma}{\delta_1}{\forall x\,A(x)}}
+\]
+对 $\delta_1$ 应用归纳假设得 $\vdash G \supset \forall x\,A(x)$。而 $\forall x\,A(x) \supset A(t)$ 是公理 QL1 的实例，由 $\supset\textsc{trans}$ 得 $\vdash G \supset A(t)$，证毕。
+
+假定 $\delta$ 以 $\forall\textsc{i}$ 结尾：
+\[
+  \infer[\forall\textsc{i}]{\forall x\,A(x)}{\subderiv{\Gamma}{\delta_1}{A(a)}}
+\]
+特征变元条件要求 $a$ 不出现在 $\Gamma$ 的任何公式中。由归纳假设，$\vdash G \supset A(a)$。既然 $a$ 不在 $\Gamma$ 中出现，它也不在那些公式的合取式 $G$ 中出现。因此满足 \textsc{qr}$_1$ 的条件，于是可在 $\mathbf{K}_1$ 中推出 $G \supset \forall x\,A(x)$。
+
+我们将其他情形留作习题。
+\end{proof}
+
+\begin{problem}\label{prob:3.25}
+继续完成定理~\ref{thm:3.24} 中不涉及 $\bot$ 的演绎的证明：证明当最后一步推理是 $\wedge\textsc{i}$、$\vee\textsc{i}$、$\vee\textsc{e}$、$\exists\textsc{i}$ 或 $\exists\textsc{e}$ 之一时，$G \supset A$ 在 $\mathbf{K}_1$ 中同样有推导。
+\end{problem}
+
+\begin{problem}\label{prob:3.26}
+处理 $\neg\textsc{i}$、$\neg\textsc{e}$、$\bot_J$ 和 $\bot_K$，完成定理~\ref{thm:3.24} 的证明。像第~\ref{sec:2.10.1}~节那样，假定在处理 $\mathbf{K}_1$ 时将 $\neg A$ 视作 $A \supset \bot$ 的简写。通过证明当演绎以 $\neg\textsc{i}$、$\neg\textsc{e}$、$\bot_J$ 或 $\bot_K$ 结尾时 $G \supset A$ 在 $\mathbf{K}_1$ 中同样有推导，完成归纳步骤的证明。
+\end{problem}
+
+
+\end{document}

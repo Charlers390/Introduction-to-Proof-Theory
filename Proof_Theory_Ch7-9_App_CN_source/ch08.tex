@@ -1,0 +1,822 @@
+\chapter{序数记号与归纳法}
+\label{ch:ch8}
+
+\section{序、良序与归纳法}
+\label{sec:8.1}
+
+回顾定义 2.13 中的强归纳原理（principle of strong induction）：为了证明性质 $P(n)$ 对所有自然数 $n$ 成立，只需证明：
+\begin{enumerate}
+  \item[(a)] $P(0)$ 成立；且
+  \item[(b)] 对任意 $n > 0$，若 $P(m)$ 对所有 $m < n$ 成立，则 $P(n)$ 成立。
+\end{enumerate}
+理解这一原理为何有效的一种方式，是思考如果 $P(n)$ 对某个 $n$ 不成立会发生什么。假设如此：性质 $P$ 满足 (a) 与 (b)，但存在某个 $m_1$ 使得 $P(m_1)$ 不成立。(b) 的逆否命题是：对任意 $n > 0$，若 $P(n)$ 不成立，则存在某个 $m < n$ 使得 $P(m)$ 不成立。由于 $P(m_1)$ 为假，由 (b) 的逆否命题，存在 $m_2 < m_1$ 使得 $P(m_2)$ 为假。当然，(b) 同样适用于 $m_2$：存在更小的 $m_3 < m_2$ 使得 $P(m_3)$ 为假，依此类推。我们由此得到一个序列 $m_1 > m_2 > m_3 > \cdots$，其中每个 $P(m_i)$ 皆为假。由于这些 $m_i$ 都是自然数，该序列最终必须终止，即对某个 $k$ 有 $m_k = 0$ 且 $P(m_k)$ 为假。这样我们就同时得到 $P(0)$ 为真（由 (a)）和 $P(0)$ 为假（因为 $P(m_k)$ 为假且 $m_k = 0$），矛盾！因此不可能存在使 $P(m_1)$ 为假的 $m_1$。
+
+这里的关键在于：这种不断走向越来越小的数的过程最终必然终止——正是这一点保证了自然数上的归纳法能够如期奏效。这启发我们：类似的证明方法不应仅限于自然数，而应适用于任意类型的对象，只要这些对象上的序关系满足“任何不断走向越来越小对象的过程最终都会终止”。换言之，只要一个序关系不包含无穷递降序列，沿着该序关系进行归纳就是可行的。具有这一性质的序关系称为\textbf{良序}（well-ordering）。
+
+同样回顾定义 2.12 中的后继归纳原理（principle of successor induction）：若 $P(0)$ 为真，且只要 $P(n)$ 为真就有 $P(n+1)$ 为真，则 $P(n)$ 对所有 $n$ 为真。稍加思考便知，其前提的第二部分等价于“（对 $n \ge 1$）若 $P(n-1)$ 成立，则 $P(n)$ 成立”。因此它是强归纳原理的一个特例，在证明中总是只用到某一个特定的 $m < n$，即 $m = n - 1$。在自然数上，强归纳与后继归纳等价；但作为一般原理，后继归纳要弱得多——它之所以在自然数上有效，仅仅是因为每个自然数 $n$ 都可以从 $0$ 出发通过反复加 $1$ 到达。存在其他一些良序（下文我们就会遇到），在其上强归纳证明依然是有效原理，但并非序中的每个元素都能“从下方”通过后继运算到达。因此从现在起，我们将专注于强归纳，但考虑自然数以外的集合——它们同样以“每个递降序列必定终止”的方式被排序。
+
+我们先回顾若干基本定义。
+
+\begin{bookdef}{定义}{8.1}
+设 $X$ 是一个集合，$X$ 上的一个\textbf{关系}（relation）$R$ 是由 $X$ 中元素组成的有序对的集合，即 $R \subseteq X \times X = \{\langle x, y\rangle : x, y \in X\}$。我们将 $\langle x, y\rangle \in R$ 简记为 $xRy$。
+\end{bookdef}
+
+\begin{bookdef}{定义}{8.2}
+$X$ 上的关系 $R$ 称为（$X$ 上的）\textbf{严格线序}（strict linear order），当且仅当：
+\begin{enumerate}
+  \item $R$ 是传递的（transitive）：对所有 $x, y, z \in X$，若 $xRy$ 且 $yRz$，则 $xRz$。
+  \item $R$ 是非对称的（asymmetric）：对所有 $x, y \in X$，若 $xRy$，则非 $yRx$。
+  \item $R$ 是全的（total）：对任意 $x, y \in X$，若 $x \neq y$，则或者 $xRy$，或者 $yRx$。
+\end{enumerate}
+\end{bookdef}
+
+按惯例，我们使用符号 $<$ 的各种变体（如 $\olt$）来表示严格线序。用 $x \le y$ 表示“$x < y$ 或 $x = y$”（$\oleq$ 类似）。关系 $\le$ 称为与 $<$ 关联的偏线序（非严格线序）。我们用 $y > x$ 表示 $x < y$，用 $y \ge x$ 表示 $x \le y$。集合 $X$ 连同严格线序 $<$ 一起称为\textbf{有序集}（ordered set），记作 $\langle X, <\rangle$。我们也将“序”（ordering）作为“严格线序”的简称。
+
+序与有序集在数学中非常熟悉，尤其是数集上所谓的自然序“小于”。对我们而言，重要之处在于考虑 (a) 数集以外的有序集，以及 (b) 除“小于”以外的序关系；因此始终明确所指的集合及其配备的序关系十分关键。
+
+在线序中，有一类与归纳法密切相关，即所谓的\textbf{良序}：
+
+\begin{bookdef}{定义}{8.3}
+$X$ 上的\textbf{良序}（well-ordering）$<$ 是 $X$ 上的严格线序，且满足以下性质：$X$ 的每个非空子集 $Y \subseteq X$ 在 $<$ 下都有一个最小元（least element）。
+\end{bookdef}
+
+$Y$ 的最小元是指某个 $y \in Y$，使得对所有 $z \in Y$ 均有 $y \le z$。线序集的最小元是唯一的：若 $y_1$ 与 $y_2$ 对所有 $z \in Y$ 均满足 $y_1 \le z$ 且 $y_2 \le z$，则特别有 $y_1 \le y_2$ 且 $y_2 \le y_1$，即要么 $y_1 = y_2$，要么同时有 $y_1 < y_2$ 与 $y_2 < y_1$；后一种情形因 $<$ 的非对称性被排除，故 $y_1 = y_2$。
+
+下面举例说明如何从这一定义出发证明关于良序的性质：
+
+\begin{bookthm}{命题}{8.4}
+设 $\langle X, <\rangle$ 是良序集。对任意 $x \in X$，只要 $X$ 中存在 $y > x$，就存在唯一的 $x' > x$，使得不存在 $z$ 满足 $x < z < x'$（称 $x'$ 为 $x$ 在 $\langle X, <\rangle$ 中的\textbf{后继}）。
+\end{bookthm}
+
+\begin{proof}
+令 $Y = \{y \in X : y > x\}$，即 $X$ 中所有满足 $x < y$ 的元素 $y$ 组成的集合。因 $<$ 是 $X$ 上的良序，按定义 $Y$ 有最小元 $x'$。我们证明这个 $x'$ 是 $x$ 的唯一后继。
+
+因 $x' \in Y$，故 $x < x'$。因 $x'$ 是 $Y$ 的最小元，不可能存在 $z \in X$ 使得 $x < z < x'$。否则，由 $x < z$ 得 $z \in Y$；由 $x'$ 是 $Y$ 的最小元得 $x' \le z$，即 $x' = z$ 或 $x' < z$。因 $z < x'$，不可能有 $x' = z$，故必有 $x' < z$；但这与 $z < x'$ 以及 $<$ 的非对称性矛盾。因此不存在满足 $x < z < x'$ 的 $z$。
+
+最后证 $x'$ 的唯一性：设 $z \in X$ 满足 $x < z$ 且不存在 $u$ 使 $x < u < z$。由 $x < z$ 知 $z \in Y$，因 $x'$ 是 $Y$ 的最小元，故 $x' \le z$，即 $x' = z$ 或 $x' < z$。不可能有 $x' < z$，否则 $x < x' < z$，与 $z$ 是 $x$ 的后继矛盾。因此 $x' = z$，唯一性得证。
+\end{proof}
+
+\begin{bookthm}{命题}{8.5}
+任何良序都不存在无穷递降序列 $x_1 > x_2 > x_3 > \cdots$。
+\end{bookthm}
+
+\begin{proof}
+设 $X$ 由 $<$ 良序（即 $X$ 的每个非空子集均有最小元），但存在无穷递降序列 $x_1 > x_2 > \cdots$。令 $Y = \{x_i : i \in \mathbb{N} \text{ 且 } i \ge 1\}$，它是 $X$ 的非空子集。然而 $Y$ 不可能有最小元：若 $y \in Y$ 是最小元（即对所有 $z \in Y$，若 $z \neq y$ 则 $y < z$），由于 $Y$ 的元素恰好是该无穷序列的各项，必存在某个 $i$ 使得 $y = x_i$。但由假设 $x_i > x_{i+1}$ 且按 $Y$ 的定义 $x_{i+1} \in Y$，与 $y$ 是 $Y$ 的最小元矛盾。
+\end{proof}
+
+\begin{bookthm}{推论}{8.6}
+若 $\langle X, <\rangle$ 是良序，且 $x_1 \ge x_2 \ge x_3 \ge \cdots$ 是无穷序列，则该序列最终必趋于稳定：存在某个 $k$，使得对所有 $i \ge k$ 均有 $x_k = x_i$。
+\end{bookthm}
+
+\begin{proof}
+若不然，则对每个 $k$ 都存在 $i_k > k$ 使得 $x_k \neq x_{i_k}$。由 $x_k \ge \cdots \ge x_{i_k}$ 及 $\ge$ 的传递性得 $x_k \ge x_{i_k}$；再由 $x_k \neq x_{i_k}$ 推出 $x_k > x_{i_k}$。这就在 $X$ 中产生了一个无穷递降子序列，与前一个命题矛盾。
+\end{proof}
+
+\begin{bookprob}{8.7}
+证明：任何不含无穷递降序列 $x_1 > x_2 > x_3 > \cdots$ 的全序 $\langle X, <\rangle$ 都是良序。（提示：假设存在没有最小元的子集 $Y \subseteq X$，从中构造一个无穷递降序列 $x_1 > x_2 > \cdots$。）
+\end{bookprob}
+
+良序的重要性体现在以下原理中：
+
+\begin{bookthm}{定理}{8.8（沿良序的归纳法）}
+设 $\langle X, <\rangle$ 是良序，$P$ 是关于 $X$ 中元素的性质。如果对每个 $x \in X$ 均有：
+\[
+  \text{若对所有 $y < x$ 有 $P(y)$，则 $P(x)$} \tag{$I(P, x)$}
+\]
+那么对所有 $x \in X$，$P(x)$ 成立。
+\end{bookthm}
+
+\begin{proof}
+假设对所有 $x$ 均有 $I(P, x)$ 成立，但存在某个 $z$ 使 $P(z)$ 为假。于是集合 $\{y : P(y) \text{ 为假}\}$ 非空。因 $<$ 是良序，该集合有最小元 $x_1$，即对所有 $y < x_1$ 均有 $P(y)$ 为真，而 $P(x_1)$ 为假。这与 $I(P, x_1)$ 矛盾。
+\end{proof}
+
+\begin{bookdef}{定义}{8.9}
+两个有序集 $\langle X, <\rangle$ 与 $\langle Y, <'\rangle$ 之间的\textbf{序同构}（order isomorphism）是一个映射 $f : X \to Y$，满足：
+\begin{enumerate}
+  \item $f$ 是全的（total），即对所有 $x \in X$ 有定义；
+  \item $f$ 是单射（injective），即若 $x \neq y$ 则 $f(x) \neq f(y)$；
+  \item $f$ 是到 $Y$ 上的满射（surjective），即对每个 $y \in Y$ 存在 $x \in X$ 使 $f(x) = y$；
+  \item $f$ 是保序的（order-preserving），即 $x < y$ 当且仅当 $f(x) <' f(y)$。
+\end{enumerate}
+\end{bookdef}
+
+若两个序之间存在序同构，我们称它们\textbf{序同构}（order isomorphic），或称它们具有相同的\textbf{序型}（order type）。例如，任意两个有限有序集 $A$ 和 $B$ 序同构当且仅当它们元素个数相同；整数集 $\mathbb{Z}$ 与偶数集 $2\mathbb{Z}$ 配备通常的序是序同构的，因为 $f(x) = 2x$ 是序同构。
+
+关键在于：若两个有序集序同构，则它们要么同为良序，要么皆非良序。
+
+\begin{bookthm}{命题}{8.10}
+若 $\langle X, <\rangle$ 与 $\langle Y, <'\rangle$ 序同构且 $\langle X, <\rangle$ 是良序，则 $\langle Y, <'\rangle$ 也是良序。
+\end{bookthm}
+
+\begin{proof}
+设 $f$ 是两者之间的序同构，且 $\langle X, <\rangle$ 是良序。假设 $\langle Y, <'\rangle$ 不是良序，则存在无穷递降序列 $y_1 >' y_2 >' \cdots$。因 $f$ 是满射，对每个 $i$ 存在 $x_i \in X$ 使 $f(x_i) = y_i$。由 $y_i >' y_{i+1}$ 得 $f(x_i) >' f(x_{i+1})$，再由条款 4 得对所有 $i$ 有 $x_i > x_{i+1}$，从而 $x_1 > x_2 > \cdots$ 是 $X$ 中的无穷递降序列，矛盾。
+\end{proof}
+
+\section{词典序}
+\label{sec:8.2}
+
+在第 3 章中，我们首次使用双重归纳证明了一些证明论结果。在第 4.2 节中我们解释过——如今可以更清楚地看到——双重归纳就是沿着某个特定良序的归纳：有序集是自然数有序对集合 $\mathbb{N}^2 = \{\langle n, m\rangle : n, m \in \mathbb{N}\}$，其上的序 $\olt_{\mathrm{lex}}$ 定义为：
+\[
+  \langle k, \ell\rangle \olt_{\mathrm{lex}} \langle n, m\rangle \iff \text{(a) $k < n$，或 (b) $k = n$ 且 $\ell < m$.}
+\]
+双重归纳证明的归纳步骤是：假设 $P(k, \ell)$ 对所有 $\langle k, \ell\rangle \olt_{\mathrm{lex}} \langle n, m\rangle$ 成立，证明 $P(n, m)$ 成立。我们正是用这种方法在第 4 章证明了自然演绎 $\mathbf{NJ}$ 的正规化定理，并在第 6 章证明了切消定理。回顾第 4.2 节的讨论，你应当能够证明按 $\olt_{\mathrm{lex}}$ 排序的 $\mathbb{N}^2$ 是良序。$\olt_{\mathrm{lex}}$ 称为 $\mathbb{N}^2$ 上的\textbf{词典序}（lexicographical ordering）。
+
+\begin{bookprob}{8.11}
+证明 $\langle \mathbb{N}^2, \olt_{\mathrm{lex}}\rangle$ 是良序。
+\end{bookprob}
+
+\begin{bookprob}{8.12}
+证明集合 $\{i - (1/j) : i, j \in \mathbb{N}, j > 0\}$ 配备通常的自然序与习题 8.11 中的词典序 $\langle \mathbb{N}^2, \olt_{\mathrm{lex}}\rangle$ 序同构。
+\end{bookprob}
+
+序 $\olt_{\mathrm{lex}}$ 之所以称为词典序，是因为它排列数对的方式与词典排列单词的方式完全相同：先比较第一位数字（字母），第一位较小的数对（单词）排在前面；若第一位相同，再比较第二位。当然，这可以推广到任意固定长度的序列集合。更精确地：
+
+\begin{bookdef}{定义}{8.13}
+$\mathbb{N}^k$ 上的\textbf{词典序}定义如下：
+\begin{align*}
+  \langle n_1, \dots, n_k\rangle \olt_{\mathrm{lex}} \langle m_1, \dots, m_k\rangle &\iff \\
+  \text{存在 $j < k$，使得 (a) 对所有 $0 < i \le j$ 有 $n_i = m_i$，且 (b) $n_{j+1} < m_{j+1}$.}
+\end{align*}
+\end{bookdef}
+
+例如，$\langle 1, 2, 3\rangle \olt_{\mathrm{lex}} \langle 2, 1, 3\rangle$，因为取 $j = 0$ 时，(a) 空真成立，且 (b) $n_1 = 1 < 2 = m_1$。类似地，$\langle 1, 2, 3\rangle \olt_{\mathrm{lex}} \langle 1, 2, 5\rangle$，因为取 $j = 2$ 时有 $n_1 = m_1 = 1, n_2 = m_2 = 2$ 且 $n_3 = 3 < 5 = m_3$。另一方面，$\langle 1, 2, 3\rangle \not\olt_{\mathrm{lex}} \langle 1, 2, 3\rangle$，因为对所有使 (a) 成立的 $j < 3$（即 $j = 0, 1, 2$），(b) 均不成立。
+
+$\mathbb{N}^k$ 上的词典序 $\olt_{\mathrm{lex}}$ 是全序，事实上还是良序。
+
+\begin{bookthm}{命题}{8.14}
+$\langle \mathbb{N}^k, \olt_{\mathrm{lex}}\rangle$ 是良序。
+\end{bookthm}
+
+\begin{proof}
+设 $Y \subseteq \mathbb{N}^k$ 是一个非空 $k$-元组集合。令 $n_1$ 为使得存在 $\langle n, m_2, \dots, m_k\rangle \in Y$ 的最小自然数 $n$；则 $Y$ 中不存在首分量小于 $n_1$ 的元组。再令 $n_2$ 为使得存在 $\langle n_1, n, m_3, \dots, m_k\rangle \in Y$ 的最小自然数 $n$；则 $Y$ 中不存在满足 $m_1 < n_1$ 或 $m_1 = n_1$ 且 $m_2 < n_2$ 的元组。依此类推，最后定义 $n_k$ 为使得 $\langle n_1, \dots, n_{k-1}, n\rangle \in Y$ 的最小 $n$。则 $\langle n_1, \dots, n_k\rangle \in Y$ 且它是 $Y$ 在 $\olt_{\mathrm{lex}}$ 下的最小元。
+\end{proof}
+
+另一种证明 $\olt_{\mathrm{lex}}$ 是良序的方法是证明不存在无穷递降的 $k$-元组序列。假设存在：
+\[
+  \langle n_1^1, \dots, n_k^1\rangle \ogt_{\mathrm{lex}} \langle n_1^2, \dots, n_k^2\rangle \ogt_{\mathrm{lex}} \langle n_1^3, \dots, n_k^3\rangle \ogt_{\mathrm{lex}} \cdots
+\]
+（此处上标标示元组在序列中的位置，下标标示元组中的分量，即 $n_j^i$ 是第 $i$ 个 $k$-元组的第 $j$ 个分量；特别注意上标不是幂指数。）考察这些 $k$-元组首分量的序列 $n_1^1, n_1^2, n_1^3, \dots$。由 $\olt_{\mathrm{lex}}$ 的定义，该序列绝不会递增：$n_1^i \ge n_1^{i+1}$ 对所有 $i$ 成立。因此从某个指标 $j_1$ 起，对所有 $i > j_1$ 有 $n_1^{j_1} = n_1^i$：递降 $k$-元组序列的首分量必趋于“稳定”。接着考察从 $j_1$ 起的第二分量序列 $n_2^{j_1}, n_2^{j_1+1}, \dots$，同理必存在 $j_2 > j_1$ 使其趋于稳定。如此继续直至找到 $j_{k-1}$ 使前 $k-1$ 个分量全部稳定，再考察第 $k$ 分量序列 $n_k^{j_{k-1}}, n_k^{j_{k-1}+1}, \dots$，它也必定稳定，从而序列必已终止。
+
+\begin{bookprob}{8.15}
+考虑序列 $\langle n_1^i, n_2^i, n_3^i\rangle$，其中对某个数 $p$ 取 $n_1^1 = n_2^1 = n_3^1 = p$，定义如下：令 $j$ 为满足 $n_j^i = 0$ 的最小指标（若无分量为 $0$，则令 $j = 4$）。然后令
+\[
+  n_\ell^{i+1} = \begin{cases}
+    j - 1, & \text{若 $\ell = j$}, \\
+    n_\ell^i - 1, & \text{若 $\ell = j - 1$}, \\
+    n_\ell^i, & \text{若 $\ell < j - 1$ 或 $\ell > j$}.
+  \end{cases}
+\]
+当下一个三元组与当前三元组相同时序列终止。写出 $p = 2$ 时如此定义的序列，验证它是 $\olt_{\mathrm{lex}}$ 下的递降三元组序列。再对照上述有穷性证明：首分量序列是什么，在哪个指标 $j_1$ 处稳定？从 $j_1$ 起的第二分量序列是什么，在哪个指标 $j_2$ 处稳定？现在将该序列的元素视作集合 $Y \subseteq \mathbb{N}^3$，按命题 8.14 的证明求出 $n_1, n_2, n_3$，检验 $\langle n_1, n_2, n_3\rangle$ 是否确为 $Y$ 的最小元。
+\end{bookprob}
+
+前面说过，词典序类似于词典中单词的排列。词典里的单词当然并不等长，但同样的排序原则也适用于任意长度的单词。我们可以用同样原则为任意（本身已排序的）对象的有限序列集定义序关系。例如，取 $\mathbb{N}^*$ 为自然数有限序列的集合：
+\begin{align*}
+  &\langle 0\rangle, \langle 1\rangle, \langle 2\rangle, \dots \\
+  &\langle 0, 0\rangle, \langle 0, 1\rangle, \langle 1, 0\rangle, \langle 1, 1\rangle, \langle 0, 2\rangle, \dots \\
+  &\langle 0, 0, 0\rangle, \langle 0, 0, 1\rangle, \langle 0, 1, 0\rangle, \langle 0, 1, 1\rangle, \langle 1, 0, 0\rangle, \dots
+\end{align*}
+在自然序 $<$ 基础上定义词典序 $\olt_{\mathrm{lex}}$：设 $s = \langle n_1, \dots, n_k\rangle$，$t = \langle m_1, \dots, m_\ell\rangle$，则 $s \olt_{\mathrm{lex}} t$ 当且仅当：
+\begin{enumerate}
+  \item $k < \ell$ 且 $n_1 = m_1, \dots, n_k = m_k$；或者
+  \item 存在 $j < k$ 使得 $n_1 = m_1, \dots, n_j = m_j$ 且 $n_{j+1} < m_{j+1}$。
+\end{enumerate}
+换言之，$s \olt_{\mathrm{lex}} t$ 当且仅当要么 (a) $s$ 是 $t$ 的真初始子序列，要么 (b) 在 $s$ 与 $t$ 首次不同的位置上，$s$ 的元素小于 $t$ 的对应元素。等价表述为：存在 $j$ 使得对所有 $i \le j$ 有 $n_i = m_i$，且要么 $j = k < \ell$，要么 $n_{j+1} < m_{j+1}$。
+
+例如，$\langle 1, 3, 5\rangle \olt_{\mathrm{lex}} \langle 1, 3, 5, 7, 9\rangle$，而 $\langle 1, 3, 5, 9, 11\rangle \olt_{\mathrm{lex}} \langle 1, 3, 7, 2\rangle$。虽然 $\langle \mathbb{N}^*, \olt_{\mathrm{lex}}\rangle$ 是线序，但它\emph{不是}良序，因为存在无穷递降序列：
+\[
+  \langle 1\rangle \ogt_{\mathrm{lex}} \langle 0, 1\rangle \ogt_{\mathrm{lex}} \langle 0, 0, 1\rangle \ogt_{\mathrm{lex}} \langle 0, 0, 0, 1\rangle \ogt_{\mathrm{lex}} \cdots
+\]
+当然，也可以给 $\mathbb{N}^*$ 配备良序，只是不能用词典序。其中一种是\textbf{短词典序}（short-lex ordering）$\olt_{\mathrm{slex}}$：先按长度比较，长度相等时再按词典序比较，即 $s \olt_{\mathrm{slex}} t$ 当且仅当：
+\begin{enumerate}
+  \item $k < \ell$；或者
+  \item $k = \ell$ 且存在 $j < k$ 使 $n_i = m_i$（$i = 1, \dots, j$）且 $n_{j+1} < m_{j+1}$。
+\end{enumerate}
+
+\begin{bookprob}{8.16}
+证明 $\langle \mathbb{N}^*, \olt_{\mathrm{slex}}\rangle$ 是良序。
+\end{bookprob}
+
+尽管 $\olt_{\mathrm{lex}}$ 不是 $\mathbb{N}^*$ 上的良序，但它在那些\emph{自身元素严格递降}的序列集合上是良序。记 $\mathbb{N}^*_{>}$ 为所有满足 $n_i > n_{i+1}$ 的序列 $\langle n_1, \dots, n_k\rangle \in \mathbb{N}^*$ 的集合（特别注意，上面那个无穷递降序列的元素并不属于 $\mathbb{N}^*_{>}$）。则 $\langle \mathbb{N}^*_{>}, \olt_{\mathrm{lex}}\rangle$ 是良序。证明思路与 $\mathbb{N}^k$ 类似：假设存在无穷递降序列 $s_1 \ogt_{\mathrm{lex}} s_2 \ogt_{\mathrm{lex}} \cdots$，其中 $s_i = \langle n_1^i, \dots, n_{k_i}^i\rangle$。首分量序列 $n_1^1, n_1^2, \dots$ 非递增，故存在最小值 $m_1$ 及首次达到它的位置 $j_1$，使对所有 $i \ge j_1$ 有 $n_1^i = m_1$。此后第二分量序列 $n_2^i$ 非递增，必在某位置 $j_2 > j_1$ 稳定到最小值 $m_2$。由于序列来自 $\mathbb{N}^*_{>}$，必有 $m_1 > m_2$。如此继续得到自然数的无穷递降序列 $m_1 > m_2 > m_3 > \cdots$，矛盾！
+
+注意上述论证除了假定元素集由 $<$ 良序之外未作任何其他假定，因此立即可得推广：
+
+\begin{bookthm}{命题}{8.17}
+设 $\langle X, <\rangle$ 是良序。则 $X$ 中所有 $<$-递降有限序列构成的集合 $X^*_{>}$ 在词典序 $\olt_{\mathrm{lex}}$ 下是良序。
+\end{bookthm}
+
+我们再向前推进一步：不仅 $X^*_{>}$，连 $X$ 中所有\textbf{非递增}（non-increasing）有限序列构成的集合 $X^*_{\ge}$ 在 $\olt_{\mathrm{lex}}$ 下也是良序（只要 $X$ 本身是良序）。一个非递增序列 $\langle x_1, x_2, \dots, x_k\rangle$ 满足 $x_i \ge x_{i+1}$。每个这样的序列都可以看作由若干常序列（constant sequences）组成的序列 $\langle y_1, \dots, y_\ell\rangle$，例如 $\langle 4, 4, 3, 2, 2, 2\rangle$ 可视作 $\langle\langle 4, 4\rangle, \langle 3\rangle, \langle 2, 2, 2\rangle\rangle$。记 $X^*_{=}$ 为所有常序列 $\langle x, \dots, x\rangle$（$x \in X$）的集合。
+
+\begin{bookthm}{命题}{8.18}
+若 $\langle X, <\rangle$ 是良序，则 $\langle X^*_{=}, \olt_{\mathrm{lex}}\rangle$ 是良序。
+\end{bookthm}
+
+\begin{bookprob}{8.19}
+证明命题 8.18。
+\end{bookprob}
+
+\begin{bookthm}{命题}{8.20}
+若 $\langle X, <\rangle$ 是良序，则 $\langle X^*_{\ge}, \olt_{\mathrm{lex}}\rangle$ 是良序。
+\end{bookthm}
+
+\begin{proof}
+$X$ 的非递增序列集 $X^*_{\ge}$ 与 $(X^*_{=})^*_{\ogt_{\mathrm{lex}}}$（$X^*_{=}$ 中按 $\olt_{\mathrm{lex}}$ 严格递降的序列集）序同构。这里 $X^*_{\ge}$ 配备基于 $<$ 的词典序 $\olt_{\mathrm{lex}}$，而 $(X^*_{=})^*_{\ogt_{\mathrm{lex}}}$ 配备基于 $\olt_{\mathrm{lex}}$ 本身的词典序 $\ll$，其中常序列的比较规则为
+\[
+  \underbrace{\langle x, \dots, x\rangle}_{n\text{ 个 }x} \ll \underbrace{\langle y, \dots, y\rangle}_{m\text{ 个 }y} \iff x < y \text{，或 } x = y \text{ 且 } n < m.
+\]
+同构映射为：
+\[
+  f(\langle y_1, \dots, y_{k'}\rangle) = \langle \underbrace{x_1, \dots, x_1}_{y_1}, \dots, \underbrace{x_{k'}, \dots, x_{k'}}_{y_{k'}}\rangle.
+\]
+因 $X^*_{=}$ 由 $\olt_{\mathrm{lex}}$ 良序，由命题 8.17 知 $(X^*_{=})^*_{\ogt_{\mathrm{lex}}}$ 由 $\ll$ 良序；再由命题 8.10 知 $X^*_{\ge}$ 由 $\olt_{\mathrm{lex}}$ 良序。
+\end{proof}
+
+\section{直到 \texorpdfstring{$\varepsilon_0$}{ε₀} 的序数记号}
+\label{sec:8.3}
+
+在根岑的数论一致性证明中，有一个特定的良序集起着核心作用。若读者尚未学过集合论、超穷序数、序数算术及康托尔-巴赫曼范式（Cantor-Bachmann normal form），它的定义乍看之下可能略显晦涩。在这里，我们将不预设这些背景知识而直接定义序数记号。首先，理解序数记号并不需要那些背景；更重要的是，通过在定义中避免诉诸集合论，我们可以消除一个常见误解：根岑的 $\PA$ 一致性证明是沿着一个良序（即下面即将引入的序数记号良序）施归纳进行的，而该良序与小于某个称为 $\varepsilon_0$ 的无穷序数的所有序数所成的良序相同。\footnote{对于大于 $\varepsilon_0$ 的序数也存在序数记号系统。序数记号也常被称为“构造性序数”（constructive ordinals）。}由此很容易产生一种误解，以为根岑的一致性证明在某种程度上依赖于无穷序数 $\varepsilon_0$、超穷序数理论或一般的集合论。其实不然。
+
+稍后我们会讨论相关的超穷序数理论。然而，序数记号本身并不是超穷对象，而是由符号 $\ozero$ 和 $\ow$ 通过符号 $+$ 与上标（“幂”）生成的有限符号串。例如：
+\[
+  \ozero, \qquad \ow^{\ow^{\ozero}}, \qquad \ow^{\ow^{\ozero} + \ow^{\ozero}} + \ow^{\ozero}
+\]
+都是序数记号。并非所有含这些符号与运算的串都是合法的序数记号（例如 $\ow$ 以及 $\ow^{\ozero} + \ow^{\ow^{\ozero}}$ 都不是合法的序数记号）；要界定哪些串合法，必须参照序数记号的序关系。因此我们同时归纳定义序数记号集及其序关系。
+
+我们分阶段构造有序集 $O$：
+\begin{itemize}
+  \item 第 0 阶段（高度为 $0$ 的序数记号）：仅包含 $\ozero$，且规定其上的序为空关系（$\ozero \not\olt \ozero$）。
+  \item 第 1 阶段（高度为 $1$ 的序数记号）：形如 $\ow^{\ozero}, \ow^{\ozero} + \ow^{\ozero}, \ow^{\ozero} + \ow^{\ozero} + \ow^{\ozero}, \dots$，它们都大于 $\ozero$，且较短者小于较长者。
+  \item 第 $k+1$ 阶段（高度为 $k+1$ 的序数记号）：所有形如 $\ow^{\alpha_1} + \cdots + \ow^{\alpha_n}$ 的符号串，其中每个 $\alpha_i$ 高度 $\le k$、按已定义的 $\olt$ 非递增（即 $\alpha_i \ogeq \alpha_{i+1}$），且 $\alpha_1$ 的高度恰为 $k$。
+\end{itemize}
+严格定义如下：
+
+\begin{bookdef}{定义}{8.21（小于 $\varepsilon_0$ 的序数记号）}
+我们归纳定义高度恰为 $k$ 的序数记号集 $O_{=k}$、高度不超过 $k$ 的序数记号集 $O_{\le k}$，以及 $O_{\le k}$ 上的序 $\olt_k$：
+\begin{enumerate}
+  \item \textbf{基础条款}：$\ozero$ 是唯一高度为 $0$ 的序数记号，即 $O_{=0} = O_{\le 0} = \{\ozero\}$，且 $\olt_0 = \emptyset$（$\ozero \not\olt_0 \ozero$）。
+  \item \textbf{归纳条款}：设 $O_{=k}$ 与 $O_{\le k}$ 已定义，则高度为 $k+1$ 的序数记号集 $O_{=k+1}$ 是所有形如
+  \[
+    \ow^{\alpha_1} + \ow^{\alpha_2} + \cdots + \ow^{\alpha_n}
+  \]
+  的表达式之集，满足：(i) $\alpha_1 \in O_{=k}$；(ii) 对 $1 < i \le n$，$\alpha_i \in O_{\le k}$；(iii) 对 $i = 1, \dots, n-1$，$\alpha_i \ogeq_k \alpha_{i+1}$。令 $O_{\le k+1} = O_{\le k} \cup O_{=k+1}$。
+\end{enumerate}
+$O_{\le k+1}$ 上的序 $\olt_{k+1}$ 定义为：$\alpha \olt_{k+1} \beta$ 当且仅当：
+\begin{enumerate}
+  \item[(a)] $\alpha, \beta \in O_{\le k}$ 且 $\alpha \olt_k \beta$；或
+  \item[(b)] $\alpha \in O_{\le k}$ 且 $\beta \in O_{=k+1}$；或
+  \item[(c)] $\alpha, \beta \in O_{=k+1}$ 形如 $\alpha = \ow^{\alpha_1} + \cdots + \ow^{\alpha_n}$ 与 $\beta = \ow^{\beta_1} + \cdots + \ow^{\beta_m}$，存在 $j$ 使对所有 $i \le j$ 有 $\alpha_i = \beta_i$，且要么 $j = n < m$，要么 $j < n$ 且 $\alpha_{j+1} \olt_k \beta_{j+1}$。
+\end{enumerate}
+最后，令 $O = O_{\le 0} \cup O_{\le 1} \cup \cdots$ 且 $\olt = \olt_0 \cup \olt_1 \cup \cdots$，即 $\alpha \olt \beta$ 当且仅当存在某个 $j$ 使 $\alpha \olt_j \beta$。
+\end{bookdef}
+
+我们将 $\ow^{\ozero}$ 简记为 $\oone$。合法序数记号的例子包括：$\ozero, \oone, \oone+\oone, \ow^{\oone+\oone}, \ow^{\oone+\oone}+\oone, \ow^{\ow^{\oone+\oone}+\oone} + \ow^{\oone+\oone} + \oone$。相反，$\ow^{\ozero} + \ozero$ 与 $\ow^{\oone} + \ow^{\oone+\oone}$ 不是合法序数记号（前者中 $\ozero$ 不是 $\ow$ 的幂，后者违反了指数从左到右非递增的要求）。
+
+使用“高度”一词并非偶然：每个非 $\ozero$ 序数记号最左侧叠放的 $\ow$ 符号个数恰好是它的高度。因此序数记号的高度是唯一确定的。
+
+\begin{bookprob}{8.22}
+下列哪些表达式是合法的序数记号？合法序数记号的高度各是多少？请按 $\olt$ 从小到大排列它们：
+\begin{align*}
+  &\ow^{\ow^{\ow^{\ozero}}} && \ow^{\ozero} + \ow^{\ow^{\ozero}} \\
+  &\ow^{\ow^{\ozero}+\ow^{\ozero}} + \ow^{\ow^{\ozero}} + \ow^{\ozero} && \ow^{\ow^{\ozero}+\ow^{\ow^{\ozero}}+\ow^{\ozero}} + \ow^{\ow^{\ozero}} + \ow^{\ozero} \\
+  &\ow^{\ozero} + \ow^{\ozero} && \ow^{\ow^{\ozero}+\ow^{\ozero}+\ow^{\ow^{\ozero}}} + \ow^{\ow^{\ozero}} + \ow^{\ozero}
+\end{align*}
+\end{bookprob}
+
+\begin{bookthm}{命题}{8.23}
+$\ozero$ 是序 $\olt$ 中的最小元，即对所有 $\alpha \in O$（$\alpha \neq \ozero$），均有 $\ozero \olt \alpha$。
+\end{bookthm}
+
+\begin{proof}
+因 $O_{=0} = \{\ozero\}$，若 $\alpha \neq \ozero$，则对某个 $k > 0$ 有 $\alpha \in O_{=k}$，由定义 8.21 条款 (b) 即得 $\ozero \olt \alpha$。
+\end{proof}
+
+\begin{bookthm}{命题}{8.24}
+若 $\beta$ 的高度为 $k$ 且 $\alpha \olt \beta$，则 $\alpha \olt_k \beta$。
+\end{bookthm}
+
+\begin{proof}
+因 $\ozero$ 是唯一高度为 $0$ 的记号，故 $k > 0$ 且 $\beta \neq \ozero$。因 $\alpha \olt \beta$，取满足 $\alpha \olt_{j+1} \beta$ 的最小 $j$（即 $\alpha \not\olt_j \beta$），由 $\olt_{j+1}$ 的定义必有 $\beta \in O_{=j+1}$，故 $k = j+1$。
+\end{proof}
+
+\begin{bookthm}{命题}{8.25}
+设 $\alpha = \ow^{\alpha_1} + \cdots + \ow^{\alpha_n}$ 且 $\beta = \ow^{\beta_1} + \cdots + \ow^{\beta_m}$。则 $\alpha \olt \beta$ 当且仅当存在 $j$ 使得对所有 $i \le j$ 有 $\alpha_i = \beta_i$，且要么 $j = n < m$，要么 $j < n$ 且 $\alpha_{j+1} \olt \beta_{j+1}$。
+\end{bookthm}
+
+\begin{proof}
+先证充分性。若 $\alpha, \beta$ 同属 $O_{=k+1}$，则右侧条件即为条款 (c)，故 $\alpha \olt_{k+1} \beta$。若 $\alpha, \beta$ 高度不同，则 $\alpha_1, \beta_1$ 高度亦不同，故 $\alpha_1 \neq \beta_1$，从而必有 $j = 0$ 且 $\alpha_1 \olt \beta_1$。于是 $\beta_1 \ogt \ozero$（设其高度为 $k+1$），$\beta$ 高度为 $k+2$，而 $\alpha_1$ 高度 $\le k$，$\alpha$ 高度 $\le k+1$，由条款 (b) 得 $\alpha \olt_{k+1} \beta$（即 $\alpha \olt \beta$）。
+
+再证必要性。设 $\alpha \olt \beta$，取使 $\alpha \olt_{k+1} \beta$ 的最小 $k$，则条款 (a) 不适用。若适用条款 (b)，则 $\beta_1 \in O_{=k}$ 而 $\alpha_1 \in O_{\le k-1}$，故 $\alpha_1 \olt_k \beta_1$，取 $j = 0$ 满足条件。若适用条款 (c)，则条件直接成立。
+\end{proof}
+
+\begin{bookthm}{命题}{8.26}
+对任意序数记号 $\alpha$，均有 $\alpha \olt \ow^{\alpha}$。
+\end{bookthm}
+
+\begin{proof}
+若 $\alpha$ 的高度为 $k$，则 $\ow^{\alpha}$ 的高度为 $k+1$，由 $\olt_{k+1}$ 的条款 (b) 即得 $\alpha \olt \ow^{\alpha}$。
+\end{proof}
+
+\section{序数记号上的运算}
+\label{sec:8.4}
+
+\begin{bookdef}{定义}{8.27（自然和）}
+设 $\alpha, \beta$ 为序数记号，它们的\textbf{自然和}（natural sum）$\alpha \nsum \beta$ 定义如下：
+\begin{enumerate}
+  \item 若 $\alpha = \ozero$，则 $\alpha \nsum \beta = \beta$。
+  \item 若 $\beta = \ozero$，则 $\alpha \nsum \beta = \alpha$。
+  \item 否则，写作 $\alpha = \ow^{\alpha_1} + \cdots + \ow^{\alpha_n}$ 与 $\beta = \ow^{\beta_1} + \cdots + \ow^{\beta_m}$。取 $\{1, \dots, n+m\}$ 的一个置换 $\pi$，令
+  \[
+    \gamma_i = \begin{cases}
+      \alpha_{\pi(i)}, & \text{若 $\pi(i) \le n$}, \\
+      \beta_{\pi(i)-n}, & \text{若 $\pi(i) > n$},
+    \end{cases}
+  \]
+  使得对所有 $i < n+m$ 有 $\gamma_i \ogeq \gamma_{i+1}$。\footnote{集合 $X$ 的一个置换是 $X$ 到自身的双射。为保证总能把 $\alpha_i$ 与 $\beta_j$ 合并排序为非递增序列，需要 $\olt$ 是线序（即下文命题 8.43）。}则定义
+  \[
+    \alpha \nsum \beta = \ow^{\gamma_1} + \cdots + \ow^{\gamma_{n+m}}.
+  \]
+\end{enumerate}
+\end{bookdef}
+
+通俗地说，$\gamma_i$ 就是把 $\alpha_i$ 和 $\beta_i$ 合在一起按非递增顺序重新排列。尽管满足条件的置换 $\pi$ 可能不唯一，但所得的序数记号是唯一的。例如，若 $\alpha = \ow^{\ow^{\ozero}+\ow^{\ozero}} + \ow^{\ow^{\ozero}+\ow^{\ozero}} + \ow^{\ozero}$ 且 $\beta = \ow^{\ow^{\ozero}+\ow^{\ozero}} + \ow^{\ow^{\ozero}} + \ow^{\ozero}$（或如书中所举 $\alpha = \ow^{\ow^{\ozero}+\ow^{\ozero}} + \ow^{\ow^{\ozero}+\ow^{\ozero}} + \ow^{\ow^{\ozero}} + \ow^{\ozero} + \ow^{\ozero}$），将相同的指数合并可以更简洁地表示。
+
+\begin{bookdef}{定义}{8.28}
+设 $\gamma_1 \ogt \cdots \ogt \gamma_k$ 是互不相同的序数记号，$c_1, \dots, c_k \ge 0$。则
+\[
+  \ow^{\gamma_1} \cdot c_1 + \cdots + \ow^{\gamma_k} \cdot c_k
+\]
+在至少有一个 $c_i > 0$ 时简记
+\[
+  \underbrace{\ow^{\gamma_1} + \cdots + \ow^{\gamma_1}}_{c_1\text{ 份}} + \cdots + \underbrace{\ow^{\gamma_k} + \cdots + \ow^{\gamma_k}}_{c_k\text{ 份}},
+\]
+否则简记 $\ozero$。\footnote{需牢记这种写法只是简写，但它非常有用，能让我们把两个序数记号“对齐”并逐项比较。}
+\end{bookdef}
+
+借助这种简写，若取 $\{\gamma_1, \dots, \gamma_k\} = \{\alpha_1, \dots, \alpha_n, \beta_1, \dots, \beta_m\}$ 且 $\gamma_1 \ogt \cdots \ogt \gamma_k$，将 $\alpha, \beta$ 写成
+\[
+  \alpha = \ow^{\gamma_1} \cdot a_1 + \cdots + \ow^{\gamma_k} \cdot a_k, \qquad
+  \beta = \ow^{\gamma_1} \cdot b_1 + \cdots + \ow^{\gamma_k} \cdot b_k
+\]
+（缺失项系数取 $0$），立即可得：
+
+\begin{bookthm}{命题}{8.29}
+若 $\gamma_1 \ogt \cdots \ogt \gamma_k$，且 $\alpha = \ow^{\gamma_1} \cdot a_1 + \cdots + \ow^{\gamma_k} \cdot a_k$，$\beta = \ow^{\gamma_1} \cdot b_1 + \cdots + \ow^{\gamma_k} \cdot b_k$，则
+\[
+  \alpha \nsum \beta = \ow^{\gamma_1} \cdot c_1 + \cdots + \ow^{\gamma_k} \cdot c_k, \qquad c_i = a_i + b_i.
+\]
+\end{bookthm}
+
+\begin{bookthm}{命题}{8.30}
+对任意 $\alpha, \beta$，$\alpha \nsum \beta = \beta \nsum \alpha$。
+\end{bookthm}
+
+\begin{proof}
+由 $a_i + b_i = b_i + a_i$ 及命题 8.29 即得。
+\end{proof}
+
+\begin{bookthm}{命题}{8.31}
+设 $\alpha = \ow^{\gamma_1} \cdot a_1 + \cdots + \ow^{\gamma_k} \cdot a_k$ 且 $\beta = \ow^{\gamma_1} \cdot b_1 + \cdots + \ow^{\gamma_k} \cdot b_k$。若对使 $a_\ell \neq b_\ell$ 的最小 $\ell$ 有 $a_\ell < b_\ell$，则 $\alpha \olt \beta$。
+\end{bookthm}
+
+\begin{proof}
+由 $a_\ell < b_\ell$ 知 $\beta \neq \ozero$。若所有 $a_i = 0$，则 $\alpha = \ozero \olt \beta$。否则令 $j$ 为满足 $a_j > 0$ 的最小指标。若 $\gamma_j$ 的高度小于 $\gamma_1$ 的高度，则 $\alpha$ 的高度小于 $\beta$ 的高度，故 $\alpha \olt \beta$；若 $\gamma_j$ 与 $\gamma_1$ 高度相同，则 $\alpha$ 与 $\beta$ 同高度，按词典序比较并在第 $\ell$ 处 $a_\ell < b_\ell$，故 $\alpha \olt \beta$。
+\end{proof}
+
+\begin{bookprob}{8.32}
+证明：$\ow^\mu \nsum \ow^\nu$ 当 $\mu \ogeq \nu$ 时等于 $\ow^\mu + \ow^\nu$，否则等于 $\ow^\nu + \ow^\mu$。
+\end{bookprob}
+
+\begin{bookthm}{命题}{8.33}
+对任意 $\alpha, \beta$，$\alpha \oleq \alpha \nsum \beta$；具体地，若 $\beta = \ozero$ 则 $\alpha = \alpha \nsum \beta$，否则 $\alpha \olt \alpha \nsum \beta$。
+\end{bookthm}
+
+\begin{proof}
+对齐写法下，对所有 $j \le k$ 有 $a_j \le a_j + b_j$。若全等则 $\beta = \ozero$；否则在最小不等处有 $a_j < a_j + b_j$，由命题 8.31 得 $\alpha \olt \alpha \nsum \beta$。
+\end{proof}
+
+\begin{bookthm}{命题}{8.34}
+若 $\alpha \oleq \delta$ 且 $\beta \oleq \eta$，则 $\alpha \nsum \beta \oleq \delta \nsum \eta$。
+\end{bookthm}
+
+\begin{bookprob}{8.35}
+证明命题 8.34。将四个序数记号 $\alpha, \beta, \delta, \eta$ 对齐写为 $\ow^{\gamma_i}$ 的倍数和并利用命题 8.31。
+\end{bookprob}
+
+\begin{bookthm}{命题}{8.36}
+若 $\beta \olt \delta$，则 $\alpha \nsum \beta \olt \alpha \nsum \delta$（从而由交换律亦有 $\beta \nsum \alpha \olt \delta \nsum \alpha$）。
+\end{bookthm}
+
+\begin{proof}
+对齐写出 $\alpha, \beta, \delta$，设 $j$ 是使 $b_j \neq d_j$ 的最小指标，则 $b_j < d_j$ 且对所有 $i < j$ 有 $b_i = d_i$。于是 $j$ 也是使 $a_j + b_j \neq a_j + d_j$ 的最小指标，且 $a_j + b_j < a_j + d_j$，由命题 8.31 得 $\alpha \nsum \beta \olt \alpha \nsum \delta$。
+\end{proof}
+
+\begin{bookthm}{推论}{8.37}
+对所有 $\alpha$，均有 $\alpha \olt \alpha \nsum \oone$。
+\end{bookthm}
+
+\begin{proof}
+在命题 8.36 中取 $\beta = \ozero, \delta = \oone$ 即得。
+\end{proof}
+
+\begin{bookthm}{命题}{8.38}
+若 $\alpha = \ow^{\alpha_1} + \cdots + \ow^{\alpha_n}$，则 $\alpha \olt \ow^{\alpha_1 \nsum \oone}$。
+\end{bookthm}
+
+\begin{proof}
+若 $\alpha_1 = \ozero$，则 $\alpha$ 高度为 $1$，而 $\ow^{\alpha_1 \nsum \oone} = \ow^{\oone} = \ow^{\ow^{\ozero}}$ 高度为 $2$，故 $\alpha \olt \ow^{\alpha_1 \nsum \oone}$。若 $\alpha_1 \neq \ozero$，则 $\alpha_1$ 与 $\alpha_1 \nsum \oone$ 同高度，从而 $\alpha$ 与 $\ow^{\alpha_1 \nsum \oone}$ 同高度；由推论 8.37 知 $\alpha_1 \olt \alpha_1 \nsum \oone$，故 $\alpha \olt \ow^{\alpha_1 \nsum \oone}$。
+\end{proof}
+
+\begin{bookdef}{定义}{8.39}
+对序数记号 $\alpha$，归纳定义函数 $\omega_n(\alpha)$：
+\[
+  \omega_0(\alpha) = \alpha, \qquad \omega_{n+1}(\alpha) = \ow^{\omega_n(\alpha)}.
+\]
+换言之，$\omega_n(\alpha) = \ow^{\ow^{\cdot^{\cdot^{\ow^\alpha}}}}$ 是由 $n$ 层 $\ow$ 构成的幂塔，最顶层的指数为 $\alpha$。
+\end{bookdef}
+
+\begin{bookthm}{命题}{8.40}
+对所有 $n$ 与 $\alpha$，$\alpha \oleq \omega_n(\alpha)$。
+\end{bookthm}
+
+\begin{proof}
+对 $n$ 施归纳：$n = 0$ 时 $\omega_0(\alpha) = \alpha$；归纳步骤由命题 8.26 得 $\omega_n(\alpha) \olt \ow^{\omega_n(\alpha)} = \omega_{n+1}(\alpha)$，由传递性即得。
+\end{proof}
+
+\begin{bookthm}{命题}{8.41}
+若 $\alpha \olt \beta$，则对所有 $n$ 有 $\omega_n(\alpha) \olt \omega_n(\beta)$。
+\end{bookthm}
+
+\begin{bookprob}{8.42}
+对 $n$ 施归纳证明命题 8.41。
+\end{bookprob}
+
+\section{序数记号是良序的}
+\label{sec:8.5}
+
+我们在定义 8.21 中引入了关系 $\olt$ 并一直称它为序，但严格来说尚未证明它具备严格线序和良序的全部性质。下面补全这些证明。
+
+\begin{bookthm}{命题}{8.43}
+关系 $\olt$ 是严格线序。
+\end{bookthm}
+
+\begin{proof}
+1. \textbf{传递性}：设 $\alpha \olt \beta$ 且 $\beta \olt \delta$。若 $\alpha = \ozero$，则 $\beta, \delta$ 高度均 $> 0$，故 $\alpha \olt \delta$。否则将三者对齐写为 $\ow^{\gamma_i}$ 的倍数和（系数分别记作 $a_i, b_i, d_i$）。设 $j$ 是使 $a_j \neq b_j$ 的最小指标（有 $a_j < b_j$），$\ell$ 是使 $b_\ell \neq d_\ell$ 的最小指标（有 $b_\ell < d_\ell$）。若 $j < \ell$，则对 $i < j$ 有 $a_i = b_i = d_i$ 且 $a_j < b_j = d_j$；若 $\ell \le j$，则对 $i < \ell$ 有 $a_i = b_i = d_i$ 且 $a_\ell \le b_\ell < d_\ell$。两种情形皆得 $\alpha \olt \delta$。
+
+2. \textbf{非对称性}：由传递性，只需证对所有 $\alpha$ 有 $\alpha \not\olt \alpha$。若 $\alpha \olt \alpha$，由命题 8.24 得 $\alpha \olt_k \alpha$（$k$ 为 $\alpha$ 的高度）。但高度、长度及各位置指数皆唯一确定，故定义 8.21 的条款 (b) 与 (c) 均不适用，矛盾。
+
+3. \textbf{全性}：留作习题。
+\end{proof}
+
+\begin{bookprob}{8.44}
+证明 $\olt$ 是全的，即若 $\alpha \neq \beta$，则或者 $\alpha \olt \beta$，或者 $\beta \olt \alpha$。
+\end{bookprob}
+
+现在利用第 8.2 节关于词典序的结果，证明 $\langle O, \olt\rangle$ 是良序。构造高度为 $k+1$ 的序数记号，实质上就是从 $O_{\le k}$ 中取非递增有限序列并按词典序排列（只是把 $\langle \alpha_1, \dots, \alpha_n\rangle$ 写作 $\ow^{\alpha_1} + \cdots + \ow^{\alpha_n}$）。
+
+\begin{bookthm}{命题}{8.45}
+对每个 $k$，$\langle O_{\le k}, \olt_k\rangle$ 都是良序。
+\end{bookthm}
+
+\begin{proof}
+对 $k$ 施归纳。$O_{\le 0} = \{\ozero\}$ 显然良序。设 $\langle O_{\le k}, \olt_k\rangle$ 良序，则 $\langle O_{\le k+1}, \olt_{k+1}\rangle$ 与 $O_{\le k}$ 上非递增有限序列集配备基于 $\olt_k$ 的词典序序同构。由命题 8.20，后者是良序，故 $\langle O_{\le k+1}, \olt_{k+1}\rangle$ 亦为良序。
+\end{proof}
+
+\begin{bookthm}{推论}{8.46}
+$\langle O, \olt\rangle$ 是良序。
+\end{bookthm}
+
+\begin{proof}
+设 $\alpha_1 \ogt \alpha_2 \ogt \cdots$ 是序数记号的递降序列。设 $\alpha_1$ 的高度为 $k$，则每个 $\alpha_i$ 的高度皆 $\le k$，故该序列也是 $\langle O_{\le k}, \olt_k\rangle$ 中的递降序列，由命题 8.45 知其必有限。
+\end{proof}
+
+至此可以更清楚地看到：序数记号本身并非超穷集合，它们本质上只是按词典序排列的“符号序列的序列的……序列”。例如，高度为 $1$ 的记号 $\ow^{\ozero} + \cdots + \ow^{\ozero}$（$\ell$ 个）对应于序列 $\langle 0, \dots, 0\rangle$，而 $\ow^{\ow^{\ozero}+\ow^{\ozero}} + \ow^{\ozero}$ 可以直接视作嵌套序列 $\langle\langle 0, 0\rangle, 0\rangle$。它们构成良序这一事实不需要超穷序数理论，仅需第 8.2 节中关于序列词典序的初等事实。
+
+\begin{bookprob}{8.47}
+将习题 8.22 中的各个表达式写作由 $0$ 构成的嵌套序列，找出哪些序列不对应合法序数记号，并指明它们在何处违反了非递增要求。
+\end{bookprob}
+
+\section{序数的集合论定义}
+\label{sec:8.6}
+
+我们上面引入的表达式之所以称为“序数记号”，是因为它们与集合论中称为\textbf{序数}（ordinals）的一类特殊集合有着密切联系。序数是自然数向超穷领域的推广。正如有限集的大小（基数）可以用特定标准集来度量一样，我们可以为任意良序集的\textbf{序型}（order type）挑选标准代表——每一个良序集都与唯一的序数序同构。\footnote{此处依赖集合论中的选择公理（Axiom of Choice）。}我们的序数记号可以看作小于 $\varepsilon_0$ 的序数的名字，而 $\varepsilon_0$ 正是第一个无法用这套记号命名的序数。
+
+在集合论中，采用冯·诺依曼（von Neumann）的序数定义：\footnote{关于集合论记号与定义请参阅附录 B。注意，不存在“所有序数的集合”，这就是布拉利-福尔蒂悖论（Burali-Forti Paradox）：若存在所有序数之集 $\Omega$，则 $\Omega$ 本身将是传递集且被 $\in$ 良序，故 $\Omega$ 也是序数，从而 $\Omega \in \Omega$，与集合论中任何集合都不是自身元素矛盾。}
+
+\begin{bookdef}{定义}{8.48}
+集合 $\alpha$ 是一个\textbf{序数}（ordinal），当且仅当：
+\begin{enumerate}
+  \item $\alpha$ 是\textbf{传递的}（transitive），即对所有 $\beta \in \alpha$ 均有 $\beta \subseteq \alpha$；且
+  \item $\langle \alpha, \in\rangle$ 是良序。
+\end{enumerate}
+\end{bookdef}
+
+若 $\alpha$ 是序数，则它的所有元素也都是序数。最初的几个有限序数如下：
+\begin{align*}
+  0 &= \emptyset \\
+  1 &= \{0\} = \{\emptyset\} \\
+  2 &= \{0, 1\} = \{\emptyset, \{\emptyset\}\} \\
+  3 &= \{0, 1, 2\} = \{\emptyset, \{\emptyset\}, \{\emptyset, \{\emptyset\}\}\} \\
+  4 &= \{0, 1, 2, 3\}
+\end{align*}
+并非所有传递集都是序数，例如 $\{0, 1, 2, \dots, \{0, 2, 4, 6, \dots\}\}$ 是传递的，但 $\in$ 在其上不满足传递性（$1 \in 2$ 且 $2 \in \{0, 2, 4, \dots\}$，但 $1 \notin \{0, 2, 4, \dots\}$），故非良序。
+
+\begin{bookprob}{8.49}
+验证 $3$ 是一个序数。
+\end{bookprob}
+
+我们对序数按属于关系 $\in$ 排序，将 $\alpha \in \beta$ 记为 $\alpha < \beta$。每个序数都恰好等于排在它前面的所有序数构成的集合：
+
+\begin{bookthm}{命题}{8.50}
+若 $\alpha$ 是序数，则 $\alpha = \{\beta : \beta \text{ 是序数且 } \beta < \alpha\}$。
+\end{bookthm}
+
+\begin{bookprob}{8.51}
+证明对序数 $\alpha, \beta$，$\alpha \in \beta$ 当且仅当 $\alpha \subsetneq \beta$。
+\end{bookprob}
+
+\begin{bookprob}{8.52}
+证明对任意两个序数 $\alpha, \beta$，$\alpha \cap \beta$ 也是序数。
+\end{bookprob}
+
+\begin{bookprob}{8.53}
+证明对任意两个序数 $\alpha, \beta$，三者必居其一：$\alpha \in \beta$，$\alpha = \beta$，或 $\beta \in \alpha$。
+\end{bookprob}
+
+\begin{bookprob}{8.54}
+证明若两个序数 $\alpha$ 与 $\beta$ 序同构，则 $\alpha = \beta$。
+\end{bookprob}
+
+\begin{bookdef}{定义}{8.55（后继序数）}
+若 $\alpha$ 是序数，则其后继定义为 $S(\alpha) = \alpha \cup \{\alpha\}$。
+\end{bookdef}
+
+\begin{bookthm}{命题}{8.56}
+若 $\alpha$ 是序数，则 $\alpha < S(\alpha)$，且不存在序数 $\beta$ 使得 $\alpha < \beta < S(\alpha)$。
+\end{bookthm}
+
+\begin{proof}
+显然 $\alpha \in \alpha \cup \{\alpha\}$。若 $\alpha < \beta$，则 $\alpha \in \beta$ 且由习题 8.51 有 $\alpha \subsetneq \beta$，故 $\alpha \cup \{\alpha\} \subseteq \beta$，即 $S(\alpha) \le \beta$。
+\end{proof}
+
+所有有限序数构成的集合 $\omega = \{0, 1, 2, 3, \dots\}$ 本身是一个无穷序数。更一般地：
+
+\begin{bookthm}{命题}{8.57}
+若 $\langle \alpha_i : i = 1, 2, \dots\rangle$ 是递增序数序列（即 $\alpha_i < \alpha_{i+1}$），则并集
+\[
+  \bigcup_i \alpha_i = \{x : \text{存在 $i$ 使 } x \in \alpha_i\}
+\]
+是一个序数，并且是大于所有 $\alpha_i$ 的最小序数。\footnote{集合论公理保证了该集合的存在性。}
+\end{bookthm}
+
+\begin{proof}
+$\bigcup_i \alpha_i$ 的每个元素都是序数，且它是向下封闭的（若 $\beta < \alpha \in \alpha_i$，则 $\beta \in \alpha_i \subseteq \bigcup_i \alpha_i$），故它是传递集且为序数。显然对每个 $i$ 有 $\alpha_i \in \alpha_{i+1} \subseteq \bigcup_i \alpha_i$；若 $\beta$ 是满足对所有 $i$ 有 $\alpha_i \in \beta$ 的序数，由 $\beta$ 的传递性得 $\alpha_i \subseteq \beta$，故 $\bigcup_i \alpha_i \subseteq \beta$。
+\end{proof}
+
+序数 $\bigcup_i \alpha_i$ 称为序列 $\alpha_i$ 的\textbf{极限}（limit）或\textbf{上确界}（supremum）。凡是某个序数的后继的序数称为\textbf{后继序数}（successor ordinal）；除 $0$ 以外不是后继序数的序数称为\textbf{极限序数}（limit ordinal）。
+
+\section{自下而上构造 \texorpdfstring{$\varepsilon_0$}{ε₀}}
+\label{sec:8.7}
+
+我们可以通过交替施加后继运算与取递增序列的极限（并集），不断生成更大的序数：
+\begin{itemize}
+  \item $\omega < \omega + 1 < (\omega + 1) + 1 < \cdots$ 的极限是 $\omega + \omega$；
+  \item $(\omega + \omega) < (\omega + \omega) + 1 < \cdots$ 的极限是 $\omega + \omega + \omega$；
+  \item $\omega < \omega + \omega < \omega + \omega + \omega < \cdots$ 的极限是 $\omega \cdot \omega = \omega^2$；
+  \item 类似地可得 $\omega^2 + \omega, \omega^2 + \omega^2, \omega^3, \omega^4, \dots$，其极限为 $\omega^\omega$；
+  \item 从 $\omega^\omega$ 出发重复整个过程，依次得到 $\omega^\omega + \omega^\omega, \omega^\omega + \omega^\omega + \omega^\omega, \dots$，其极限为 $\omega^{\omega+1}$。这给出了一个从 $\omega^\alpha$ 到 $\omega^{\alpha+1}$ 的“指数后继”过程。
+  \item 用这种“指数后继”替代最初的 $+1$，便构造出：
+  \[
+    \omega^\omega < \omega^{\omega+1} < \omega^{(\omega+1)+1} < \cdots < \omega^{\omega+\omega} < \cdots < \omega^{\omega^2} < \omega^{\omega^3} < \cdots < \omega^{\omega^\omega}.
+  \]
+  \item 不断迭代这一过程得到递增序列 $\omega < \omega^\omega < \omega^{\omega^\omega} < \cdots$，其并集正是 $\varepsilon_0$。
+\end{itemize}
+
+\section{序数算术}
+\label{sec:8.8}
+
+上一节中为新序数取的名字极具启发性：我们确实可以严格定义序数的加法、乘法和幂运算。为此需要以下重要事实（此处不加证明直接引述）：
+
+\begin{bookthm}{定理}{8.58}
+任何良序集 $\langle X, <\rangle$ 都与唯一的序数序同构。
+\end{bookthm}
+
+\begin{bookdef}{定义}{8.59}
+设 $\alpha, \beta$ 为序数，则 $\alpha + \beta$ 是与集合 $\{\langle 0, \alpha'\rangle : \alpha' < \alpha\} \cup \{\langle 1, \beta'\rangle : \beta' < \beta\}$（配备序 $\langle i, \gamma\rangle < \langle j, \gamma'\rangle \iff i < j$ 或 $i = j$ 且 $\gamma < \gamma'$）序同构的序数。
+\end{bookdef}
+
+\begin{bookprob}{8.60}
+证明 $\alpha$ 与 $1 = \{\emptyset\}$ 的序数和恰好是后继 $S(\alpha) = \alpha \cup \{\alpha\}$。换言之，可以用 $\alpha + 1$ 作为 $\alpha$ 的后继的替代记号。
+\end{bookprob}
+
+直观上，$\alpha + \beta$ 的良序就是将 $<\alpha$ 的序数排在前面，“紧接着”排上 $<\beta$ 的序数。因此序数加法不满足交换律。例如，$2 + \omega$ 是有限良序 $2$ 后接无穷良序 $\omega$，即：
+\begin{center}
+  \includegraphics[height=0.55cm]{figures/fig_8_stick_2pw.png}
+\end{center}
+这显然与良序 $\omega$ 同构：
+\begin{center}
+  \includegraphics[height=0.58cm]{figures/fig_8_stick_w.png}
+\end{center}
+相比之下，$\omega + 2$ 则是：
+\begin{center}
+  \includegraphics[height=0.58cm]{figures/fig_8_stick_wp2.png}
+\end{center}
+它不与 $\omega$ 同构，而与 $(\omega + 1) + 1$ 同构。
+
+\begin{bookdef}{定义}{8.61}
+设 $\alpha, \beta$ 为序数，则 $\alpha \cdot \beta$ 是与集合 $\alpha \times \beta = \{\langle \alpha_1, \beta_1\rangle : \alpha_1 < \alpha \text{ 且 } \beta_1 < \beta\}$（配备序 $\langle \alpha_1, \beta_1\rangle < \langle \alpha_1', \beta_1'\rangle \iff \beta_1 < \beta_1'$ 或 $\beta_1 = \beta_1'$ 且 $\alpha_1 < \alpha_1'$）序同构的序数。
+\end{bookdef}
+
+$\alpha \times \beta$ 上的这一良序本质上是把良序 $\beta$ 中的每个点替换为一份 $\alpha$ 的拷贝。乘法同样不可交换：例如 $2 \cdot \omega$ 是 $\omega$ 份 $2$ 依次排列，即：
+\begin{center}
+  \includegraphics[height=0.55cm]{figures/fig_8_stick_2tw.png}
+\end{center}
+它等于 $\omega$；而 $\omega \cdot 2$ 则是两份 $\omega$ 前后相接，即：
+\begin{center}
+  \includegraphics[height=0.58cm]{figures/fig_8_stick_wt2.png}
+\end{center}
+正如所料，$\omega \cdot 2$ 是 $\omega < \omega + 1 < \omega + 2 < \cdots$ 的极限，$\omega \cdot \omega$ 是 $\omega < \omega \cdot 2 < \omega \cdot 3 < \cdots$ 的极限。
+
+有了乘法后，可通过迭代定义有限幂 $\omega^2 = \omega \cdot \omega, \omega^3 = \omega^2 \cdot \omega$ 等。一般地，序数幂运算定义如下：
+
+\begin{bookdef}{定义}{8.62}
+设 $\alpha, \beta$ 为序数，则 $\alpha^\beta$ 是与集合
+\[
+  \{f : \beta \to \alpha \mid \text{仅有有限个 $\gamma < \beta$ 满足 $f(\gamma) > 0$}\}
+\]
+（配备序 $f < f' \iff$ 存在 $\gamma$ 使 $f(\gamma) < f'(\gamma)$ 且对所有 $\nu > \gamma$ 有 $f(\nu) = f'(\nu)$）序同构的序数。
+\end{bookdef}
+
+序列 $\omega, \omega^\omega, \omega^{\omega^\omega}, \dots$ 的极限正是 $\varepsilon_0$。它满足 $\varepsilon_0 = \omega^{\varepsilon_0}$，且显然是满足此等式的最小序数。为了说明前文引入的小于 $\varepsilon_0$ 的序数记号名副其实，我们借助以下基本定理（此处不证）：
+
+\begin{bookthm}{定理}{8.63（康托尔范式，Cantor normal form）}
+对每个序数 $\alpha$，存在唯一的序数序列 $\beta_1 \ge \beta_2 \ge \cdots \ge \beta_n$ 使得
+\[
+  \alpha = \omega^{\beta_1} + \omega^{\beta_2} + \cdots + \omega^{\beta_n}.
+\]
+\end{bookthm}
+
+若 $\alpha < \varepsilon_0$，则每个 $\beta_i < \alpha$。递归地把各指数也写成康托尔范式，直到出现 $0$ 为止，便与我们的序数记号系统一一对应：
+
+\begin{bookdef}{定义}{8.64}
+对序数 $\alpha < \varepsilon_0$，其\textbf{序数记号} $o(\alpha)$ 定义为：
+\[
+  o(\alpha) = \begin{cases}
+    \ozero, & \text{若 $\alpha = 0$}, \\
+    \ow^{o(\beta_1)} + \cdots + \ow^{o(\beta_n)}, & \text{若 $\alpha$ 的康托尔范式为 $\omega^{\beta_1} + \cdots + \omega^{\beta_n}$}.
+  \end{cases}
+\]
+\end{bookdef}
+
+序数记号上的序 $\olt$ 与对应序数的序 $<$ 完全一致，即 $\alpha < \alpha'$ 当且仅当 $o(\alpha) \olt o(\alpha')$。
+
+\section{树与古德斯坦序列}
+\label{sec:8.9}
+
+至此我们已有两个序型为 $\varepsilon_0$ 的良序例子：按 $<$ 排序的小于 $\varepsilon_0$ 的序数，以及按 $\olt$ 排序的小于 $\varepsilon_0$ 的序数记号。另一个有用且直观的序型为 $\varepsilon_0$ 的良序例子是\textbf{有限的有限分支树}（finite, finitely branching trees）。
+
+\begin{bookdef}{定义}{8.65}
+有限、有限分支树的集合 $\Tset$ 归纳定义如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：由单个节点构成的树是一棵树（高度为 $1$）。
+  \item \textbf{归纳条款}：若 $T_1, \dots, T_n$ 是树，则下图所示的结构是一棵高度为 $k+1$ 的树（其中 $k$ 是 $T_1, \dots, T_n$ 高度的最大值）：
+  \begin{center}
+    \includegraphics[width=0.36\textwidth]{figures/fig_8_tree_inductive.png}
+  \end{center}
+  \item \textbf{极值条款}：除此之外没有任何其他对象是树。
+\end{enumerate}
+\end{bookdef}
+
+画树时，各子树 $T_1, \dots, T_n$ 连接到节点的左右顺序无关紧要，即下图中的两棵树是同一棵树：
+\begin{center}
+  \includegraphics[width=0.58\textwidth]{figures/fig_8_tree_iso.png}
+\end{center}
+最底部的节点称为\textbf{根}（root），最顶部的节点称为\textbf{叶}（leaves）。若一个节点与上方另一个节点相连，则称后者是前者的\textbf{子代}（descendant），前者是后者的\textbf{父节点}（parent）。由于树是归纳构造的，我们也可以按高度归纳定义树上的序 $<$：
+
+\begin{bookdef}{定义}{8.66}
+\begin{enumerate}
+  \item \textbf{基础条款}：高度为 $1$ 的树（仅含根节点）只等于自身，且小于所有高度 $> 1$ 的树。
+  \item \textbf{归纳条款}：设 $T, T'$ 为高度 $> 1$ 的树，$h$ 为它们高度的最大值。设高度 $< h$ 的树上已定义 $\le$。将 $T$ 与 $T'$ 写为：
+  \begin{center}
+    \includegraphics[width=0.82\textwidth]{figures/fig_8_tree_comp.png}
+  \end{center}
+  其中每个 $T_i, T_i'$ 高度 $< h$，且 $T_i \ge T_{i+1}$、$T_i' \ge T_{i+1}'$（即按非递增顺序排列挂在根上的子树，正如序数记号中的指数一样）。
+  \begin{itemize}
+    \item $T = T'$ 当且仅当 $n = n'$ 且对所有 $i = 1, \dots, n$ 有 $T_i = T_i'$。
+    \item $T < T'$ 当且仅当：(a) $n < n'$ 且对所有 $i \le n$ 有 $T_i = T_i'$；或 (b) 存在 $k$ 使对所有 $i < k$ 有 $T_i = T_i'$ 且 $T_k < T_k'$。
+  \end{itemize}
+  \item \textbf{极值条款}：除条款 1 与 2 所规定者外，再无其他树满足 $T < T'$。
+\end{enumerate}
+\end{bookdef}
+
+\begin{bookprob}{8.67}
+验证 $\langle \Tset, <\rangle$ 确实是一个严格线序（见定义 8.2）。
+\end{bookprob}
+
+\begin{bookprob}{8.68}
+证明 $\langle \Tset, <\rangle$ 与 $\varepsilon_0$ 序同构。
+\end{bookprob}
+
+直到 $\varepsilon_0$ 的归纳法可以用来证明许多引人入胜的数学结论。其中两个相对容易描述的著名例子是\textbf{九头蛇游戏}（Hydra game）的终止性与\textbf{古德斯坦定理}（Goodstein's theorem）。
+
+把一棵树想象成一只多头怪兽，树的叶节点就是它的头。在古希腊神话中，赫拉克勒斯每砍掉九头蛇的一个头，它就会长出两个新头。在九头蛇游戏中，每当砍掉一个叶节点时，被砍叶节点的父节点连同其剩余子代会被复制 $n$ 份（$n$ 可以是任意自然数）。例如，砍掉下图中标出的白色头后，其剩余的虚线子树（高度为 $2$）被复制 $n = 4$ 份：
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.38\textwidth}
+    \centering
+    \includegraphics[height=4.3cm]{figures/fig_8_hydra_before.png}
+    \caption{砍去白色叶节点前的九头蛇}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.58\textwidth}
+    \centering
+    \includegraphics[height=4.3cm]{figures/fig_8_hydra_after.png}
+    \caption{砍头后（$n = 4$ 份虚线复制）的新九头蛇}
+  \end{subfigure}
+  \caption{九头蛇游戏的一步变换示意图}
+\end{figure}
+
+\begin{bookthm}{定理}{8.69（Kirby and Paris, 1982）}
+无论你以何种方式不断砍头，九头蛇最终必死。
+\end{bookthm}
+
+\begin{proof}
+我们按如下规则为树的每个节点指派一个小于 $\varepsilon_0$ 的序数记号：
+\begin{enumerate}
+  \item 头（即叶节点）指派为 $\ozero$。
+  \item 若某节点的子代被指派的序数记号为 $\alpha_1 \ogeq \cdots \ogeq \alpha_n$，则该节点本身指派为 $\ow^{\alpha_1} + \cdots + \ow^{\alpha_n}$。
+\end{enumerate}
+例如，对上面的例子我们得到如下图所示的序数标注：
+\begin{center}
+  \includegraphics[width=0.42\textwidth]{figures/fig_8_hydra_ordinals.png}
+\end{center}
+在此指派下，一个头正下方的节点被指派为
+\[
+  \underbrace{\ow^{\alpha_1} + \cdots + \ow^{\alpha_n}}_{\alpha} + \ow^{\ozero},
+\]
+其中 $\alpha_1 \ogeq \cdots \ogeq \alpha_n$ 是该节点其余子代所指派的序数记号（按非递增排列）。因此位于该头下方两层的节点被指派的序数记号为
+\[
+  \underbrace{\ow^{\beta_1} \nsum \cdots \nsum \ow^{\beta_m}}_{\beta} \nsum \ow^{\alpha + \ow^{\ozero}},
+\]
+其中 $\beta_i$ 是该节点除通往被砍之头那支以外的其他子代的序数记号。
+
+砍掉该头后，其父节点的新序数记号变为 $\alpha \olt \alpha + \oone = \alpha + \ow^{\ozero}$。将剩余部分复制 $n$ 份后，下方两层节点的新序数记号变为
+\[
+  \beta \nsum \underbrace{\ow^\alpha + \cdots + \ow^\alpha}_{\gamma}.
+\]
+但由命题 8.38 知 $\gamma \olt \ow^{\alpha + \oone}$，因此砍掉一个头总是严格减小根节点的序数记号。由于 $\langle O, \olt\rangle$ 是良序，根节点最终必被指派为 $\ozero$，游戏终止。
+\end{proof}
+
+\begin{bookprob}{8.70}
+计算从示例树中砍去白色头后所得新树的序数记号，并验证它严格小于原树的序数记号 $\ow^{\ow^{\ow^{\ozero}\cdot 3} + \ow^{\ozero}\cdot 2} + \ow^{\ow^{\ozero}\cdot 2} + \ow^{\ozero}$。
+\end{bookprob}
+
+小于 $\varepsilon_0$ 的序数记号的另一个著名应用是\textbf{古德斯坦定理}（Goodstein, 1944）。对任意基数 $b \ge 2$，每个自然数 $n$ 都可写成 $b$ 进制表示 $n = a_k b^k + a_{k-1} b^{k-1} + \cdots + a_1 b + a_0$（$a_i < b, a_k > 0$）。在\textbf{遗传 $b$ 进制表示}（hereditary base $b$ notation）中，指数本身也继续写成遗传 $b$ 进制表示。例如 $25{,}739$ 的普通 $3$ 进制表示为 $3^9 + 2\cdot 3^7 + 2\cdot 3^4 + 2\cdot 3^3 + 2\cdot 3 + 2$，而其遗传 $3$ 进制表示为
+\[
+  25{,}739 = 3^{3^2} + 2\cdot 3^{2\cdot 3 + 1} + 2\cdot 3^{3+1} + 2\cdot 3^3 + 2\cdot 3 + 2.
+\]
+自然数 $n$ 的\textbf{古德斯坦序列}（Goodstein sequence）是序列 $n = n_2, n_3, \dots$，其中 $n_{i+1}$ 通过将 $n_i$ 写成遗传 $i$ 进制、把所有基数 $i$ 替换为 $i+1$ 后再减 $1$ 得到。例如从 $n_2 = 10$ 出发：
+\begin{align*}
+  n_2 &= 10 = 2^{2+1} + 2 \\
+  n_3 &= 3^{3+1} + 3 - 1 = 83 \\
+  n_4 &= 4^{4+1} + 2 - 1 = 4^{4+1} + 1 = 1{,}025 \\
+  n_5 &= 5^{5+1} + 1 - 1 = 5^{5+1} = 15{,}625 \\
+  n_6 &= 6^{6+1} - 1 = 279{,}935 = 5\cdot 6^6 + 5\cdot 6^5 + 5\cdot 6^4 + 5\cdot 6^3 + 5\cdot 6^2 + 5\cdot 6 + 5 \\
+  n_7 &= 5\cdot 7^7 + 5\cdot 7^5 + 5\cdot 7^4 + 5\cdot 7^3 + 5\cdot 7^2 + 5\cdot 7 + 5 - 1 = 4{,}215{,}754
+\end{align*}
+
+\begin{bookprob}{8.71}
+若 $n_2 = 100$，求 $n_3$ 与 $n_4$。
+\end{bookprob}
+
+尽管表面上数值急剧膨胀，但任何古德斯坦序列最终都会终止于 $0$！证明思路十分优雅：将遗传 $b$ 进制表示中的每个 $b$ 替换为 $\ow$，得到“遗传 $\ow$ 进制”序数记号 $\alpha(n_b, b) \olt \varepsilon_0$。例如上面 $n_4, n_5, n_6$ 对应的序数记号为：
+\begin{align*}
+  \alpha(n_4, 4) &= \ow^{\ow + \oone} + \oone \\
+  \alpha(n_5, 5) &= \ow^{\ow + \oone} \\
+  \alpha(n_6, 6) &= \ow^{\ow} \cdot 5 + \ow^{\on{5}} \cdot 5 + \ow^{\on{4}} \cdot 5 + \ow^{\on{3}} \cdot 5 + \ow^{\on{2}} \cdot 5 + \ow^{\oone} \cdot 5 + \on{5}
+\end{align*}
+
+\begin{bookthm}{定理}{8.72（古德斯坦定理）}
+对所有自然数 $n$，$n$ 的古德斯坦序列最终必到达 $0$。
+\end{bookthm}
+
+\begin{proof}
+对数 $n$ 的遗传 $b$ 进制表示，记 $\alpha(n, b)$ 为把其中每个 $b$ 替换为 $\ow$ 所得的小于 $\varepsilon_0$ 的序数记号。我们证明对每个 $i$（只要 $n_i > 0$）有 $\alpha(n_i, i) \ogt \alpha(n_{i+1}, i+1)$。
+
+设 $n_i$ 的 $i$ 进制表示为 $a_k i^k + \cdots + a_j i^j + a_0$（$a_r < i, a_j > 0$），则 $\alpha(n_i, i) = \ow^{\alpha_k} \cdot a_k + \cdots + \ow^{\alpha_j} \cdot a_j + \on{a_0}$。令 $n_i'$ 为将遗传 $i$ 进制表示中的 $i$ 替换为 $i+1$ 所得的数，显然 $\alpha(n_i', i+1) = \alpha(n_i, i)$。
+\begin{itemize}
+  \item 若 $a_0 \ge 1$，则 $n_{i+1} = n_i' - 1 = a_k (i+1)^k + \cdots + a_j (i+1)^j + (a_0 - 1)$，从而 $\alpha(n_{i+1}, i+1) = \ow^{\alpha_k} \cdot a_k + \cdots + \ow^{\alpha_j} \cdot a_j + \on{a_0 - 1} \olt \alpha(n_i, i)$。
+  \item 若 $a_0 = 0$，则
+  \[
+    n_{i+1} = n_i' - 1 = a_k (i+1)^k + \cdots + (a_j - 1)(i+1)^j + \sum_{s=0}^{j-1} i(i+1)^s,
+  \]
+  从而
+  \[
+    \alpha(n_{i+1}, i+1) = \ow^{\alpha_k} \cdot a_k + \cdots + \ow^{\alpha_j} \cdot (a_j - 1) + \sum_{s=0}^{j-1} \ow^{\alpha(s, i+1)} \cdot i.
+  \]
+  易见若 $s < r$ 则 $\alpha(s, b) \olt \alpha(r, b)$，故所有新增项的指数 $\alpha(s, i+1) \olt \alpha_j$。两个序数记号首次不同的最高幂次是 $\ow^{\alpha_j}$，其系数从 $a_j$ 降为 $a_j - 1$，故仍有 $\alpha(n_i, i) \ogt \alpha(n_{i+1}, i+1)$。
+\end{itemize}
+由 $\langle O, \olt\rangle$ 的良序性，序列不能无限递降，故必到达 $0$。
+\end{proof}
+
+\begin{bookprob}{8.73}
+计算 $n_2 = 5$ 的古德斯坦序列的前 5 项，并写出对应的序数记号序列 $\alpha(n_i, i)$。
+\end{bookprob}

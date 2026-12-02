@@ -1,0 +1,357 @@
+\chapter{自然演绎}
+\label{app:E}
+
+\section{推理规则}
+\label{sec:E.1}
+
+\fitproof{
+  \infer[\wedge\mathrm{i}]{A \wedge B}{A & B}
+  \qquad\qquad
+  \infer[\wedge\mathrm{e}]{A}{A \wedge B}
+  \qquad\qquad
+  \infer[\wedge\mathrm{e}]{B}{A \wedge B}
+}
+\fitproof{
+  \infer[\supset\mathrm{i}]{A \supset B}{\vproof{[A]}{B}}
+  \qquad\qquad
+  \infer[\supset\mathrm{e}]{B}{A \supset B & A}
+}
+\fitproof{
+  \infer[\vee\mathrm{i}]{A \vee B}{A}
+  \qquad
+  \infer[\vee\mathrm{i}]{A \vee B}{B}
+  \qquad\qquad
+  \infer[\vee\mathrm{e}]{C}{A \vee B & \vproof{[A]}{C} & \vproof{[B]}{C}}
+}
+\fitproof{
+  \infer[\neg\mathrm{i}]{\neg A}{\vproof{[A]}{\bot}}
+  \qquad\qquad
+  \infer[\neg\mathrm{e}]{\bot}{\neg A & A}
+}
+\fitproof{
+  \infer[\bot_J]{D}{\bot}
+  \qquad\qquad
+  \infer[\bot_K]{A}{\vproof{[\neg A]}{\bot}}
+}
+\fitproof{
+  \infer[\forall\mathrm{i}]{\forall x\, A(x)}{A(c)}
+  \qquad\qquad
+  \infer[\forall\mathrm{e}]{A(t)}{\forall x\, A(x)}
+}
+\fitproof{
+  \infer[\exists\mathrm{i}]{\exists x\, A(x)}{A(t)}
+  \qquad\qquad
+  \infer[\exists\mathrm{e}]{C}{\exists x\, A(x) & \vproof{[A(c)]}{C}}
+}
+
+系统 $\mathbf{NK}$ 包含上述全部规则；$\mathbf{NJ}$ 包含除 $\bot_K$ 之外的全部规则；$\mathbf{NM}$ 包含除 $\bot_J$ 与 $\bot_K$ 之外的全部规则。
+
+\section{转换}
+\label{sec:E.2}
+
+\subsection*{E.2.1\quad 简化转换}
+\fitproof{
+  \infer[\vee\mathrm{e},\, i]{A}{\vproof{\delta_1}{B \vee C} & \vproof{\delta_2}{A} & \vproof{[C]^i \\[1pt] \delta_3}{A}}
+  \quad\Longrightarrow\quad
+  \vproof{\delta_2}{A}
+  \qquad\qquad
+  \infer[\vee\mathrm{e},\, i]{A}{\vproof{\delta_1}{B \vee C} & \vproof{[B]^i \\[1pt] \delta_2}{A} & \vproof{\delta_3}{A}}
+  \quad\Longrightarrow\quad
+  \vproof{\delta_3}{A}
+}
+\fitproof{
+  \infer[\exists\mathrm{e}]{A}{\vproof{\delta_1}{\exists x\, B(x)} & \vproof{\delta_2}{A}}
+  \quad\Longrightarrow\quad
+  \vproof{\delta_2}{A}
+}
+
+\subsection*{E.2.2\quad 置换转换}
+\fitproof{
+  \infer[\bot_J]{\bot}{\vproof{\delta_1}{\bot}}
+  \quad\Longrightarrow\quad
+  \vproof{\delta_1}{\bot}
+}
+\fitproof{
+  \infer[\star\mathrm{e}]{C}{
+    \infer[\vee\mathrm{e},\, i]{A}{
+      \vproof{\delta_1}{D \vee E} & \vproof{[D]^i \\[1pt] \delta_2}{A} & \vproof{[E]^i \\[1pt] \delta_3}{A}
+    }
+    & \cdots
+  }
+  \;\Longrightarrow\;
+  \infer[\vee\mathrm{e},\, i]{C}{
+    \vproof{\delta_1}{D \vee E}
+    &
+    \infer[\star\mathrm{e}]{C}{\vproof{[D]^i \\[1pt] \delta_2}{A} & \cdots}
+    &
+    \infer[\star\mathrm{e}]{C}{\vproof{[E]^i \\[1pt] \delta_3}{A} & \cdots}
+  }
+}
+\fitproof{
+  \infer[\star\mathrm{e}]{C}{
+    \infer[\exists\mathrm{e},\, i]{A}{\vproof{\delta_1}{\exists x\, D(x)} & \vproof{[D(c)]^i \\[1pt] \delta_2}{A}}
+    & \cdots
+  }
+  \;\Longrightarrow\;
+  \infer[\exists\mathrm{e},\, i]{C}{
+    \vproof{\delta_1}{\exists x\, D(x)}
+    &
+    \infer[\star\mathrm{e}]{C}{\vproof{[D(c)]^i \\[1pt] \delta_2}{A} & \cdots}
+  }
+}
+
+\subsection*{E.2.3\quad $\bot_J / \mathrm{e}$-迂回转换}
+\fitproof{
+  \infer[\wedge\mathrm{e}]{B}{\infer[\bot_J]{B \wedge C}{\vproof{\delta_1}{\bot}}}
+  \;\Longrightarrow\;
+  \infer[\bot_J]{B}{\vproof{\delta_1}{\bot}}
+  \qquad\qquad
+  \infer[\wedge\mathrm{e}]{C}{\infer[\bot_J]{B \wedge C}{\vproof{\delta_1}{\bot}}}
+  \;\Longrightarrow\;
+  \infer[\bot_J]{C}{\vproof{\delta_1}{\bot}}
+}
+\fitproof{
+  \infer[\supset\mathrm{e}]{C}{\infer[\bot_J]{B \supset C}{\vproof{\delta_1}{\bot}} & \vproof{\delta_2}{B}}
+  \;\Longrightarrow\;
+  \infer[\bot_J]{C}{\vproof{\delta_1}{\bot}}
+  \qquad\qquad
+  \infer[\forall\mathrm{e}]{B(t)}{\infer[\bot_J]{\forall x\, B(x)}{\vproof{\delta_1}{\bot}}}
+  \;\Longrightarrow\;
+  \infer[\bot_J]{B(t)}{\vproof{\delta_1}{\bot}}
+}
+\fitproof{
+  \infer[\vee\mathrm{e},\, i]{D}{
+    \infer[\bot_J]{B \vee C}{\vproof{\delta_1}{\bot}} & \vproof{[B]^i \\[1pt] \delta_2}{D} & \vproof{[C]^i \\[1pt] \delta_3}{D}
+  }
+  \;\Longrightarrow\;
+  \vproof{\infer[\bot_J]{B}{\vproof{\delta_1}{\bot}} \\[1pt] \delta_2}{D}
+  \qquad
+  \infer[\exists\mathrm{e},\, i]{D}{
+    \infer[\bot_J]{\exists x\, B(x)}{\vproof{\delta_1}{\bot}} & \vproof{[B(a)]^i \\[1pt] \delta_2}{D}
+  }
+  \;\Longrightarrow\;
+  \vproof{\infer[\bot_J]{B(a)}{\vproof{\delta_1}{\bot}} \\[1pt] \delta_2}{D}
+}
+
+\subsection*{E.2.4\quad $\mathrm{i}/\mathrm{e}$-迂回转换}
+\fitproof{
+  \infer[\wedge\mathrm{e}]{B}{\infer[\wedge\mathrm{i}]{B \wedge C}{\vproof{\delta_1}{B} & \vproof{\delta_2}{C}}}
+  \;\Longrightarrow\;
+  \vproof{\delta_1}{B}
+  \qquad\qquad
+  \infer[\wedge\mathrm{e}]{C}{\infer[\wedge\mathrm{i}]{B \wedge C}{\vproof{\delta_1}{B} & \vproof{\delta_2}{C}}}
+  \;\Longrightarrow\;
+  \vproof{\delta_2}{C}
+}
+\fitproof{
+  \infer[\supset\mathrm{e}]{C}{\infer[\supset\mathrm{i},\, 1]{B \supset C}{\vproof{[B]^1 \\[1pt] \delta_1}{C}} & \vproof{\delta_2}{B}}
+  \;\Longrightarrow\;
+  \vproof{\vproof{\delta_2}{B} \\[1pt] \delta_1}{C}
+  \qquad\qquad
+  \infer[\forall\mathrm{e}]{B(t)}{\infer[\forall\mathrm{i}]{\forall x\, B(x)}{\vproof{\Gamma \\[1pt] \delta_1}{B(c)}}}
+  \;\Longrightarrow\;
+  \vproof{\Gamma \\[1pt] \delta_1[t/c]}{B(t)}
+}
+\fitproof{
+  \infer[\vee\mathrm{e},\, i]{D}{
+    \infer[\vee\mathrm{i}]{B \vee C}{\vproof{\delta_1}{B}} & \vproof{[B]^i \\[1pt] \delta_2}{D} & \vproof{[C]^i \\[1pt] \delta_3}{D}
+  }
+  \;\Longrightarrow\;
+  \vproof{\vproof{\delta_1}{B} \\[1pt] \delta_2}{D}
+  \qquad
+  \infer[\exists\mathrm{e},\, i]{D}{
+    \infer[\exists\mathrm{i}]{\exists x\, B(x)}{\vproof{\delta_1}{B(t)}} & \vproof{[B(c)]^i \\[1pt] \delta_2}{D}
+  }
+  \;\Longrightarrow\;
+  \vproof{\vproof{\delta_1}{B(t)} \\[1pt] \delta_2[t/c]}{D}
+}
+\fitproof{
+  \infer[\vee\mathrm{e},\, i]{D}{
+    \infer[\vee\mathrm{i}]{B \vee C}{\vproof{\delta_1}{C}} & \vproof{[B]^i \\[1pt] \delta_2}{D} & \vproof{[C]^i \\[1pt] \delta_3}{D}
+  }
+  \;\Longrightarrow\;
+  \vproof{\vproof{\delta_1}{C} \\[1pt] \delta_3}{D}
+}
+
+\subsection*{E.2.5\quad 安东（Andou）经典转换}
+假定每个被 $\bot_K$ 解除的假设 $\neg A$ 都是 $\neg\mathrm{e}$ 的大前提。
+
+\fitproof{
+  \infer[\wedge\mathrm{e}]{B}{
+    \infer[\bot_K,\, i]{B \wedge C}{
+      \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg(B \wedge C)]^i & \vproof{\delta_1'}{B \wedge C}} \\[1pt] \delta_1}{\bot}
+    }
+  }
+  \;\Longrightarrow\;
+  \infer[\bot_K,\, i]{B}{
+    \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg B]^i & \infer[\wedge\mathrm{e}]{B}{\vproof{\delta_1'}{B \wedge C}}} \\[1pt] \delta_1}{\bot}
+  }
+}
+\fitproof{
+  \infer[\supset\mathrm{e}]{C}{
+    \infer[\bot_K,\, i]{B \supset C}{
+      \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg(B \supset C)]^i & \vproof{\delta_1'}{B \supset C}} \\[1pt] \delta_1}{\bot}
+    }
+    & \vproof{\delta_2}{B}
+  }
+  \;\Longrightarrow\;
+  \infer[\bot_K,\, i]{C}{
+    \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg C]^i & \infer[\supset\mathrm{e}]{C}{\vproof{\delta_1'}{B \supset C} & \vproof{\delta_2}{B}}} \\[1pt] \delta_1}{\bot}
+  }
+}
+\fitproof{
+  \infer[\forall\mathrm{e}]{B(t)}{
+    \infer[\bot_K,\, i]{\forall x\, B(x)}{
+      \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg\forall x\, B(x)]^i & \vproof{\delta_1'}{\forall x\, B(x)}} \\[1pt] \delta_1}{\bot}
+    }
+  }
+  \;\Longrightarrow\;
+  \infer[\bot_K,\, i]{B(t)}{
+    \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg B(t)]^i & \infer[\forall\mathrm{e}]{B(t)}{\vproof{\delta_1'}{\forall x\, B(x)}}} \\[1pt] \delta_1}{\bot}
+  }
+}
+\fitproof{
+  \infer[\vee\mathrm{e},\, j]{D}{
+    \infer[\bot_K,\, i]{B \vee C}{
+      \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg(B \vee C)]^i & \vproof{\delta_1'}{B \vee C}} \\[1pt] \delta_1}{\bot}
+    }
+    & \vproof{[B]^j \\[1pt] \delta_2}{D}
+    & \vproof{[C]^j \\[1pt] \delta_3}{D}
+  }
+  \;\Longrightarrow\;
+  \infer[\bot_K,\, i]{D}{
+    \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg D]^i & \infer[\vee\mathrm{e},\, j]{D}{\vproof{\delta_1'}{B \vee C} & \vproof{[B]^j \\[1pt] \delta_2}{D} & \vproof{[C]^j \\[1pt] \delta_3}{D}}} \\[1pt] \delta_1}{\bot}
+  }
+}
+\fitproof{
+  \infer[\exists\mathrm{e},\, j]{D}{
+    \infer[\bot_K,\, i]{\exists x\, B(x)}{
+      \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg\exists x\, B(x)]^i & \vproof{\delta_1'}{\exists x\, B(x)}} \\[1pt] \delta_1}{\bot}
+    }
+    & \vproof{[B(c)]^j \\[1pt] \delta_2}{D}
+  }
+  \;\Longrightarrow\;
+  \infer[\bot_K,\, i]{D}{
+    \vproof{\infer[\neg\mathrm{e}]{\bot}{[\neg D]^i & \infer[\exists\mathrm{e},\, j]{D}{\vproof{\delta_1'}{\exists x\, B(x)} & \vproof{[B(c)]^j \\[1pt] \delta_2}{D}}} \\[1pt] \delta_1}{\bot}
+  }
+}
+
+\chapter{矢列演算}
+\label{app:F}
+
+\noindent\textbf{公理}：
+\[
+  A \seq A
+\]
+
+\noindent\textbf{结构规则}：
+\fitproof{
+  \infer[\WL]{A, \Gamma \seq \Theta}{\Gamma \seq \Theta}
+  \qquad\qquad
+  \infer[\WR]{\Gamma \seq \Theta, A}{\Gamma \seq \Theta}
+}
+\fitproof{
+  \infer[\CL]{A, \Gamma \seq \Theta}{A, A, \Gamma \seq \Theta}
+  \qquad\qquad
+  \infer[\CR]{\Gamma \seq \Theta, A}{\Gamma \seq \Theta, A, A}
+}
+\fitproof{
+  \infer[\IL]{\Delta, B, A, \Gamma \seq \Theta}{\Delta, A, B, \Gamma \seq \Theta}
+  \qquad\qquad
+  \infer[\IR]{\Gamma \seq \Theta, B, A, \Lambda}{\Gamma \seq \Theta, A, B, \Lambda}
+}
+
+\noindent\textbf{切规则}：
+\fitproof{
+  \infer[\CUT]{\Gamma, \Delta \seq \Theta, \Lambda}{\Gamma \seq \Theta, A & A, \Delta \seq \Lambda}
+}
+
+\noindent\textbf{运算规则}：
+\fitproof{
+  \infer[\wedge\mathrm{l}]{A \wedge B, \Gamma \seq \Theta}{A, \Gamma \seq \Theta}
+  \qquad
+  \infer[\wedge\mathrm{l}]{A \wedge B, \Gamma \seq \Theta}{B, \Gamma \seq \Theta}
+  \qquad\qquad
+  \infer[\wedge\mathrm{r}]{\Gamma \seq \Theta, A \wedge B}{\Gamma \seq \Theta, A & \Gamma \seq \Theta, B}
+}
+\fitproof{
+  \infer[\vee\mathrm{l}]{A \vee B, \Gamma \seq \Theta}{A, \Gamma \seq \Theta & B, \Gamma \seq \Theta}
+  \qquad\qquad
+  \infer[\vee\mathrm{r}]{\Gamma \seq \Theta, A \vee B}{\Gamma \seq \Theta, A}
+  \qquad
+  \infer[\vee\mathrm{r}]{\Gamma \seq \Theta, A \vee B}{\Gamma \seq \Theta, B}
+}
+\fitproof{
+  \infer[\supset\mathrm{l}]{A \supset B, \Gamma, \Delta \seq \Theta, \Lambda}{\Gamma \seq \Theta, A & B, \Delta \seq \Lambda}
+  \qquad\qquad
+  \infer[\supset\mathrm{r}]{\Gamma \seq \Theta, A \supset B}{A, \Gamma \seq \Theta, B}
+}
+\fitproof{
+  \infer[\neg\mathrm{l}]{\neg A, \Gamma \seq \Theta}{\Gamma \seq \Theta, A}
+  \qquad\qquad
+  \infer[\neg\mathrm{r}]{\Gamma \seq \Theta, \neg A}{A, \Gamma \seq \Theta}
+}
+\fitproof{
+  \infer[\forall\mathrm{l}]{\forall x\, A(x), \Gamma \seq \Theta}{A(t), \Gamma \seq \Theta}
+  \qquad\qquad
+  \infer[\forall\mathrm{r}]{\Gamma \seq \Theta, \forall x\, A(x)}{\Gamma \seq \Theta, A(a)}
+}
+\fitproof{
+  \infer[\exists\mathrm{l}]{\exists x\, A(x), \Gamma \seq \Theta}{A(a), \Gamma \seq \Theta}
+  \qquad\qquad
+  \infer[\exists\mathrm{r}]{\Gamma \seq \Theta, \exists x\, A(x)}{\Gamma \seq \Theta, A(t)}
+}
+
+规则 $\forall\mathrm{r}$ 与 $\exists\mathrm{l}$ 须满足\textbf{本征变元条件}：前提中指出的自由变元 $a$ 不在下矢列中出现（即不在 $\Gamma, \Theta, \forall x\, A(x)$ 或 $\exists x\, A(x)$ 中出现）。
+
+经典逻辑的矢列演算 $\LK$ 包含上述全部规则，矢列的前件与后件均可含任意多个公式。直觉主义逻辑的矢列演算 $\LJ$ 使用相同规则，但仅允许后件最多含一个公式的矢列。极小逻辑的矢列演算 $\mathbf{LM}$ 同样仅允许直觉主义矢列，并排除 $\WR$ 规则。
+
+\chapter{切消定理提纲}
+\label{app:G}
+
+第 6 章中切消定理的证明冗长而复杂，容易迷失方向。本附录提炼其总体结构。我们要证明：若一个矢列是使用了切的推导的结论，则它也可以不用切来证明。
+
+首先，证明实际上针对的是混合规则（$\mathrm{mix}$）而非切规则的消去。因此先证明 $\mathrm{mix}$ 与 $\CUT$ 相互可导（命题 6.1 与 6.2）。于是定理归结为引理 6.10：若一个矢列是仅在最后一步使用一次 $\mathrm{mix}$ 的推导的结论，则它也是不使用 $\mathrm{mix}$ 的推导的结论。
+
+该引理的证明采用双重归纳，且是“能行的”（effective），即给出了把含 $\mathrm{mix}$ 推导机械转化为无 $\mathrm{mix}$ 推导的程序。此处涉及三种复杂度来源：
+\begin{enumerate}
+  \item 待消去的混合公式的复杂度（所含逻辑符号个数，即混合的度与证明的度，定义 6.4 与 6.5）；
+  \item 待消去的混合公式的推导历史长度（即秩，定义 6.7）；
+  \item 混合公式 $M$ 必须同时出现在左前提的后件与右前提的前件中。左秩 $\mathrm{rk}_l \ge 1$ 度量 $M$ 在左前提的推导历史，右秩 $\mathrm{rk}_r \ge 1$ 度量 $M$ 在右前提的推导历史，总秩 $\mathrm{rk} = \mathrm{rk}_l + \mathrm{rk}_r \ge 2$。当秩等于 $2$ 时，混合公式刚一引入便被立即消去。
+\end{enumerate}
+
+\begin{bookthm}{定理}{6.3（切消定理，Hauptsatz）}
+混合规则是可消去的。也就是说，给定 $\LK - \CUT + \mathrm{mix}$ 中的任意证明，都可以构造具有相同末矢列但不含任何 $\mathrm{mix}$ 的证明。
+\end{bookthm}
+
+预备步骤（定义与正则化）：
+\begin{enumerate}
+  \item 引入混合规则 $\mathrm{mix}$；
+  \item $\mathrm{mix}$ 在 $\LK$ 中可导（命题 6.1）；
+  \item $\CUT$ 在 $\LK - \CUT + \mathrm{mix}$ 中可导（命题 6.2）；
+  \item 混合的度（定义 6.4）、以混合结尾的证明的度（定义 6.5）及秩（定义 6.7）；
+  \item 将证明正则化（命题 5.23）。
+\end{enumerate}
+
+\begin{bookthm}{引理}{6.10（主引理）}
+任何仅在最后一步使用一次 $\mathrm{mix}$ 的正则证明都可转化为具有相同末矢列的无 $\mathrm{mix}$ 证明（称此类证明是\textbf{可归约的}）。
+\end{bookthm}
+
+主引理通过对证明的度与秩施双重归纳证明（$\pi_1$ 比 $\pi_2$ 简单，当且仅当 $\mathrm{dg}(\pi_1) < \mathrm{dg}(\pi_2)$，或 $\mathrm{dg}(\pi_1) = \mathrm{dg}(\pi_2)$ 且 $\mathrm{rk}(\pi_1) < \mathrm{rk}(\pi_2)$）。先确立三条与度、秩无关的直接消去引理：
+\begin{itemize}
+  \item \textbf{引理 6.11}：若 $\pi$ 仅以一次 $\mathrm{mix}$ 结尾且其前提之一为公理，则存在无 $\mathrm{mix}$ 证明。
+  \item \textbf{引理 6.13}：若左前提是 $\WR$ 或右前提是 $\WL$，且混合公式 $M$ 为该弱化主公式且不在弱化前提对应侧出现，则存在无 $\mathrm{mix}$ 证明。
+  \item \textbf{引理 6.15}：若混合公式出现在左前提的前件或右前提的后件中，则 $\pi$ 可归约。
+\end{itemize}
+
+\noindent\textbf{1. 归纳基础（引理 6.14）}：若 $\mathrm{dg}(\pi) = 0$ 且 $\mathrm{rk}(\pi) = 2$，则 $\pi$ 可归约。分四种情形：(A) 前提之一为公理（引理 6.11）；(B) 前提之一为弱化结论（引理 6.13）；(C) 前提之一为收缩或交换结论；(D) 前提之一为运算规则结论。
+
+\noindent\textbf{2. 归纳步骤}：设所有复杂度更低的证明均可归约，分两部分证明 $\pi$ 可归约：
+\begin{itemize}
+  \item \textbf{情形 $\mathrm{dg}(\pi) > 0, \mathrm{rk}(\pi) = 2$（第 6.4 节，引理 6.16）}：同上分 (A)、(B)、(C)、(D) 四类，其中 (D) 按混合公式的主算子分为六个子情形：(D1) $A \wedge B$；(D2) $A \vee B$；(D3) $A \supset B$；(D4) $\neg A$；(D5) $\forall x\, F(x)$；(D6) $\exists x\, F(x)$。
+  \item \textbf{情形 $\mathrm{rk}(\pi) > 2$（第 6.5 节，引理 6.17）}：证明存在度不增且秩严格降低的同末矢列证明，分为两大情形：
+  \begin{enumerate}
+    \item[\textbf{I.}] \textbf{右秩 $> 1$（引理 6.18）}：按右前提的最后推理分类：(A) $\WL, \IL, \CL$；(B) 其余单前提规则——(B1) $\WR$、(B2) $\IR$、(B3) $\CR$、(B4) $\wedge\mathrm{l}$（两种情形）、(B5) $\vee\mathrm{r}$、(B6) $\neg\mathrm{r}$（两种情形）、(B7) $\neg\mathrm{l}$（两种情形）、(B8) $\forall\mathrm{l}$（两种情形）、(B9) $\exists\mathrm{l}$（两种情形）、(B10) $\supset\mathrm{r}$、(B11) $\forall\mathrm{r}$、(B12) $\exists\mathrm{r}$；(C) 双前提运算规则——(C1) $\wedge\mathrm{r}$、(C2) $\vee\mathrm{l}$（两种情形）、(C3) $\supset\mathrm{l}$（若干子情形）。
+    \item[\textbf{II.}] \textbf{右秩 $= 1$ 且左秩 $> 1$（引理 6.19）}：与情形 I 对称，但须特别留意 $\supset\mathrm{l}$ 的处理。
+  \end{enumerate}
+\end{itemize}

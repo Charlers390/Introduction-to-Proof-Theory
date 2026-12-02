@@ -1,0 +1,110 @@
+\chapter{公理推导习题提示}
+\label{app:D}
+
+\section{习题 2.7 提示}
+\label{sec:D.1}
+
+下面为习题 2.7 中的各题提供提示，以帮助练习构造公理推导。每道题都应当完整写出推导细节；以下自由使用第 2.5 节的规则 $\wedge\mathrm{intro}$ 与 $\supset\mathrm{trans}$。
+
+\begin{description}
+  \item[E1.] 证明 $\vdash_{\mathbf{M}_0} (A \wedge B) \supset A$ \hfill [2.2]\\
+  从公理 $\text{PL5}$ 的形式 $A \supset (B \supset A)$ 出发。在公理 $\text{PL3}$ 中将 $B$ 替换为 $(B \supset A)$、将 $C$ 替换为 $B$，得到 $(A \supset (B \supset A)) \supset [(A \wedge B) \supset ((B \supset A) \wedge B)]$。由分离规则得 $(A \wedge B) \supset ((B \supset A) \wedge B)$ $(*)$。利用 $\text{PL2}$ 调换后件中的合取项次序，再结合公理 $\text{PL6}$：$(B \wedge (B \supset A)) \supset A$ 与 $\supset\mathrm{trans}$ 即得。
+
+  \item[E2.] 证明 $\vdash_{\mathbf{M}_0} A \supset A$ \hfill [2.21]\\
+  观察 E1 的特例 $(A \wedge A) \supset A$，结合公理 $\text{PL1}$ 与 $\supset\mathrm{trans}$ 即可得出。
+
+  \item[E3.] 证明 $\vdash_{\mathbf{M}_0} (A \wedge B) \supset B$ \hfill [2.22]\\
+  在 E1 中将 $A, B$ 互换得 $(B \wedge A) \supset B$，结合 $\text{PL2}$ 与 $\supset\mathrm{trans}$ 即得。
+
+  \item[E4.] 证明：若 $\vdash_{\mathbf{M}_0} B$，则 $\vdash_{\mathbf{M}_0} A \supset (A \wedge B)$。\\
+  分两步：先用 $\text{PL5}$ 与 $\text{PL3}$ 证明 $\vdash_{\mathbf{M}_0} B \supset ((A \wedge A) \supset (B \wedge A))$，用分离规则得 $\vdash_{\mathbf{M}_0} (A \wedge A) \supset (B \wedge A)$；再结合 $\text{PL2}$ 与 $\text{PL1}$ 即得。
+
+  \item[E5.] 证明：若 $\vdash_{\mathbf{M}_0} B$，则 $\vdash_{\mathbf{M}_0} A \supset B$。\\
+  由 E4 得 $\vdash_{\mathbf{M}_0} A \supset (A \wedge B)$，再用 E3 与 $\supset\mathrm{trans}$ 即得。
+
+  \item[E6.] 证明 $\vdash_{\mathbf{M}_0} [A \supset (B \wedge C)] \supset [A \supset (C \wedge B)]$。\\
+  由 $\text{PL2}$ 得 $\vdash_{\mathbf{M}_0} (B \wedge C) \supset (C \wedge B)$，用 E4 得 $\vdash_{\mathbf{M}_0} [A \supset (B \wedge C)] \supset \{[A \supset (B \wedge C)] \wedge [(B \wedge C) \supset (C \wedge B)]\}$，再结合 $\text{PL4}$ 实例与 $\supset\mathrm{trans}$ 即得。
+
+  \item[E7.] 证明：若 $\vdash_{\mathbf{M}_0} A \supset (B \supset C)$ 且 $\vdash_{\mathbf{M}_0} A \supset (C \supset D)$，则 $\vdash_{\mathbf{M}_0} A \supset (B \supset D)$。\\
+  对第一个前提用 $\text{PL3}$ 得 $\vdash_{\mathbf{M}_0} (A \wedge A) \supset ((B \supset C) \wedge A)$，经 $\text{PL2}$ 得 $\vdash_{\mathbf{M}_0} (A \wedge A) \supset (A \wedge (B \supset C))$。对第二个前提用 $\text{PL3}$ 补上合取项 $(B \supset C)$ 得 $\vdash_{\mathbf{M}_0} [A \wedge (B \supset C)] \supset [(C \supset D) \wedge (B \supset C)]$，由 $\supset\mathrm{trans}$ 得 $\vdash_{\mathbf{M}_0} (A \wedge A) \supset [(C \supset D) \wedge (B \supset C)]$。再结合 $\text{PL1}$、$\text{PL2}$ 与 $\text{PL4}$ 即可推出目标。
+
+  \item[E8.] 证明 $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (C \supset D)] \supset [(A \wedge C) \supset (B \wedge D)]$ \hfill [2.23]\\
+  由 E3 与 $\text{PL3}$ 得 $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (C \supset D)] \supset [(C \wedge B) \supset (D \wedge B)]$ $(*)$。类似地证 $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (C \supset D)] \supset [(A \wedge C) \supset (C \wedge B)]$ $(**)$。对 $(**)$ 与 $(*)$ 应用 E7 得后件为 $(A \wedge C) \supset (D \wedge B)$，再用 E6 反转 $D \wedge B$ 即成。
+
+  \item[E9.] 证明 $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (A \supset C)] \supset [A \supset (B \wedge C)]$ \hfill [2.24a]\\
+  由 $\text{PL1}$ 与 E5 得 $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (A \supset C)] \supset [A \supset (A \wedge A)]$，由 E8 得 $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (A \supset C)] \supset [(A \wedge A) \supset (B \wedge C)]$，再应用 E7 即得。
+
+  \item[E10.] 证明 $\vdash_{\mathbf{M}_0} [A \supset (B \wedge C)] \supset [(A \supset B) \wedge (A \supset C)]$ \hfill [2.24b]\\
+  由 E1、E3 得 $(B \wedge C) \supset B$ 与 $(B \wedge C) \supset C$，结合两次 $\text{PL4}$、E4、两次 $\supset\mathrm{trans}$ 与 E9 即得。
+
+  \item[E11.] 证明 $\vdash_{\mathbf{M}_0} [B \wedge (A \supset C)] \supset [A \supset (B \wedge C)]$ \hfill [2.25]\\
+  由 $\text{PL5}$ 实例 $B \supset (A \supset B)$ 与 $\text{PL3}$ 得 $[B \wedge (A \supset C)] \supset [(A \supset B) \wedge (A \supset C)]$，再结合 E9 即得。
+
+  \item[E12.] 证明 $\vdash_{\mathbf{M}_0} B \supset [A \supset (A \wedge B)]$ \hfill [2.26]\\
+  由 E2 与 E5 得 $\vdash_{\mathbf{M}_0} B \supset (A \supset A)$，由 $\text{PL5}$ 得 $\vdash_{\mathbf{M}_0} B \supset (A \supset B)$，应用 $\wedge\mathrm{intro}$ 并两次使用 E9 即得。
+
+  \item[E13.] 证明 $\vdash_{\mathbf{M}_0} [A \supset (B \supset C)] \supset [(A \wedge B) \supset C]$ \hfill [2.27a]\\
+  由 $\text{PL3}$ 与合取交换得 $\vdash_{\mathbf{M}_0} [A \supset (B \supset C)] \supset [(A \wedge B) \supset (B \wedge (B \supset C))]$，由 $\text{PL6}$ 与 E5 得 $\vdash_{\mathbf{M}_0} [A \supset (B \supset C)] \supset [(B \wedge (B \supset C)) \supset C]$，应用 E7 即得。
+
+  \item[E14.] 证明 $\vdash_{\mathbf{M}_0} [(A \wedge B) \supset C] \supset [A \supset (B \supset C)]$ \hfill [2.27b]\\
+  由 E12 得 $A \supset [B \supset (B \wedge A)]$，先将内层的 $B \wedge A$ 翻转为 $A \wedge B$ 得到 $A \supset [B \supset (A \wedge B)]$；应用 E4 与 E11 得 $[(A \wedge B) \supset C] \supset \{A \supset [((A \wedge B) \supset C) \wedge (B \supset (A \wedge B))]\}$，翻转方括号内合取项并应用规则 E7 即可。
+\end{description}
+
+\section{习题 2.18 提示}
+\label{sec:D.2}
+
+演绎定理（定理 2.16）有助于构造习题 2.18 中各题的证明。以下仅列出关键中间公式或假设，请补全推导依据与缺失步骤。
+
+\begin{description}
+  \item[E1.] 证明 $\vdash_{\mathbf{M}_0} \neg(A \wedge \neg A)$ \hfill [4.13]\\
+  使用 $\vdash_{\mathbf{M}_0} [((A \wedge \neg A) \supset A) \wedge ((A \wedge \neg A) \supset \neg A)] \supset \neg(A \wedge \neg A)$、$\vdash_{\mathbf{M}_0} (A \wedge \neg A) \supset A$ 与 $\vdash_{\mathbf{M}_0} (A \wedge \neg A) \supset \neg A$。
+
+  \item[E2.] 证明 $\vdash_{\mathbf{M}_0} (A \supset B) \supset (\neg B \supset \neg A)$ \hfill [4.2]\\
+  用演绎定理，假设 $A \supset B$ 与 $\neg B$，并利用 $\vdash_{\mathbf{M}_0} [(A \supset B) \wedge (A \supset \neg B)] \supset \neg A$。
+
+  \item[E3.] 证明 $\vdash_{\mathbf{M}_0} (A \supset B) \supset (\neg\neg A \supset \neg\neg B)$ \hfill [4.22]\\
+  结合 E2 与演绎定理（也可不用演绎定理，直接取两次 E2 的实例并用 $\supset\mathrm{trans}$）。
+
+  \item[E4.] 证明 $\vdash_{\mathbf{M}_0} (A \supset \neg B) \supset (B \supset \neg A)$ \hfill [4.21]\\
+  假设 $A \supset \neg B$ 与 $B$，利用 $\vdash_{\mathbf{M}_0} B \supset (A \supset B)$ 导出 $(A \supset B) \wedge (A \supset \neg B)$ 与 $\neg A$，再两次使用演绎定理。
+
+  \item[E5.] 证明 $\vdash_{\mathbf{M}_0} A \supset \neg\neg A$ \hfill [4.3]\\
+  利用 $\vdash_{\mathbf{M}_0} (\neg A \supset \neg A) \supset (A \supset \neg\neg A)$。
+
+  \item[E6.] 证明 $\vdash_{\mathbf{M}_0} \neg A \supset \neg\neg\neg A$ \hfill [4.31]\\
+  前一条定理的直接特例。
+
+  \item[E7.] 证明 $\vdash_{\mathbf{M}_0} \neg\neg\neg A \supset \neg A$ \hfill [4.32]\\
+  利用 $\vdash_{\mathbf{M}_0} A \supset \neg\neg A$ 与 $\vdash_{\mathbf{M}_0} (A \supset \neg\neg A) \supset (\neg\neg\neg A \supset \neg A)$。
+
+  \item[E8.] 证明 $\vdash_{\mathbf{M}_0} \neg A \supset (A \supset \neg B)$ \hfill [4.4]\\
+  假设 $\neg A$ 与 $A$，导出 $B \supset \neg A$ 与 $B \supset A$ 后用 $\text{PL10}$（也可不用演绎定理，用 $\text{PL6}$ 实例、E4 实例与 $\supset\mathrm{trans}$）。
+
+  \item[E9.] 证明 $\vdash_{\mathbf{M}_0} \neg\neg(A \wedge B) \supset (\neg\neg A \wedge \neg\neg B)$ \hfill [4.61]\\
+  假设 $\neg\neg(A \wedge B)$，利用 $(A \wedge B) \supset A$、$(A \wedge B) \supset B$、E3 与 $\wedge\mathrm{intro}$ 导出 $\neg\neg A \wedge \neg\neg B$，再用演绎定理。
+
+  \item[E10.] 证明 $\vdash_{\mathbf{M}_0} \neg\neg(A \vee \neg A)$ \hfill [4.8]\\
+  利用 $\vdash_{\mathbf{M}_0} \neg(A \vee \neg A) \supset \neg A$ 与 $\vdash_{\mathbf{M}_0} \neg(A \vee \neg A) \supset \neg\neg A$。
+
+  \item[E11.] 证明 $\vdash_{\mathbf{M}_0} (A \supset B) \supset \neg(A \wedge \neg B)$ \hfill [4.9]\\
+  假设 $A \supset B$，依次利用 $(A \supset B) \supset ((A \wedge \neg B) \supset (B \wedge \neg B))$、$((A \wedge \neg B) \supset (B \wedge \neg B)) \supset (((A \wedge \neg B) \supset B) \wedge ((A \wedge \neg B) \supset \neg B))$ 导出 $\neg(A \wedge \neg B)$。
+
+  \item[E12.] 证明 $\vdash_{\mathbf{M}_0} (A \wedge B) \supset \neg(\neg A \vee \neg B)$ \hfill [4.92]\\
+  利用 $\neg A \supset \neg(A \wedge B)$、$\neg B \supset \neg(A \wedge B)$、$\text{PL9}$ 与 $\neg\neg(A \wedge B) \supset \neg(\neg A \vee \neg B)$。
+
+  \item[引理 2.19(2) 提示：] 设 $\vdash_{\mathbf{M}_0} \neg\neg A \supset A$ 且 $\vdash_{\mathbf{M}_0} \neg\neg B \supset B$，证明 $\vdash_{\mathbf{M}_0} \neg\neg(A \supset B) \supset (A \supset B)$。\\
+  假设 $\neg\neg(A \supset B)$ 与 $A$，依次利用 $(A \wedge (A \supset B)) \supset B$、$(A \supset B) \supset B$ 与 $((A \supset B) \supset B) \supset (\neg\neg(A \supset B) \supset \neg\neg B)$。
+\end{description}
+
+\section{含量词的习题提示}
+\label{sec:D.3}
+
+以下为习题 2.40 中若干题目的提示：
+\begin{description}
+  \item[E1.] 证明：若 $\vdash_{\mathbf{M}_1} A(a)$，则 $\vdash_{\mathbf{M}_1} \forall x\, A(x)$。\\
+  取 $\mathbf{M}_0$ 的任意定理语句 $B$，先证 $\vdash B \supset A(a)$，再应用 $\mathrm{qr}_1$。
+  \item[E2.] 证明 $\vdash_{\mathbf{M}_1} \forall x\,(A(x) \supset A(x))$。\\
+  使用习题 2.7 中的 E2 与上面的 E1。
+  \item[E3.] 证明 $\vdash_{\mathbf{M}_1} \forall x\, A(x) \supset \exists x\, A(x)$。\\
+  利用 $\vdash_{\mathbf{M}_1} \forall x\, A(x) \supset A(a)$ 与 $\text{QL2}$。
+\end{description}

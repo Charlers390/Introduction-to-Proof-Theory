@@ -1,0 +1,179 @@
+\chapter{希腊字母表}
+\label{app:A}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llcc@{\qquad\qquad}llcc}
+\toprule
+英文名 & 中文读音 & 小写 & 大写 & 英文名 & 中文读音 & 小写 & 大写 \\
+\midrule
+Alpha   & 阿尔法   & $\alpha$   & $A$       & Nu      & 纽       & $\nu$      & $N$ \\
+Beta    & 贝塔     & $\beta$    & $B$       & Xi      & 克西     & $\xi$      & $\Xi$ \\
+Gamma   & 伽马     & $\gamma$   & $\Gamma$  & Omicron & 奥密克戎 & $o$        & $O$ \\
+Delta   & 德尔塔   & $\delta$   & $\Delta$  & Pi      & 派       & $\pi$      & $\Pi$ \\
+Epsilon & 艾普西隆 & $\varepsilon$ & $E$    & Rho     & 柔       & $\rho$     & $P$ \\
+Zeta    & 泽塔     & $\zeta$    & $Z$       & Sigma   & 西格玛   & $\sigma$   & $\Sigma$ \\
+Eta     & 艾塔     & $\eta$     & $H$       & Tau     & 陶       & $\tau$     & $T$ \\
+Theta   & 西塔     & $\theta$   & $\Theta$  & Upsilon & 宇普西隆 & $\upsilon$ & $\Upsilon$ \\
+Iota    & 约塔     & $\iota$    & $I$       & Phi     & 斐       & $\varphi$  & $\Phi$ \\
+Kappa   & 卡帕     & $\kappa$   & $K$       & Chi     & 希       & $\chi$     & $X$ \\
+Lambda  & 兰布达   & $\lambda$  & $\Lambda$ & Psi     & 普西     & $\psi$     & $\Psi$ \\
+Mu      & 缪       & $\mu$      & $M$       & Omega   & 欧米伽   & $\omega$   & $\Omega$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\chapter{集合论记号}
+\label{app:B}
+
+本书通篇使用若干标准数学术语与符号，兹汇集于此（入门可参阅 Zach, 2019b）。
+
+\begin{bookdef}{定义}{B.1}
+\textbf{集合}（set）是若干对象的汇集，不考虑它们的指定方式。若 $a_1, \dots, a_n$ 是任意对象，则仅由这些对象构成的集合记作 $\{a_1, \dots, a_n\}$。若 $\phi(x)$ 是对象 $x$ 可能具有的性质，则所有具有该性质的对象构成的集合记作 $\{x : \phi(x)\}$。构成集合的对象称为它的\textbf{元素}（elements）。我们写 $x \in A$ 表示 $x$ 是集合 $A$ 的元素。\textbf{空集}（empty set）$\emptyset$ 是唯一不含任何元素的集合。
+\end{bookdef}
+
+\begin{bookdef}{定义}{B.2}
+自然数集为 $\mathbb{N} = \{0, 1, 2, \dots\}$。
+\end{bookdef}
+
+\begin{bookdef}{定义}{B.3}
+集合 $A$ 是集合 $B$ 的\textbf{子集}（subset），记作 $A \subseteq B$，当且仅当 $A$ 的每个元素也是 $B$ 的元素。若 $A \subseteq B$ 且 $A \neq B$，记作 $A \subsetneq B$，称 $A$ 是 $B$ 的\textbf{真子集}（proper subset）。
+\end{bookdef}
+
+\begin{bookdef}{定义}{B.4}
+设 $A, B$ 为集合，它们的\textbf{并集} $A \cup B$ 与\textbf{交集} $A \cap B$ 分别为：
+\[
+  A \cup B = \{x : x \in A \text{ 或 } x \in B\}, \qquad
+  A \cap B = \{x : x \in A \text{ 且 } x \in B\}.
+\]
+\textbf{差集} $A \setminus B$ 定义为 $A \setminus B = \{x : x \in A \text{ 且 } x \notin B\}$。
+\end{bookdef}
+
+\begin{bookdef}{定义}{B.5}
+对象对 $\langle a, b\rangle$ 将 $a$ 与 $b$ 按给定次序组合在一起，故一般地 $\langle a, b\rangle \neq \langle b, a\rangle$。对集合 $A, B$，其笛卡尔积定义为
+\[
+  A \times B = \{\langle x, y\rangle : x \in A \text{ 且 } y \in B\}.
+\]
+\end{bookdef}
+
+\begin{bookdef}{定义}{B.6}
+集合 $A \times A$ 是 $A$ 中元素的有序对之集，也记作 $A^2$；三元组 $\langle a_1, a_2, a_3\rangle$ 之集记作 $A^3$，依此类推。$A^*$ 是 $A$ 中元素的所有有限序列（含空序列）构成的集合。
+\end{bookdef}
+
+\begin{bookdef}{定义}{B.7}
+集合 $X$ 上的\textbf{关系}（relation）$R$ 是 $X \times X$ 的子集。我们将 $\langle x, y\rangle \in R$ 简记为 $xRy$。
+\end{bookdef}
+
+\chapter{公理演算的公理、规则与定理}
+\label{app:C}
+
+\section{公理与推理规则}
+\label{sec:C.1}
+
+\noindent\textbf{系统 $\mathbf{M}_0$（第 2.4.1 节）}（右侧括号内为 Heyting 编号）：
+\begin{align*}
+\text{PL1.}\quad & A \supset (A \wedge A) && [2.1] \\
+\text{PL2.}\quad & (A \wedge B) \supset (B \wedge A) && [2.11] \\
+\text{PL3.}\quad & (A \supset B) \supset [(A \wedge C) \supset (B \wedge C)] && [2.12] \\
+\text{PL4.}\quad & [(A \supset B) \wedge (B \supset C)] \supset (A \supset C) && [2.13] \\
+\text{PL5.}\quad & B \supset (A \supset B) && [2.14] \\
+\text{PL6.}\quad & (A \wedge (A \supset B)) \supset B && [2.15] \\
+\text{PL7.}\quad & A \supset (A \vee B) && [3.1] \\
+\text{PL8.}\quad & (A \vee B) \supset (B \vee A) && [3.11] \\
+\text{PL9.}\quad & [(A \supset C) \wedge (B \supset C)] \supset [(A \vee B) \supset C] && [3.12] \\
+\text{PL10.}\quad & [(A \supset B) \wedge (A \supset \neg B)] \supset \neg A && [4.11]
+\end{align*}
+
+\noindent\textbf{系统 $\mathbf{J}_0$（第 2.4.2 节）}：在 $\mathbf{M}_0$ 基础上增加
+\begin{align*}
+\text{PL11.}\quad & \neg A \supset (A \supset B) && [4.1]
+\end{align*}
+
+\noindent\textbf{系统 $\mathbf{K}_0$（第 2.4.3 节）}：再增加
+\begin{align*}
+\text{PL12.}\quad & \neg\neg A \supset A
+\end{align*}
+
+\noindent\textbf{推理规则}：由 $A$ 与 $A \supset B$ 推出 $B$（分离规则，modus ponens，简记 $\mathrm{mp}$）。
+
+\medskip
+\noindent\textbf{一阶系统 $\mathbf{M}_1, \mathbf{J}_1, \mathbf{K}_1$（第 2.13 节）}：增加量词公理
+\begin{align*}
+\text{QL1.}\quad & \forall x\, A(x) \supset A(t) \\
+\text{QL2.}\quad & A(t) \supset \exists x\, A(x)
+\end{align*}
+及量词推理规则：
+\begin{itemize}
+  \item $\mathrm{qr}_1$：若 $A \supset B(a)$ 可导，$a$ 不在 $A$ 中出现，且约束变元 $x$ 不在 $B(a)$ 中出现，则 $A \supset \forall x\, B(x)$ 可导。
+  \item $\mathrm{qr}_2$：若 $B(a) \supset A$ 可导，$a$ 不在 $A$ 中出现，且约束变元 $x$ 不在 $B(a)$ 中出现，则 $\exists x\, B(x) \supset A$ 也可导。
+\end{itemize}
+
+\section{定理与导出规则}
+\label{sec:C.2}
+
+以下 $\mathbf{M}_0, \mathbf{J}_0, \mathbf{K}_0$ 中的定理与导出规则在第 2 章和附录 D 中使用。当定理在 $\mathbf{M}_0$ 中可证时，可证号 $\vdash$ 下不加下标；导出规则适用于所有系统。
+
+\noindent\textbf{第 2.5 节的导出规则}：
+\begin{itemize}
+  \item $\wedge\mathrm{intro}$：若 $\vdash_{\mathbf{M}_0} A$ 且 $\vdash_{\mathbf{M}_0} B$，则 $\vdash_{\mathbf{M}_0} (A \wedge B)$。
+  \item $\supset\mathrm{trans}$：若 $\vdash_{\mathbf{M}_0} A \supset B$ 且 $\vdash_{\mathbf{M}_0} B \supset C$，则 $\vdash_{\mathbf{M}_0} A \supset C$。
+\end{itemize}
+
+\noindent\textbf{习题 2.7 中的定理与规则}：
+\begin{align*}
+\text{E1.}\quad & \vdash (A \wedge B) \supset A && [2.2] \\
+\text{E2.}\quad & \vdash A \supset A && [2.21] \\
+\text{E3.}\quad & \vdash (A \wedge B) \supset B && [2.22] \\
+\text{规则 E4.}\quad & \text{若 $\vdash B$，则 $\vdash A \supset (A \wedge B)$} \\
+\text{规则 E5.}\quad & \text{若 $\vdash B$，则 $\vdash A \supset B$} \\
+\text{E6.}\quad & \vdash [A \supset (B \wedge C)] \supset [A \supset (C \wedge B)] \\
+\text{规则 E7.}\quad & \text{若 $\vdash A \supset (B \supset C)$ 且 $\vdash A \supset (C \supset D)$，则 $\vdash A \supset (B \supset D)$} \\
+\text{E8.}\quad & \vdash [(A \supset B) \wedge (C \supset D)] \supset [(A \wedge C) \supset (B \wedge D)] && [2.23] \\
+\text{E9.}\quad & \vdash [(A \supset B) \wedge (A \supset C)] \supset [A \supset (B \wedge C)] && [2.24\text{a}] \\
+\text{E10.}\quad & \vdash [A \supset (B \wedge C)] \supset [(A \supset B) \wedge (A \supset C)] && [2.24\text{b}] \\
+\text{E11.}\quad & \vdash [B \wedge (A \supset C)] \supset [A \supset (B \wedge C)] && [2.25] \\
+\text{E12.}\quad & \vdash B \supset [A \supset (A \wedge B)] && [2.26] \\
+\text{E13.}\quad & \vdash [A \supset (B \supset C)] \supset [(A \wedge B) \supset C] && [2.27\text{a}] \\
+\text{E14.}\quad & \vdash [(A \wedge B) \supset C] \supset [A \supset (B \supset C)] && [2.27\text{b}]
+\end{align*}
+
+\noindent\textbf{习题 2.17 中的定理}：
+\begin{align*}
+\text{E1.}\quad & \vdash [A \supset (B \supset C)] \supset [B \supset (A \supset C)] && [2.271] \\
+\text{E2.}\quad & \vdash A \supset \{C \supset [(A \wedge B) \supset C]\} && [2.28] \\
+\text{E3.}\quad & \vdash A \supset \{B \supset [A \supset (C \supset B)]\} && [2.281] \\
+\text{E4.}\quad & \vdash (A \supset B) \supset [(B \supset C) \supset (A \supset C)] && [2.29] \\
+\text{E5.}\quad & \vdash (B \supset C) \supset [(A \supset B) \supset (A \supset C)] && [2.291]
+\end{align*}
+
+\noindent\textbf{习题 2.18 中的定理}：
+\begin{align*}
+\text{E1.}\quad & \vdash \neg(A \wedge \neg A) && [4.13] \\
+\text{E2.}\quad & \vdash (A \supset B) \supset (\neg B \supset \neg A) && [4.2] \\
+\text{E3.}\quad & \vdash (A \supset B) \supset (\neg\neg A \supset \neg\neg B) && [4.22] \\
+\text{E4.}\quad & \vdash (A \supset \neg B) \supset (B \supset \neg A) && [4.21] \\
+\text{E5.}\quad & \vdash A \supset \neg\neg A && [4.3] \\
+\text{E6.}\quad & \vdash \neg A \supset \neg\neg\neg A && [4.31] \\
+\text{E7.}\quad & \vdash \neg\neg\neg A \supset \neg A && [4.32] \\
+\text{E8.}\quad & \vdash \neg A \supset (A \supset \neg B) && [4.4] \\
+\text{E9.}\quad & \vdash \neg\neg(A \wedge B) \supset (\neg\neg A \wedge \neg\neg B) && [4.61] \\
+\text{E10.}\quad & \vdash \neg\neg(A \vee \neg A) && [4.8] \\
+\text{E11.}\quad & \vdash (A \supset B) \supset \neg(A \wedge \neg B) && [4.9] \\
+\text{E12.}\quad & \vdash (A \wedge B) \supset \neg(\neg A \vee \neg B) && [4.92]
+\end{align*}
+
+\noindent\textbf{引理 2.19 的导出规则}：若 $\vdash \neg\neg A \supset A$ 且 $\vdash \neg\neg B \supset B$，则 (1) $\vdash \neg\neg(A \wedge B) \supset (A \wedge B)$，且 (2) $\vdash \neg\neg(A \supset B) \supset (A \supset B)$。
+
+\noindent\textbf{例 2.34 的定理}：$\vdash_{\mathbf{S}_1} F(t) \supset \neg\forall x\,\neg F(x)$。
+
+\noindent\textbf{例 2.35 的导出规则}：若 $\vdash_{\mathbf{M}_1} \neg\neg F(a) \supset F(a)$，则 $\vdash_{\mathbf{M}_1} \neg\neg\forall x\, F(x) \supset \forall x\, F(x)$。
+
+\noindent\textbf{习题 2.40 的定理与规则}：
+\begin{align*}
+\text{规则 E1.}\quad & \text{若 $\vdash A(a)$，则 $\vdash \forall x\, A(x)$} \\
+\text{E2.}\quad & \vdash \forall x\,(A(x) \supset A(x)) \\
+\text{E3.}\quad & \vdash \forall x\, A(x) \supset \exists x\, A(x) \\
+\text{E4.}\quad & \vdash \forall x\,(A \supset B(x)) \supset (A \supset \forall x\, B(x)) \quad \text{（$x$ 不在 $A$ 中出现）} \\
+\text{E5.}\quad & \vdash \forall x_1\forall x_2\, C(x_1, x_2) \supset \forall x_2\forall x_1\, C(x_2, x_1) \\
+\text{E6.}\quad & \vdash \forall x\,(A(x) \supset B(x)) \supset (\forall x\, A(x) \supset \forall x\, B(x))
+\end{align*}

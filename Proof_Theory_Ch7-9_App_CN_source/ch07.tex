@@ -1,0 +1,1525 @@
+\providecommand{\fitproof}[1]{%
+  \begin{center}
+  \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{$\displaystyle #1$}
+  \end{center}
+}
+
+\chapter{算术的一致性}
+\label{ch:ch7}
+
+\section{引言}
+\label{sec:7.1}
+
+在讨论矢列演算与自然演绎时，我们看到切消定理与正规化定理有一个重要推论：它们证明了这些系统是一致的。一致性意味着不存在对 $\bot$（在自然演绎中）或空矢列（在矢列演算中）的证明。因为如果存在这样的证明，这些定理就会推出任意此类证明都可以被转化为正规证明或无切证明。正规证明与无切证明具有子公式性质，因此不可能成为 $\bot$ 或空矢列的证明，因为它们没有任何真子公式。
+
+数学理论的一致性当然同样是一个核心问题。事实上，这正是希尔伯特纲领（Hilbert's program）的核心问题，也是最初促使根岑（Gentzen）发展自然演绎与矢列演算的动机。其中有一个理论尤为引人关注：算术。它表述在这样一种语言中：包含表示数零的常元符号 $0$、表示后继运算 $x \mapsto x+1$ 的一元函数符号 ${}'$（撇号）、两个二元函数符号 $+$ 和 $\cdot$，以及一个二元关系符号 $=$。在此语言中，每个自然数都有一个典范项——称为\textbf{数词}（numeral）——来表示它：零由 $0$ 表示，一由 $0'$ 表示，二由 $0''$ 表示，依此类推。我们将 $0$ 后面跟有 $n$ 个 ${}'$ 符号的项简记为 $\num{n}$。因此，$\num{1}$ 是 $0'$ 的简写，$\num{2}$ 是 $0''$ 的简写，等等。\footnote{这里我们从零开始计数自然数，而根岑从一开始。在他的算术语言中，包含表示一的常元 $1$，而 $\num{n}$ 是 $1$ 后跟 $n-1$ 个撇号的项。对于一致性证明而言，从 $0$ 还是从 $1$ 开始并无实质性差别。}
+
+我们在第 2.15 节中已经看到如何在一个公理系统中刻画皮亚诺算术（Peano arithmetic）。该系统表述在算术语言中，其项归纳定义如下：
+\begin{enumerate}
+  \item 常元符号 $0$ 以及自由变元 $a_1, a_2, \dots$ 都是项。
+  \item 若 $t_1, t_2$ 是项，则 $t_1'$、$(t_1 + t_2)$ 与 $(t_1 \cdot t_2)$ 也都是项。
+\end{enumerate}
+为了便于阅读，以下我们将省略形如 $(t_1 + t_2)$ 与 $(t_1 \cdot t_2)$ 的项的最外层括号。例如，$a + 0$ 是 $(a + 0)$ 的简写。
+
+该语言中的合式公式与第 2.15 节给出的完全一致。下面再次列出 $\PA_K$ 的公理：
+\begin{align*}
+\text{PA1.}\quad & a = a \\
+\text{PA2.}\quad & a = b \supset b = a \\
+\text{PA3.}\quad & (a = b \wedge b = c) \supset a = c \\
+\text{PA4.}\quad & \neg a' = 0 \\
+\text{PA5.}\quad & a = b \supset a' = b' \\
+\text{PA6.}\quad & a' = b' \supset a = b \\
+\text{PA7.}\quad & [F(0) \wedge \forall x (F(x) \supset F(x'))] \supset \forall x\, F(x) \quad \text{（对任意公式 $F(a)$）} \\
+\text{PA9.}\quad & a + 0 = a \\
+\text{PA10.}\quad & a + b' = (a + b)' \\
+\text{PA11.}\quad & a \cdot 0 = 0 \\
+\text{PA12.}\quad & a \cdot b' = (a \cdot b) + a
+\end{align*}
+我们略去了 $\text{PA8}$：$\neg\neg a = b \supset a = b$。它仅在直觉主义算术中需要。由于 $\LK$（而非 $\LJ$）对所有 $A$ 都可证 $\neg\neg A \seq A$，因此在 $\LK$ 中可以直接证明 $\seq \neg\neg a = b \supset a = b$。
+
+我们可以将除 $\text{PA7}$ 之外的所有公理转化为仅由原子公式构成的矢列，即以下各式的全部代入例：
+\begin{align*}
+\text{PA}_S 1.\quad & \seq a = a &
+\text{PA}_S 6.\quad & a' = b' \seq a = b \\
+\text{PA}_S 2.\quad & a = b \seq b = a &
+\text{PA}_S 7.\quad & \seq a + 0 = a \\
+\text{PA}_S 3.\quad & a = b, b = c \seq a = c &
+\text{PA}_S 8.\quad & \seq a + b' = (a + b)' \\
+\text{PA}_S 4.\quad & a' = 0 \seq &
+\text{PA}_S 9.\quad & \seq a \cdot 0 = 0 \\
+\text{PA}_S 5.\quad & a = b \seq a' = b' &
+\text{PA}_S 10.\quad & \seq a \cdot b' = (a \cdot b) + a
+\end{align*}
+与公理化系统 $\PA_K$ 一样，这些矢列的所有代入例都算作初始矢列。例如，对任意项 $t$ 和 $s$，$t = s \seq s = t$ 是 $\text{PA}_S 2$ 的代入例，因而是一个初始矢列。注意，$t$ 和 $s$ 既可以包含自由变元，也可以是闭项。我们称它们为“数学初始矢列”（mathematical initial sequents），以区别于逻辑初始矢列 $A \seq A$。\footnote{根岑将 $=$ 视为非逻辑谓词，尽管如今人们更常把 $=$ 视作逻辑初始符号。因此在根岑的著作中，表达 $=$ 的基本性质的公理矢列（如 $\seq a = a$）都归类为“数学初始矢列”。}
+
+$\PA_K$ 的公理列表中包含归纳模式 $\text{PA7}$。直接将其翻译为矢列会得到
+\[
+  F(0), \forall x (F(x) \supset F(x')) \seq \forall x\, F(x).
+\]
+与其他所有数学初始矢列不同，这样一个初始矢列并不是仅由原子公式构成的。因此，我们不把归纳原理作为初始矢列加入，而是将其表述为一条推理规则。这条\textbf{归纳规则}（induction rule）是：
+\fitproof{
+  \infer[\CJ]{F(0), \Gamma \seq \Theta, F(t)}{F(a), \Gamma \seq \Theta, F(a')}
+}
+其中 $F(0)$ 和 $F(t)$ 是 $\CJ$ 的主公式。\footnote{$\CJ$ 译自根岑的记号“$\mathrm{VJ}$”（德语 \textit{vollständige Induktion}，完全归纳法），其中德语标准印刷习惯将大写字母 $\mathrm{I}$ 写作 $\mathrm{J}$。}前提中的变元 $a$ 是该推理的\textbf{本征变元}（eigenvariable），与 $\forall\mathrm{r}$ 和 $\exists\mathrm{l}$ 的本征变元一样，它不得出现在下矢列中。
+
+即使要证明诸如 $\forall x\forall y\, (x+y) = (y+x)$ 这样的基本算术定律，归纳规则 $\CJ$ 也是必需的，尽管它的每一个不含自由变元的代入例都可以不用 $\CJ$ 来证明。以下我们将这个经典算术的矢列演算系统简称为 $\PA$。\footnote{为避免记号繁琐（例如引入下标 $\PA_S$ 表示“矢列版皮亚诺算术”），本文直接记作 $\PA$。}
+
+\begin{bookdef}{例}{7.1}
+下面给出一个使用 $\CJ$ 的简单证明示例。取 $F(a)$ 为
+\[
+  a = 0 \vee \exists x\, a = x'.
+\]
+这个公式断言：每个数要么为零，要么是某个数的后继。显然每个自然数都具有这一性质；事实上，对每个 $n$，不难不用 $\CJ$ 就证明 $\seq F(\num{n})$。但是，要证明一般命题 $\forall y\, F(y)$，我们就必须使用 $\CJ$。为了应用 $\CJ$，我们需要证明相应的前提 $F(a) \seq F(a')$。下面是它的一个证明 $\pi_1$：
+\fitproof{
+  \infer[\CR]{a = 0 \vee \exists x\, a = x' \seq a' = 0 \vee \exists x\, a' = x'}{
+    \infer[\vee\mathrm{r}]{a = 0 \vee \exists x\, a = x' \seq a' = 0 \vee \exists x\, a' = x',\, a' = 0 \vee \exists x\, a' = x'}{
+      \infer[\IR]{a = 0 \vee \exists x\, a = x' \seq a' = 0 \vee \exists x\, a' = x',\, a' = 0}{
+        \infer[\vee\mathrm{r}]{a = 0 \vee \exists x\, a = x' \seq a' = 0,\, a' = 0 \vee \exists x\, a' = x'}{
+          \infer[\vee\mathrm{l}]{a = 0 \vee \exists x\, a = x' \seq a' = 0,\, \exists x\, a' = x'}{
+            \infer[\exists\mathrm{r}]{a = 0 \seq a' = 0,\, \exists x\, a' = x'}{
+              \dinfer[\mathrm{W, I}]{a = 0 \seq a' = 0,\, a' = a'}{\seq a' = a'}
+            }
+            &
+            \infer[\exists\mathrm{l}]{\exists x\, a = x' \seq a' = 0,\, \exists x\, a' = x'}{
+              \infer[\exists\mathrm{r}]{a = c' \seq a' = 0,\, \exists x\, a' = x'}{
+                \dinfer[\WR, \IR]{a = c' \seq a' = 0,\, a' = c''}{a = c' \seq a' = c''}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+左分支使用了公理 $\text{PA}_S 1$ 的一个实例，右分支使用了公理 $\text{PA}_S 5$ 的一个实例。对该末矢列应用 $\CJ$ 规则，可以得到任意形如 $F(0) \seq F(t)$ 的矢列，例如 $F(0) \seq F(b)$（取 $t$ 为自由变元 $b$）。我们可以通过证明 $\pi_2$ 推导出 $\seq F(0)$：
+\fitproof{
+  \infer[\vee\mathrm{r}]{\seq 0 = 0 \vee \exists x\, 0 = x'}{\seq 0 = 0}
+}
+这同样使用了公理 $\text{PA}_S 1$ 的一个实例。于是 $\seq \forall y\, F(y)$ 的证明如下：
+\fitproof{
+  \infer[\forall\mathrm{r}]{\seq \forall y\, F(y)}{
+    \infer[\CUT]{\seq F(b)}{
+      \vproof{\pi_2}{\seq F(0)}
+      &
+      \infer[\CJ]{F(0) \seq F(b)}{\vproof{\pi_1}{F(a) \seq F(a')}}
+    }
+  }
+}
+若将 $F(a)$ 展开写出来，则为：
+\fitproof{
+  \infer[\forall\mathrm{r}]{\seq \forall y\,(y = 0 \vee \exists x\, y = x')}{
+    \infer[\CUT]{\seq b = 0 \vee \exists x\, b = x'}{
+      \vproof{\pi_2}{\seq 0 = 0 \vee \exists x\, 0 = x'}
+      &
+      \infer[\CJ]{0 = 0 \vee \exists x\, 0 = x' \seq b = 0 \vee \exists x\, b = x'}{
+        \vproof{\pi_1}{a = 0 \vee \exists x\, a = x' \seq a' = 0 \vee \exists x\, a' = x'}
+      }
+    }
+  }
+}
+\end{bookdef}
+
+上面的例子在一个复合公式上使用了 $\CJ$，但 $\CJ$ 在推导原子矢列时同样有用——而且有时是必需的。例如，注意我们的 $\PA$ 公理并未包含通常所说的等词公理（equality axioms），例如 $a = b \seq (c + a) = (c + b)$。我们可以用 $\CJ$ 来证明它。
+
+我们的证明将使用两种推理模式，分别对应于等同关系的传递性与对称性：
+\fitproof{
+  \infer[\mathrm{tr}]{\Gamma, \Delta \seq s = u}{\Gamma \seq s = t & \Delta \seq t = u}
+  \qquad\qquad
+  \infer[\mathrm{sym}]{\Gamma \seq t = s}{\Gamma \seq s = t}
+}
+它们不是新的推理规则，而是推理模式的简写。具体而言，$\mathrm{sym}$（对称性）是如下推理的简写：
+\fitproof{
+  \infer[\CUT]{\Gamma \seq t = s}{\Gamma \seq s = t & s = t \seq t = s}
+}
+其中切的右前提是公理 $\text{PA}_S 2$ 的一个实例。“规则” $\mathrm{tr}$ 允许我们将等式“串联”起来，即从 $\Gamma \seq s = t$ 与 $\Delta \seq t = u$ 推导出 $\Gamma, \Delta \seq s = u$。它是如下包含 $\text{PA}_S 3$ 实例与切规则的推理模式的简写：
+\fitproof{
+  \dinfer[\IL]{\Gamma, \Delta \seq s = u}{
+    \infer[\CUT]{\Delta, \Gamma \seq s = u}{
+      \Delta \seq t = u
+      &
+      \dinfer[\IL]{t = u, \Gamma \seq s = u}{
+        \infer[\CUT]{\Gamma, t = u \seq s = u}{
+          \Gamma \seq s = t
+          &
+          s = t, t = u \seq s = u
+        }
+      }
+    }
+  }
+}
+
+\begin{bookdef}{例}{7.2}
+现在我们着手证明 $a = b \seq (c + a) = (c + b)$。首先，对 $d$ 使用归纳法，给出 $\seq (c' + d) = (c + d')$ 的一个证明 $\eta_1(c, d)$。为此，我们需要归纳基础 $d = 0$ 的证明，即矢列 $\seq (c' + 0) = (c + 0')$ 的证明。令 $\eta_1'(c)$ 为：
+\fitproof{
+  \infer[\CUT]{\seq c' + 0 = c + 0'}{
+    \seq c + 0 = c
+    &
+    \infer[\mathrm{tr}]{c + 0 = c \seq c' + 0 = c + 0'}{
+      \seq c' + 0 = c'
+      &
+      \infer[\mathrm{sym}]{c + 0 = c \seq c' = c + 0'}{
+        \infer[\mathrm{tr}]{c + 0 = c \seq c + 0' = c'}{
+          \seq c + 0' = (c + 0)'
+          &
+          c + 0 = c \seq (c + 0)' = c'
+        }
+      }
+    }
+  }
+}
+在 $\eta_1'(c)$ 的两次 $\mathrm{tr}$ 应用中，上面一次的 $s, t, u$ 分别取为 $c + 0', (c + 0)', c'$；下面一次分别取为 $c' + 0, c', c + 0'$。
+\end{bookdef}
+
+\begin{bookprob}{7.3}
+不使用简写推理片段 $\mathrm{sym}$ 和 $\mathrm{tr}$，写出上述完整证明。并对每个初始矢列指明它是 $\PA$ 的哪条公理的实例。
+\end{bookprob}
+
+对于归纳步骤，我们需要证明矢列
+\[
+  c' + e = c + e' \seq c' + e' = c + e''.
+\]
+令 $\eta_1''(c, e)$ 为它的如下证明：
+\fitproof{
+  \infer[\mathrm{tr}]{c' + e = c + e' \seq c' + e' = c + e''}{
+    \infer[\mathrm{tr}]{c' + e = c + e' \seq c' + e' = (c + e')'}{
+      \seq c' + e' = (c' + e)'
+      &
+      c' + e = c + e' \seq (c' + e)' = (c + e')'
+    }
+    &
+    \infer[\mathrm{sym}]{\seq (c + e')' = c + e''}{\seq c + e'' = (c + e')'}
+  }
+}
+这里从左到右使用的公理分别是 $\text{PA}_S 8$、$\text{PA}_S 5$ 和 $\text{PA}_S 8$ 的实例。于是 $\eta_1(c, d)$ 为：
+\fitproof{
+  \infer[\CUT]{\seq c' + d = c + d'}{
+    \vproof{\eta_1'(c)}{\seq c' + 0 = c + 0'}
+    &
+    \infer[\CJ]{c' + 0 = c + 0' \seq c' + d = c + d'}{
+      \vproof{\eta_1''(c, e)}{c' + e = c + e' \seq c' + e' = c + e''}
+    }
+  }
+}
+令 $\eta_2(a)$ 为 $\seq 0 + a = a$ 的如下证明：
+\fitproof{
+  \infer[\CUT]{\seq 0 + a = a}{
+    \seq 0 + 0 = 0
+    &
+    \infer[\CJ]{0 + 0 = 0 \seq 0 + a = a}{
+      \infer[\mathrm{tr}]{0 + f = f \seq 0 + f' = f'}{
+        \seq 0 + f' = (0 + f)'
+        &
+        0 + f = f \seq (0 + f)' = f'
+      }
+    }
+  }
+}
+利用 $\seq (0 + a) = a$ 的证明 $\eta_2(a)$ 和 $\seq (0 + b) = b$ 的证明 $\eta_2(b)$，加上 $\mathrm{sym}$ 和 $\mathrm{tr}$，就得到 $a = b \seq (0 + a) = (0 + b)$ 的证明。这就是对 $c$ 施归纳证明 $a = b \seq (c + a) = (c + b)$ 的归纳基础。
+
+对于归纳步骤，我们需要证明 $(d + a) = (d + b) \seq (d' + a) = (d' + b)$。利用公理 $\seq (d' + a') = (d' + a)'$（以及相应的后继等式）、$(d + a) = (d + b) \seq (d + a)' = (d + b)'$，再加上 $\seq (d' + a) = (d + a')$ 的证明 $\eta_1(d, a)$ 与 $\seq (d' + b) = (d + b')$ 的证明 $\eta_1(d, b)$ 即可完成。具体细节留作习题。
+
+\begin{bookprob}{7.4}
+为了对 $c$ 施归纳证明矢列 $a = b \seq (c + a) = (c + b)$，我们需要 $(d + a) = (d + b), a = b \seq (d' + a) = (d' + b)$ 的证明，对其应用 $\CJ$，再与归纳基础 $a = b \seq (0 + a) = (0 + b)$ 做一次切。请利用上面构造的证明片段写出 $a = b \seq (c + a) = (c + b)$ 的证明。
+\end{bookprob}
+
+\begin{bookdef}{例}{7.5}
+我们也可以利用上述证明片段（特别是 $\eta_1(g, a)$ 和 $\eta_2(a)$）来证明 $\seq (a + b) = (b + a)$。对 $b$ 施归纳。归纳步骤为 $(a + g) = (g + a) \seq (a + g') = (g' + a)$。其证明 $\eta_3(a, g)$ 如下：
+\fitproof{
+  \infer[\mathrm{tr}]{(a + g) = (g + a) \seq (a + g') = (g' + a)}{
+    \vproof{\eta_3'}{(a + g) = (g + a) \seq (a + g') = (g + a')}
+    &
+    \infer[\mathrm{sym}]{\seq (g + a') = (g' + a)}{\vproof{\eta_1(g, a)}{\seq (g' + a) = (g + a')}}
+  }
+}
+其中 $\eta_3'$ 为：
+\fitproof{
+  \infer[\mathrm{tr}]{(a + g) = (g + a) \seq (a + g') = (g + a')}{
+    \infer[\mathrm{tr}]{(a + g) = (g + a) \seq (a + g') = (g + a)'}{
+      \seq (a + g') = (a + g)'
+      &
+      (a + g) = (g + a) \seq (a + g)' = (g + a)'
+    }
+    &
+    \infer[\mathrm{sym}]{\seq (g + a)' = (g + a')}{\seq (g + a') = (g + a)'}
+  }
+}
+归纳基础是 $\seq (a + 0) = (0 + a)$，其证明 $\eta_4(a)$ 为：
+\fitproof{
+  \infer[\mathrm{tr}]{\seq (a + 0) = (0 + a)}{
+    \seq (a + 0) = a
+    &
+    \infer[\mathrm{sym}]{\seq a = (0 + a)}{\vproof{\eta_2(a)}{\seq (0 + a) = a}}
+  }
+}
+综合起来就得到证明 $\eta_5(a, b)$：
+\fitproof{
+  \infer[\CUT]{\seq (a + b) = (b + a)}{
+    \vproof{\eta_4(a)}{\seq (a + 0) = (0 + a)}
+    &
+    \infer[\CJ]{(a + 0) = (0 + a) \seq (a + b) = (b + a)}{
+      \vproof{\eta_3(a, g)}{(a + g) = (g + a) \seq (a + g') = (g' + a)}
+    }
+  }
+}
+\end{bookdef}
+
+\begin{bookprob}{7.6}
+在 $\PA$ 中直接用 $\CJ$，或利用前面构造的证明片段和导出规则 $\mathrm{tr}$，给出 $a = b \seq (a + c) = (b + c)$ 的证明。
+\end{bookprob}
+
+\begin{bookprob}{7.7}
+在 $\PA$ 中给出 $a = b \seq a \cdot c = b \cdot c$ 的证明。你可以使用前面已构造的证明，如例 7.2 与习题 7.6。
+\end{bookprob}
+
+\begin{bookprob}{7.8}
+令 $S$ 为右件仅包含归纳模式 $\text{PA7}$ 的矢列：
+\[
+  \seq [F(0) \wedge \forall x(F(x) \supset F(x'))] \supset \forall x\, F(x).
+\]
+\begin{enumerate}
+  \item 在 $\PA$ 中给出 $S$ 的证明。
+  \item 证明：在 $\LK$ 中加入 $\PA$ 的公理与 $S$（但不加 $\CJ$）可以导出规则 $\CJ$。
+\end{enumerate}
+\end{bookprob}
+
+在 $\LK$ 中使用归纳规则 $\CJ$ 并利用数学初始矢列的任意证明都算作 $\PA$ 中的证明。系统 $\PA$ 是一致的，当且仅当空矢列不存在这样的证明。
+
+根岑证明 $\PA$ 一致性的策略，类似于利用切消定理证明 $\LK$ 一致性的策略。在 $\LK$ 中，我们证明了任意证明都可以转化为一种特定的简单形式，即避免切规则的形式。这种简单形式的证明具有一个优良性质：证明中出现的每个公式都是末矢列中某个公式的子公式。每个初始矢列（包括数学初始矢列）都至少包含一个公式，而除切规则之外的每条规则都从至少含有一个公式的前提推导出至少含有一个公式的结论。因此，$\PA$ 中任何不使用切的证明中的每个矢列（包括末矢列）都至少包含一个公式。由于空矢列不含任何公式，故不可能存在空末矢列的无切证明。
+
+遗憾的是，规则 $\CJ$ 的存在阻碍了切消定理在算术中的直接应用。因为如果一个 $\CJ$ 推理紧接着一个混合（$\mathrm{mix}$）推理，为了使归纳步骤能够进行，我们必须能够交换 $\CJ$ 与 $\mathrm{mix}$ 推理的次序。考虑如下例子：
+\fitproof{
+  \infer[\mathrm{mix}]{F(0), \Gamma \seq \Lambda}{
+    \infer[\CJ]{F(0), \Gamma \seq F(t)}{F(a), \Gamma \seq F(a')}
+    &
+    F(t) \seq \Lambda
+  }
+}
+为了先应用 $\mathrm{mix}$ 规则，我们必须让 $F(a), \Gamma \seq F(a')$ 的右件与 $F(t) \seq \Lambda$ 的左件相匹配。由于 $t$ 可以是任意项，我们无法保证若 $F(t) \seq \Lambda$ 可证，则 $F(a') \seq \Lambda$ 也可证。本征变元 $a$ 的条件允许我们用任意项代入 $a$，但没有什么能保证 $t$ 具有 $s'$ 的形式。即便它确实如此（比如说 $t$ 是某个 $s$ 的后继 $s'$），我们得到的也只是
+\fitproof{
+  \infer[\mathrm{mix}]{F(s), \Gamma \seq \Lambda}{F(s), \Gamma \seq F(s') & F(s') \seq \Lambda}
+}
+这个 $\mathrm{mix}$ 的结论并不具备可对其应用 $\CJ$ 的形式。这些考量自动适用于切规则。
+
+尽管切消定理不能直接应用于 $\PA$，根岑仍然找到了一个“简化” $\PA$ 中证明的程序。在根岑的 $\PA$ 一致性证明中，总体策略类似于切消定理的证明，但程序更为复杂，“简单证明”的概念也有所不同。切消定理只需要对切公式的秩（rank）与度（degree）施双重归纳，而在这里我们必须使用一种更复杂的归纳法。在进入该归纳法之前，我们先讨论根岑证明中所涉及的“简单证明”概念，以及为什么简单证明不可能是空矢列的证明。\footnote{也可以为自然演绎给出一致性证明。事实上，根岑最早的一致性证明（Gentzen, 1935a, 1936）正是针对一个在某些方面更接近自然演绎而非矢列演算的系统表述的。然而，Gentzen (1938) 针对 $\PA$ 矢列演算版本给出的一致性证明要容易理解得多，因此我们只讨论该证明。}
+
+\section{简单证明的一致性}
+\label{sec:7.2}
+
+若一个切的切公式是原子公式，我们称该切为\textbf{原子切}（atomic cut）；否则称为\textbf{复合切}（complex cut）。
+
+\begin{bookdef}{定义}{7.9}
+$\PA$ 中的一个证明称为\textbf{简单证明}（simple proof），如果：(a) 它不含自由变元；(b) 它仅由原子公式构成；(c) 所应用的规则仅限于弱化、收缩、交换与原子切。特别地，简单证明中不允许出现运算规则和 $\CJ$，且其中所有公式都是语句（闭公式）。
+\end{bookdef}
+
+在简单证明中，我们本质上只是用原子切对不含自由变元的原子公式执行基本运算。例如，我们可以利用数学初始矢列和一次原子切证明 $(0+0)' = 0'$（即 $(0+0)' = \num{1}$）：
+\fitproof{
+  \infer[\CUT]{\seq (0 + 0)' = 0'}{\seq 0 + 0 = 0 & 0 + 0 = 0 \seq (0 + 0)' = 0'}
+}
+如果我们暂时忽略加法和乘法公理，且仅允许数词作为不含自由变元的项，那么显然每个简单证明中出现的公式都只是形如 $\num{n} = \num{m}$ 的等式。我们追随根岑，称这样的公式为“真”的，如果等号两侧的数词相同（即 $n = m$）；否则称为“假”的。推广开来，一个仅由不含自由变元的原子公式构成的矢列称为“真”的，如果它的前件中包含一个“假”公式，或者它的后件中包含一个“真”公式。简单证明具有如下性质：其中的每个矢列都是“真”的。这可以很容易地通过对证明长度施归纳加以确立。\footnote{请注意，这里对“真”与“假”的定义是纯句法的、可判定的，且仅适用于不含自由变元的原子等式。特别地，“真”与“假”并未对包含联结词或量词的公式定义（我们可以把该概念推广到联结词，但不能推广到量词）。下文为便于阅读将省去引号，但请牢记，这种有穷主义的“真”概念并不预设任何在形而上学或认识论上存疑的真概念，例如标准的塔斯基真概念（按希尔伯特式的有穷主义观点，后者是不可理解的）。}
+
+\begin{bookthm}{命题}{7.10}
+简单证明中的每个矢列都是真的。
+\end{bookthm}
+
+\begin{proof}
+\textbf{归纳基础}。由于简单证明不含变元，所有初始矢列必为 $A \seq A$（其中 $A$ 为原子语句）或公理 $\text{PA}_S 1$--$\text{PA}_S 6$（回想我们暂时排除了加法与乘法）将变元替换为数词后的代入例。首先验证所有此类初始矢列都是真的：
+\begin{enumerate}
+  \item $A \seq A$（其中 $A$ 为原子语句）是真的：若 $A$ 为真，则 $A \seq A$ 的后件包含一个真公式；若 $A$ 为假，则其前件包含一个假公式。
+  \item $\seq \num{n} = \num{n}$ 显然为真，因为按定义 $\num{n} = \num{n}$ 是真公式，且出现在后件中。
+  \item $\num{n} = \num{m} \seq \num{m} = \num{n}$ 为真。若 $n = m$，则后件中的公式就是 $\num{n} = \num{n}$，为真；若 $n \neq m$，则 $\num{n}$ 与 $\num{m}$ 不同，前件中的公式为假。
+  \item $\num{n} = \num{k}, \num{k} = \num{m} \seq \num{n} = \num{m}$ 为真。因为如果前件中的两个公式都为真，则 $k = n$ 且 $k = m$，故 $n = m$，从而后件中的公式为 $\num{n} = \num{n}$，为真。因此要么前件中有假公式，要么两者皆真而后件为真。
+  \item $\num{n}' = 0 \seq$ 为真，因为 $\num{n}'$ 即 $\num{n+1}$，而当 $n \ge 0$ 时 $n+1 \neq 0$，故 $\num{n}' = 0$ 恒为假。
+  \item $\num{n} = \num{m} \seq \num{n}' = \num{m}'$ 为真，因为只要 $\num{n} = \num{m}$ 为真，就有 $n = m$，从而 $\num{n}' = \num{m}'$ 为真。
+  \item 同理，$\num{n}' = \num{m}' \seq \num{n} = \num{m}$ 为真。
+\end{enumerate}
+因此，简单证明中的每个初始矢列都是真的。
+
+\textbf{归纳步骤}。现在证明简单证明中的所有推理都保真。简单证明中唯一允许的推理是弱化、收缩、交换和原子切。显然，如果弱化、收缩或交换的前提为真，则其结论也为真：若前提的前件中有假公式，它同样出现在结论的前件中；若前提的后件中有真公式，它同样出现在结论的后件中。现在设我们有一次原子切：
+\fitproof{
+  \infer[\CUT]{\Gamma, \Delta \seq \Theta, \Lambda}{\Gamma \seq \Theta, A & A, \Delta \seq \Lambda}
+}
+设两个前提均为真。若左前提为真是因为 $\Gamma$ 中有假公式或 $\Theta$ 中有真公式，则结论为真；若右前提为真是因为 $\Delta$ 中有假公式或 $\Lambda$ 中有真公式，结论同样为真。唯一未覆盖的情形是：左前提为真是因为 $A$ 为真，而右前提为真是因为 $A$ 为假。但由于 $A$ 不可能既真又假，此情形不会发生。
+\end{proof}
+
+若允许加法和乘法，并加入其余公理 $\text{PA}_S 7$--$\text{PA}_S 10$，我们可以将“真”与“假”的概念推广到包含这些项的公式和简单证明上。称一个不含自由变元的项所指称的数为它的\textbf{值}（value）。这样的项 $t$ 的值 $\val{t}$ 可通过对 $t$ 的复杂度施归纳来定义：
+\begin{align*}
+  \val{0} &= 0 \\
+  \val{t'} &= \val{t} + 1 \\
+  \val{s + t} &= \val{s} + \val{t} \\
+  \val{s \cdot t} &= \val{s} \cdot \val{t}
+\end{align*}
+尽管这些等式看起来近乎平凡，但等式两侧的符号 $0, +, \cdot$ 指代的是不同（但相关）的对象：左侧 $\val{\cdots}$ 内部的 $0, +, \cdot$ 是 $\PA$ 语言的常元与函数符号，而右侧的则是通常的数字零以及通常的加法和乘法运算。正如所料，例如 $\val{0'''} = 3$ 且 $\val{0'' \cdot (0' + 0''')} = 2 \cdot (1 + 3) = 8$。据此，我们可以说一个原子公式 $s = t$ 为真当且仅当 $\val{s} = \val{t}$，否则为假。
+
+正如第 277 页脚注所指出的，这种“真”公式的概念在有穷主义意义下是有意义的，因为项的值的定义使我们能够直接计算它，因此一个原子公式是否为“真”仍然是可判定的。与之前一样，可以验证在这一扩展定义下所有初始矢列皆为真，而弱化、收缩、交换与原子切只能推导出真矢列。具体地，任何数学初始矢列的不含自由变元的代入例都是真的。例如，$\text{PA}_S 7$ 的一个实例是 $\seq t + 0 = t$，它为真因为 $\val{t + 0} = \val{t} + \val{0} = \val{t} + 0 = \val{t}$。$\text{PA}_S 8$ 的一个实例是 $\seq s + t' = (s + t)'$，它为真因为 $\val{s + t'} = \val{s} + \val{t'} = \val{s} + \val{t} + 1 = \val{s + t} + 1 = \val{(s + t)'}$。（注意，此处 $\val$ 参数内部的 $+$ 是 $\PA$ 语言的 $+$ 符号，而 $\val{t} + 0$ 中的 $+$ 则是自然数的加法。）换言之，命题 7.10 对于包含 $+$ 和 $\cdot$ 的语言以及包含公理 $\text{PA}_S 7$--$\text{PA}_S 10$ 的证明仍然成立。
+
+\begin{bookprob}{7.11}
+证明 $\text{PA}_S 9$ 和 $\text{PA}_S 10$ 的任意不含自由变元的实例都是真的。
+\end{bookprob}
+
+注意，上面定义的“真”仅适用于只含无变元原子公式的矢列，因此这一结果的适用范围仍然相当有限。特别地，有些显然为真的矢列并没有简单证明，例如 $\seq 0 = 0 \wedge 0 = 0$ 或 $\neg(0 = 0) \seq$。要推导它们，我们需要运算规则，而简单证明中不允许使用运算规则。
+
+下面给出一个例子，说明 $\seq 0 + \num{1} = \num{1} + 0$（即 $\seq 0 + 0' = 0' + 0$）可通过简单证明导出。首先观察到
+\[
+  \seq 0 + 0 = 0, \qquad \seq 0' + 0 = 0'
+\]
+是公理 $\text{PA}_S 7$ 的实例，
+\[
+  \seq 0 + 0' = (0 + 0)'
+\]
+是公理 $\text{PA}_S 8$ 的实例，
+\[
+  0 + 0 = 0 \seq (0 + 0)' = 0'
+\]
+是公理 $\text{PA}_S 5$ 的实例，最后还有两个公理 $\text{PA}_S 3$ 的实例：
+\begin{align*}
+  (0 + 0)' = 0',\, 0' = 0' + 0 &\seq (0 + 0)' = 0' + 0 \\
+  0 + 0' = (0 + 0)',\, (0 + 0)' = 0' + 0 &\seq 0 + 0' = 0' + 0
+\end{align*}
+公理 $\text{PA}_S 2$ 的实例允许我们调换等式左右两端（即推理模式 $\mathrm{sym}$）：
+\fitproof{
+  \infer[\CUT]{\seq 0' = 0' + 0}{\seq 0' + 0 = 0' & 0' + 0 = 0' \seq 0' = 0' + 0}
+}
+最后，公理 $\text{PA}_S 5$ 的实例允许我们用切从 $\seq s = t$ 推导出 $\seq s' = t'$：
+\fitproof{
+  \infer[\CUT]{\seq s' = t'}{\seq s = t & s = t \seq s' = t'}
+}
+我们将其简记为 $\mathrm{fnc}$（函数性，functionality）。利用这些简写，$\seq 0 + 0' = 0' + 0$ 的简单证明可以写作：
+\fitproof{
+  \infer[\mathrm{tr}]{\seq 0 + 0' = 0' + 0}{
+    \seq 0 + 0' = (0 + 0)'
+    &
+    \infer[\mathrm{tr}]{\seq (0 + 0)' = 0' + 0}{
+      \infer[\mathrm{fnc}]{\seq (0 + 0)' = 0'}{\seq 0 + 0 = 0}
+      &
+      \infer[\mathrm{sym}]{\seq 0' = 0' + 0}{\seq 0' + 0 = 0'}
+    }
+  }
+}
+回想一下，$\mathrm{tr}$ 简写了一个利用 $\text{PA}_S 3$ 实例与原子切从 $\seq s = t$ 和 $\seq t = u$ 推导 $\seq s = u$ 的推理模式。例如，上面证明中最后一次 $\mathrm{tr}$ 简写了：
+\fitproof{
+  \infer[\CUT]{\seq 0 + 0' = 0' + 0}{
+    \seq (0 + 0)' = 0' + 0
+    &
+    \infer[\CUT]{(0 + 0)' = 0' + 0 \seq 0 + 0' = 0' + 0}{
+      \seq 0 + 0' = (0 + 0)'
+      &
+      0 + 0' = (0 + 0)',\, (0 + 0)' = 0' + 0 \seq 0 + 0' = 0' + 0
+    }
+  }
+}
+
+再次强调，这个例子仅说明无变元原子矢列有简单证明。特别地，任何含自由变元或逻辑算子的矢列都不存在简单证明，因为简单证明的末矢列必须是无变元的原子矢列。
+
+根岑的一致性证明发展了一种方法，可将 $\PA$ 中任何末矢列仅由无变元原子公式构成的证明，转化为同一末矢列的简单证明。这就直接给出了 $\PA$ 的一致性证明：事实上，如果 $\PA$ 中存在空矢列的证明，那么一致性证明的程序就会产生空矢列的简单证明。正如我们已经证明的，任何简单证明的末矢列都是真的；而另一方面，空矢列不是真的，因为它的左件不含假公式，右件也不含真公式。
+
+在继续描述证明之前，我们先提及一个稍后会变得重要的细节。实际上，Gentzen (1938) 并没有假定一组特定的数学初始矢列（例如我们从本章开头公理系统 $\PA$ 得到的那些）；相反，他只要求所有无变元的数学初始矢列都在上述特殊句法意义下为“真”。正如我们在命题 7.10 的证明中所展示的，我们矢列版 $\PA$ 的数学初始矢列具有这一性质。不过，根岑的定义也允许我们加入更多的初始矢列。例如，矢列
+\[
+  s = t, u = v \seq s + u = t + v \qquad\text{与}\qquad s = t, u = v \seq (s \cdot u) = (t \cdot v)
+\]
+可以作为标准的等同公理加入。它们满足所需性质：若 $s = t$ 与 $u = v$ 皆为“真”，则 $s$ 与 $t$ 的值相同，$u$ 与 $v$ 的值也相同，从而按 $(s + u)$ 与 $(t + v)$ 的值的定义，它们的值也相同，故 $s + u = t + v$ 为“真”。
+
+在第 7.1 节中我们曾用 $\CJ$ 证明了这些等同公理的一个特例。如果改为直接将它们作为初始矢列加入，我们便能得到如下命题：
+
+\begin{bookthm}{命题}{7.12}
+设 $t$ 为不含自由变元的项，且 $n = \val{t}$ 为其值。则 $\seq t = \num{n}$ 存在简单证明。
+\end{bookthm}
+
+\begin{proof}
+我们首先确立两条引理：(1) 若 $k = n + m$，则 $\seq \num{n} + \num{m} = \num{k}$ 存在简单证明；(2) 若 $k = nm$，则 $\seq \num{n} \cdot \num{m} = \num{k}$ 存在简单证明。
+
+先证第一条引理，对 $m$ 施归纳。
+
+\textbf{归纳基础}。当 $m = 0$ 时，需证若 $k = n + 0$，则 $\seq (\num{n} + 0) = \num{k}$。但此时 $n = k$，故 $\num{k}$ 与 $\num{n}$ 是同一个项，该矢列正是公理 $\text{PA}_S 7$ 的一个实例。
+
+\textbf{归纳步骤}。设命题对 $m$ 和 $n$ 成立，现证其对 $m + 1$ 和 $n$ 成立。令 $k = n + m$。由归纳假设，存在 $\seq \num{n} + \num{m} = \num{k}$ 的简单证明 $\pi_1$。我们要证 $\seq \num{n} + \num{m}' = \num{k}'$ 存在简单证明。证明如下：
+\fitproof{
+  \infer[\mathrm{tr}]{\seq \num{n} + \num{m}' = \num{k}'}{
+    \seq \num{n} + \num{m}' = (\num{n} + \num{m})'
+    &
+    \infer[\CUT]{\seq (\num{n} + \num{m})' = \num{k}'}{
+      \vproof{\pi_1}{\seq \num{n} + \num{m} = \num{k}}
+      &
+      \num{n} + \num{m} = \num{k} \seq (\num{n} + \num{m})' = \num{k}'
+    }
+  }
+}
+另一条引理留作习题。
+
+现在证明主命题：$\seq t = \num{n}$ 存在简单证明。对 $t$ 中符号 ${}', +, \cdot$ 出现的总次数施归纳。若该次数为 $0$，则 $t$ 就是符号 $0$，其值 $n = 0$，且 $\num{n}$ 也是符号 $0$。于是 $\seq t = \num{n}$ 即 $\seq 0 = 0$，是公理 $\text{PA}_S 1$ 的实例。若该次数大于 $0$，则有三种情形：(1) $t$ 形如 $s'$；(2) $t$ 形如 $(s_1 + s_2)$；或 (3) $t$ 形如 $(s_1 \cdot s_2)$。下面证明情形 (2)，其余情形留作习题。项 $s_1$ 和 $s_2$ 中 ${}', +, \cdot$ 的出现次数少于 $t$，故归纳假设适用。令 $n_1 = \val{s_1}$，$n_2 = \val{s_2}$，显然 $n = n_1 + n_2$。由归纳假设，存在 $\seq s_1 = \num{n_1}$ 与 $\seq s_2 = \num{n_2}$ 的简单证明 $\pi_1$ 与 $\pi_2$；由第一条引理，存在 $\seq \num{n_1} + \num{n_2} = \num{n}$ 的简单证明 $\pi$。于是 $\seq t = \num{n}$ 的简单证明如下：
+\fitproof{
+  \infer[\mathrm{tr}]{\seq s_1 + s_2 = \num{n}}{
+    \infer[\CUT]{\seq s_1 + s_2 = \num{n_1} + \num{n_2}}{
+      \vproof{\pi_2}{\seq s_2 = \num{n_2}}
+      &
+      \infer[\CUT]{s_2 = \num{n_2} \seq s_1 + s_2 = \num{n_1} + \num{n_2}}{
+        \vproof{\pi_1}{\seq s_1 = \num{n_1}}
+        &
+        s_1 = \num{n_1}, s_2 = \num{n_2} \seq s_1 + s_2 = \num{n_1} + \num{n_2}
+      }
+    }
+    &
+    \vproof{\pi}{\seq \num{n_1} + \num{n_2} = \num{n}}
+  }
+}
+最上方切的右前提是一条等同公理。
+\end{proof}
+
+\begin{bookprob}{7.13}
+证明：若 $k = nm$，则 $\seq \num{n} \cdot \num{m} = \num{k}$ 存在简单证明。
+\end{bookprob}
+
+\begin{bookprob}{7.14}
+完成命题 7.12 证明中的其余两种情形，即：(1) 若 $\val{s} = n$ 且 $\seq s = \num{n}$ 存在简单证明，则 $\seq s' = \num{n+1}$ 也存在简单证明；以及 (3) 若 $\val{s_1} = n_1$、$\val{s_2} = n_2$ 且 $\seq s_1 = \num{n_1}$ 与 $\seq s_2 = \num{n_2}$ 存在简单证明，则 $\seq s_1 \cdot s_2 = \num{n_1 n_2}$ 也存在简单证明。
+\end{bookprob}
+
+\section{预备细节}
+\label{sec:7.3}
+
+为了描述一致性证明，我们必须回顾第 5 章中的若干定义与结果，并引入一些额外术语。
+
+首先，回想由命题 5.17 可知，我们可以将逻辑公理矢列 $A \seq A$ 替换为从原子逻辑公理出发的推导。因此，从现在起我们可以假定所有证明仅包含原子逻辑公理。
+
+我们还要回忆 $\LK$ 中\textbf{正则证明}（regular proof）的概念：一个证明称为正则的，如果每个本征变元仅用于一次 $\forall\mathrm{r}$ 或 $\exists\mathrm{l}$ 应用，并且仅出现在该推理之上（定义 5.22）。我们可以将这一定义推广到 $\PA$ 中的证明。
+
+\begin{bookdef}{定义}{7.15}
+$\PA$ 中的一个证明 $\pi$ 称为\textbf{正则的}（regular），如果 $\pi$ 中出现的每个本征变元都恰好是一次 $\forall\mathrm{r}$、$\exists\mathrm{l}$ 或 $\CJ$ 推理的本征变元，并且仅出现在该推理之上。
+\end{bookdef}
+
+\begin{bookthm}{命题}{7.16}
+任意证明都可以转化为正则证明。
+\end{bookthm}
+
+\begin{proof}
+只要在引理 5.19 与推论 5.21 的证明中同样覆盖 $\CJ$ 的情形，命题 5.23 的证明即可照搬通过。此部分留作习题。
+\end{proof}
+
+\begin{bookprob}{7.17}
+完成引理 5.19 归纳步骤中 $\pi(a)$ 以 $\CJ$ 推理结尾的情形。
+\end{bookprob}
+
+\begin{bookprob}{7.18}
+在 $\LK$ 中命题 5.23 的证明反复用到了推论 5.21。请重新表述该推论，使其可用于证明 $\PA$ 中的每个证明都可转化为正则证明，并利用上一题扩展到 $\PA$ 的引理 5.19 加以证明。
+\end{bookprob}
+
+\begin{bookthm}{命题}{7.19}
+若 $\pi(a)$ 是包含自由变元 $a$ 的矢列 $S(a)$ 的正则证明，$t$ 是不含 $\pi(a)$ 的任何本征变元的项，则将 $\pi$ 中各处的 $a$ 替换为 $t$ 将得到矢列 $S(t)$ 的一个证明 $\pi(t)$。
+\end{bookthm}
+
+\begin{proof}
+由于在正则证明中，任意本征变元 $c$ 仅用于 $\pi$ 中的一次推理且不出现在其下方，故 $c$ 不能出现在末矢列中。因此自由变元 $a$ 未被用作本征变元。只要一个自由变元不是某次推理的本征变元，在前提与结论中同时将该变元替换为同一项 $t$ 后，该推理依然保持正确。
+\end{proof}
+
+\begin{bookthm}{命题}{7.20}
+若 $\pi$ 是正则证明且其末矢列不含自由变元，则将 $\pi$ 中每个未用作本征变元的自由变元替换为 $0$ 所得的 $\pi'$ 是同一末矢列的证明。
+\end{bookthm}
+
+\begin{proof}
+对证明的大小施归纳。将自由变元统一替换为项保持推理的正确性，唯一可能的例外是代入到 $\forall\mathrm{r}$、$\exists\mathrm{l}$ 与 $\CJ$ 的本征变元中，但这些变元已被排除。由于末矢列不含自由变元，所得证明仍是同一末矢列的证明。
+\end{proof}
+
+当然，如果末矢列确实包含自由变元，上述替换操作依然有效，只是所得证明的末矢列会随之改变。例如，下面左侧的证明可以转化为右侧的证明，所有公理仍是公理，所有推理仍然正确：
+\fitproof{
+  \infer[\neg\mathrm{l}]{\neg b = a,\, a = b \wedge \neg b = a \seq}{
+    \infer[\wedge\mathrm{l}]{a = b \wedge \neg b = a \seq b = a}{a = b \seq b = a}
+  }
+  \qquad\longrightarrow\qquad
+  \infer[\neg\mathrm{l}]{\neg 0 = 0,\, 0 = 0 \wedge \neg 0 = 0 \seq}{
+    \infer[\wedge\mathrm{l}]{0 = 0 \wedge \neg 0 = 0 \seq 0 = 0}{0 = 0 \seq 0 = 0}
+  }
+}
+然而，当某个变元被用作本征变元时，它不会被替换为常元 $0$，例如：
+\fitproof{
+  \infer[\forall\mathrm{r}]{\seq \forall y\,\neg(a = y \wedge \neg y = a)}{
+    \infer[\neg\mathrm{r}]{\seq \neg(a = b \wedge \neg b = a)}{
+      \infer[\CL]{a = b \wedge \neg b = a \seq}{
+        \infer[\wedge\mathrm{l}]{a = b \wedge \neg b = a,\, a = b \wedge \neg b = a \seq}{
+          \infer[\neg\mathrm{l}]{\neg b = a,\, a = b \wedge \neg b = a \seq}{
+            \infer[\wedge\mathrm{l}]{a = b \wedge \neg b = a \seq b = a}{a = b \seq b = a}
+          }
+        }
+      }
+    }
+  }
+  \quad\longrightarrow\quad
+  \infer[\forall\mathrm{r}]{\seq \forall y\,\neg(0 = y \wedge \neg y = 0)}{
+    \infer[\neg\mathrm{r}]{\seq \neg(0 = b \wedge \neg b = 0)}{
+      \infer[\CL]{0 = b \wedge \neg b = 0 \seq}{
+        \infer[\wedge\mathrm{l}]{0 = b \wedge \neg b = 0,\, 0 = b \wedge \neg b = 0 \seq}{
+          \infer[\neg\mathrm{l}]{\neg b = 0,\, 0 = b \wedge \neg b = 0 \seq}{
+            \infer[\wedge\mathrm{l}]{0 = b \wedge \neg b = 0 \seq b = 0}{0 = b \seq b = 0}
+          }
+        }
+      }
+    }
+  }
+}
+
+上述命题确立了：当处理末矢列不含自由变元的证明时，我们可以假定证明是正则的，并且其中出现的所有自由变元都是本征变元。这一性质对于消去 $\CJ$ 推理至关重要。
+
+为了描述根岑一致性证明所使用的方法，我们需要更精确地刻画证明中矢列出现与公式出现之间的关系。特别地，我们关心证明中的哪些公式出现是由哪些先前的公式出现产生的。
+
+\begin{bookdef}{定义}{7.21}
+在证明中，若以矢列 $S$ 结尾的子证明包含矢列 $S'$，则称 $S$ 出现在 $S'$ \textbf{下方}（below），并称 $S'$ 出现在 $S$ \textbf{上方}（above）。
+\end{bookdef}
+
+\begin{bookdef}{定义}{7.22}
+在证明中出现的任意推理 $I$ 里，称结论中的公式出现 $F'$ 是前提中的公式出现 $F$ 的\textbf{后继}（successor），当且仅当以下情形之一成立：
+\begin{enumerate}
+  \item $I$ 是运算推理，$F$ 是辅助公式，且 $F'$ 是主公式（例如，$\wedge\mathrm{r}$ 规则结论中的 $A \wedge B$ 是左前提中 $A$ 的出现以及右前提中 $B$ 的出现的后继）。
+  \item $I$ 是收缩规则，$F'$ 是结论中收缩公式 $A$ 的出现，且 $F$ 是前提中指出的两个收缩公式 $A$ 出现之一。
+  \item $I$ 是交换规则，$F'$ 与 $F$ 分别是结论和前提中被交换的同一公式的对应出现。
+  \item $I$ 是归纳规则，$F'$ 是结论左件中 $A(0)$ 的出现，$F$ 是前提左件中 $A(a)$ 的出现。
+  \item $I$ 是归纳规则，$F'$ 是结论右件中 $A(t)$ 的出现，$F$ 是前提右件中 $A(a')$ 的出现。
+  \item $I$ 是任意规则，$F'$ 与 $F$ 分别是结论和前提中旁公式（side formulas）里同一公式的对应出现。
+\end{enumerate}
+若 $F'$ 是 $F$ 的后继，则称 $F$ 是 $F'$ 的\textbf{前驱}（predecessor）。
+\end{bookdef}
+
+\begin{bookprob}{7.23}
+写出例 7.1 中的证明 $\pi_1$，圈出其中的每一个公式出现，并在每次推理中从每个公式画箭头指向其后继。
+\end{bookprob}
+
+注意，切公式与末矢列中的公式没有后继，而弱化公式与初始矢列中的公式没有前驱。下面我们定义由后继关系连接起来的公式出现\textbf{束}（bundle）。
+
+\begin{bookdef}{定义}{7.24}
+证明中的公式出现序列 $F_1, \dots, F_n$ 称为一个\textbf{束}（bundle），如果 $F_{i+1}$ 是 $F_i$ 的后继，$F_1$ 没有前驱（即是弱化公式或出现在初始矢列中），且 $F_n$ 没有后继（即是切公式或出现在末矢列中）。若 $i < j$，则称 $F_i$ 是 $F_j$ 的\textbf{祖先}（ancestor），$F_j$ 是 $F_i$ 的\textbf{后代}（descendant）。
+\end{bookdef}
+
+我们之所以必须引入束、祖先公式与后代公式的概念，是因为——与切消定理不同——根岑的归约操作不是严格局部的：它们不仅作用于子证明，而且作用于束中同一公式两次出现之间的证明片段。\footnote{相比之下，切消定理使用的是局部操作。例如，紧邻 $\mathrm{mix}$ 上方推理的前提子证明通过更简单的 $\mathrm{mix}$ 组合起来，而子证明本身并不改变。}此外，对于归约程序而言，区分哪些公式会在切中“消失”（因而不对末矢列作直接贡献）以及哪些公式出现可以一路追踪到末矢列是非常重要的。为此，我们作出如下定义：
+
+\begin{bookdef}{定义}{7.25}
+若一个束的最后一个公式是某次切中的切公式，则称该束为\textbf{隐式束}（implicit bundle）；否则称为\textbf{显式束}（explicit bundle）。进一步地，若证明中某次推理的主公式属于隐式束，则称该推理为\textbf{隐式推理}（implicit inference）；否则称为\textbf{显式推理}（explicit inference）。
+\end{bookdef}
+
+显然，显式束的最后一个公式必定属于末矢列。注意，如果末矢列仅包含原子语句，或者它是空矢列（根岑用于证明一致性的特例），那么每一次运算推理都是隐式的。否则，该运算推理的主公式就不是原子公式，却又是末矢列中某个公式的祖先，这是不可能的。
+
+你可以把一个束想象成公式在证明中的完整“历史”：从它在初始矢列中或作为弱化公式的首次出现开始，历经对它施加的所有运算，直到它最终作为切的前提中的公式或末矢列中的公式出现。隐式束追踪的是因切而从末矢列中消去的公式的历史；显式束则追踪最终仍留在末矢列中的公式的历史。\footnote{在根岑的原论文中，他定义了“簇”（cluster）的概念：簇是一组公式出现的集合，其中任意两个出现要么 (a) 是收缩前提中被收缩的两个出现，要么 (b) 是切中的两个切公式出现，要么 (c) 其中一个是另一个的后代。本书改用竹内外史（Takeuti）的“束”概念，因为它起到相同作用，且更加精确灵活。}
+
+在下面这个例子中，带浅底框的两个公式出现序列构成隐式束，因为它们的末公式（$\neg B$ 与 $A \wedge B$）是切公式（实际上该例中共有五个隐式束，此处暂只标出两个）；带实线框的两个公式序列构成显式束。虚线推理是隐式推理，实线推理是显式推理：
+\fitproof{
+  \infer[\CUT]{\sboxf{\neg A}, A, B \seq \sboxf{(A \vee C) \wedge (B \vee C)}}{
+    \infer[\WR]{\sboxf{\neg A}, A, B \seq A \wedge B}{
+      \infer[\CUT]{\sboxf{\neg A}, A, B \seq}{
+        \infer[\WR]{\sboxf{\neg A}, A \seq \neg B}{
+          \infer[\neg\mathrm{l}]{\sboxf{\neg A}, A \seq}{A \seq A}
+        }
+        &
+        \dashinfer[\neg\mathrm{l}]{\dboxf{\neg B}, B \seq}{B \seq B}
+      }
+    }
+    &
+    \infer[\wedge\mathrm{r}]{\dboxf{A \wedge B} \seq \sboxf{(A \vee C) \wedge (B \vee C)}}{
+      \infer[\vee\mathrm{r}]{\dboxf{A \wedge B} \seq A \vee C}{
+        \dashinfer[\wedge\mathrm{l}]{\dboxf{A \wedge B} \seq A}{A \seq A}
+      }
+      &
+      \infer[\vee\mathrm{r}]{A \wedge B \seq B \vee C}{
+        \dashinfer[\wedge\mathrm{l}]{A \wedge B \seq B}{B \seq B}
+      }
+    }
+  }
+}
+
+在归约程序中，最受关注的是位于最下方隐式运算推理与末矢列之间的那部分证明。由于这些推理是隐式的，它们的主公式将会“消失”——即它们所属的束终结于切，而不会一直延伸到末矢列。根岑的归约程序正是聚焦于证明的这一部分。我们称其为证明的\textbf{末端部分}（end-part，根岑称之为“ending”），严格定义如下：
+
+\begin{bookdef}{定义}{7.26}
+证明的\textbf{末端部分}（end-part）是满足以下条件的最小证明部分：
+\begin{enumerate}
+  \item 末矢列属于末端部分。
+  \item 若某次推理的结论属于末端部分，则除非该推理是隐式运算推理，否则其前提也属于末端部分。
+\end{enumerate}
+\end{bookdef}
+
+换言之，末端部分由所有位于如下线（thread）上的矢列组成：从末矢列向上直到最下方的隐式运算推理的结论（含该结论），或者若该线上根本没有隐式运算推理，则一直延伸到初始矢列。\footnote{一条\textbf{线}（thread）是证明中矢列出现的序列，其中每个矢列都是某次推理的前提，而该推理的结论是线中的下一个矢列。}这些最下方的隐式运算推理称为\textbf{边界推理}（boundary inferences）。例如，在前面的例子中共有五个隐式束：两个终结于切公式 $\neg B$ 的前提（长度分别为 1 和 2），三个终结于切公式 $A \wedge B$ 的两个出现（长度分别为 1、4 和 4）。下面我们用浅底框标出所有隐式束中的公式；三条虚线运算推理正是隐式运算推理（因为它们的主公式属于隐式束），并且它们也是边界推理（因为它们是最下方的隐式运算推理），它们下方的一切都属于末端部分：
+\fitproof{
+  \infer[\CUT]{\neg A, A, B \seq (A \vee C) \wedge (B \vee C)}{
+    \infer[\WR]{\neg A, A, B \seq \dboxf{A \wedge B}}{
+      \infer[\CUT]{\neg A, A, B \seq}{
+        \infer[\WR]{\neg A, A \seq \dboxf{\neg B}}{
+          \infer[\neg\mathrm{l}]{\neg A, A \seq}{A \seq A}
+        }
+        &
+        \dashinfer[\neg\mathrm{l}]{\dboxf{\neg B}, B \seq}{\dboxf{B} \seq B}
+      }
+    }
+    &
+    \infer[\wedge\mathrm{r}]{\dboxf{A \wedge B} \seq (A \vee C) \wedge (B \vee C)}{
+      \infer[\vee\mathrm{r}]{\dboxf{A \wedge B} \seq A \vee C}{
+        \dashinfer[\wedge\mathrm{l}]{\dboxf{A \wedge B} \seq A}{\dboxf{A} \seq A}
+      }
+      &
+      \infer[\vee\mathrm{r}]{\dboxf{A \wedge B} \seq B \vee C}{
+        \dashinfer[\wedge\mathrm{l}]{\dboxf{A \wedge B} \seq B}{\dboxf{B} \seq B}
+      }
+    }
+  }
+}
+可以看到，末端部分最上方的矢列要么是（隐式）运算推理的结论，要么是初始矢列。在此例中，末矢列包含复合公式，因此末端部分除结构推理外还包含运算推理。然而请注意，位于三条虚线边界推理下方的所有运算推理都是显式的，因为它们的主公式没有被切消去。
+
+在一致性证明中，我们关注的是原子末矢列的证明。由于末矢列是原子的，此类证明中的每一次运算推理必为隐式的——否则其主公式将是非原子公式，却又是末矢列中某公式的祖先，这与末矢列仅由原子公式构成相矛盾。因此，在这样的证明中，末端部分由所有位于末矢列与初始矢列或最下方运算推理之间的矢列构成。
+
+\section{一致性证明概览}
+\label{sec:7.4}
+
+设 $\pi$ 是一个从原子公理出发的正则证明，其末矢列仅由原子语句（不含变元的原子公式）构成，且证明中仅有的自由变元都是本征变元（这包括末矢列为空矢列的特例，即假想的矛盾证明）。我们希望找到一种方法将 $\pi$ 转化为简单证明，即不含任何变元，也不含运算推理、归纳推理或复合切的证明。一旦做到这一点，我们就证明了 $\PA$ 是一致的，因为由命题 7.10 可知，任何假矢列（包括空矢列）都不可能存在简单证明。
+
+根岑一致性证明的总体策略是对证明依次施加以下三个归约步骤：
+\begin{enumerate}
+  \item 将“合适的”归纳推理替换为（切公式可能为复合公式的）切推理；
+  \item 消去弱化推理；
+  \item 消去“合适的”复合切推理。
+\end{enumerate}
+这些步骤都仅作用于证明的末端部分，因为只有在末端部分中才能保证“合适的”归纳推理与复合切的存在性。
+
+步骤 1 可以直接对一个合适的归纳推理完成：一致性证明的第一个关键步骤就是展示如何将单次归纳推理替换为一系列切推理，我们将在第 7.5 节详细说明。反复应用这一步直至末端部分中的所有 $\CJ$ 推理都被移除，便得到证明 $\pi^*$。
+
+在从末端部分移除所有 $\CJ$ 推理之后，我们移除末端部分中的弱化推理（步骤 2），得到证明 $\pi^{**}$。这是一个相对直接但必不可少的准备步骤，为关键的消切步骤铺平道路。我们将其细节推迟到第 7.8 节。
+
+步骤 3 并非一步到位，而是像切消定理那样，将一个恰当选取的切进行“归约”：把以该切结尾的子证明替换为一个修改后的子证明。这个新子证明通常更大，可能包含原有切（和归纳推理）的多份拷贝以及新引入的切。我们考察 $\pi^{**}$ 中以复合切结尾的子证明，其切公式 $C$ 在左右两侧分别由运算推理引入；我们将其替换为以度更低的公式上的切结尾的子证明，同时移除了引入该切公式的运算推理。与切消定理类似，这要求我们能够找到 $C$ 在右件作为主公式的矢列（在左前提的证明中）以及 $C$ 在左件作为主公式的矢列（在右前提的证明中）。这些矢列正是边界推理的结论（它们是末端部分与证明其余部分的边界）。在把 $C$ 上的切“归约”为 $C$ 的子公式上的切时，这些边界推理被替换为弱化推理。结果，在新证明中，包含这些推理的线上的边界被“抬高”了——原先位于边界之上的证明部分现在落到了边界之下。这特别意味着，在新的“归约后”的证明中，额外的归纳推理与复合切可能会进入末端部分。我们将在第 7.6 节详细描述切的归约。
+
+通过在证明的每条线上重复执行步骤 1--3，边界就这样被不断抬高，直至线上不再有任何边界推理。当整个证明本身就是它的末端部分，且其中所有的归纳推理和复合切都被移除时，归约即告完成。
+
+\section{替换归纳推理}
+\label{sec:7.5}
+
+现在我们更详细地讨论步骤 1。回想 $\CJ$ 推理的形式为：
+\fitproof{
+  \infer[\CJ]{F(0), \Gamma \seq \Theta, F(t)}{F(a), \Gamma \seq \Theta, F(a')}
+}
+其中 $F(0)$ 与 $F(t)$ 是 $\CJ$ 的主公式。注意，一般而言 $t$ 可以是任意项，包括含有自由变元（或本身就是自由变元）的项。所谓“合适的”归纳推理，是指 $t$ 不含任何自由变元（即 $t$ 是闭项）的归纳推理。一般地，$t$ 可以由 $0, {}', +, \cdot$ 构成。为了保持简洁，我们暂时假定证明中不出现 $+$ 和 $\cdot$，即 $t$ 仅由 $0$ 和 ${}'$ 构成，换言之 $t$ 形如 $\num{n}$。因此，合适的归纳推理形如：
+\fitproof{
+  \infer[\CJ]{F(0), \Gamma \seq \Theta, F(\num{n})}{F(a), \Gamma \seq \Theta, F(a')}
+}
+步骤 3 中对复合切的消去有时会把一个归纳推理变成一个新的、但同样合适的归纳推理。与切消定理一样，这些归约步骤不是同时作用于所有归纳和切，而是一次只作用于一个恰当选取的归纳或切。
+
+首先，我们确认：只要末端部分中存在 $\CJ$ 推理，就一定存在合适的 $\CJ$ 推理。
+
+\begin{bookthm}{命题}{7.27}
+设 $\pi$ 是一个除本征变元外不含其他自由变元的正则证明。若 $I$ 是 $\pi$ 末端部分中的一个最下方的归纳推理，则 $I$ 的主公式 $F(t)$ 不含自由变元。
+\end{bookthm}
+
+\begin{proof}
+$I$ 的下方不可能有任何本征变元推理。首先，末端部分不含 $\forall\mathrm{r}$ 和 $\exists\mathrm{l}$ 等运算推理；其次，因为 $I$ 是末端部分中最下方的 $\CJ$ 推理，$I$ 的下方也没有 $\CJ$ 推理。由于 $\pi$ 中除本征变元外不含其他自由变元，这意味着 $F(t)$ 不含自由变元。
+\end{proof}
+
+\begin{bookthm}{命题}{7.28}
+设 $\pi$ 是一个不含自由变元的原子矢列的正则证明，其中所有自由变元都是本征变元，且所有公理都是原子的。则存在同一末矢列的证明 $\pi^*$，其末端部分不含任何 $\CJ$ 推理。
+\end{bookthm}
+
+\begin{proof}
+首先证明 $\pi$ 末端部分中的一个最下方的 $\CJ$ 推理可以被移除。由前一个命题，其主公式 $F(t)$ 不含自由变元，即 $t$ 是闭项 $\num{n}$。考虑以这样一个 $\CJ$ 结尾的子证明：
+\fitproof{
+  \infer[\CJ]{F(0), \Gamma \seq \Theta, F(\num{n})}{\vproof{\pi'(a)}{F(a), \Gamma \seq \Theta, F(a')}}
+}
+由命题 7.19，我们可以将证明 $\pi'(a)$ 中的 $a$ 替换为任意项 $s$，得到 $F(s), \Gamma \seq \Theta, F(s')$ 的证明 $\pi'(s)$。例如，取 $s$ 为 $\num{k}$，则末矢列为 $F(\num{k}), \Gamma \seq \Theta, F(\num{k+1})$（因为 $\num{k}'$ 即 $\num{k+1}$）。依次取 $s$ 为 $0, 0', \dots, \num{n-1}$，我们就得到如下一系列矢列的证明：
+\begin{align*}
+  F(0), \Gamma &\seq \Theta, F(0') \\
+  F(0'), \Gamma &\seq \Theta, F(0'') \\
+  F(0''), \Gamma &\seq \Theta, F(0''') \\
+  &\;\;\vdots \\
+  F(\num{n-1}), \Gamma &\seq \Theta, F(\num{n})
+\end{align*}
+由于前一个矢列后件中的公式 $F(\num{k}')$（未必是原子的）与下一个矢列前件中的公式 $F(\num{k+1})$ 完全相同，我们可以对该序列中任意相邻的两个矢列应用切规则。最终，我们得到 $F(0), \Gamma \seq \Theta, F(\num{n})$ 的如下证明：
+\fitproof{
+  \dinfer[\mathrm{I, C}]{F(0), \Gamma \seq \Theta, F(\num{n})}{
+    \infer[\CUT]{F(0), \Gamma, \Gamma \seq \Theta, \Theta, F(\num{n})}{
+      \vproof{\vdots}{
+        \dinfer[\mathrm{I, C}]{F(0), \Gamma \seq \Theta, F(\num{n-1})}{
+          \vproof{\vdots}{
+            \dinfer[\mathrm{I, C}]{F(0), \Gamma \seq \Theta, F(0''')}{
+              \infer[\CUT]{F(0), \Gamma, \Gamma \seq \Theta, \Theta, F(0''')}{
+                \dinfer[\mathrm{I, C}]{F(0), \Gamma \seq \Theta, F(0'')}{
+                  \infer[\CUT]{F(0), \Gamma, \Gamma \seq \Theta, \Theta, F(0'')}{
+                    \vproof{\pi'(0)}{F(0), \Gamma \seq \Theta, F(0')}
+                    &
+                    \vproof{\pi'(0')}{F(0'), \Gamma \seq \Theta, F(0'')}
+                  }
+                }
+                &
+                \vproof{\pi'(0'')}{F(0''), \Gamma \seq \Theta, F(0''')}
+              }
+            }
+          }
+        }
+      }
+      &
+      \vproof{\pi'(\num{n-1})}{F(\num{n-1}), \Gamma \seq \Theta, F(\num{n})}
+    }
+  }
+}
+在 $n = 0$ 的情形下，$\CJ$ 推理的结论是 $F(0), \Gamma \seq \Theta, F(0)$。此时我们可以直接用
+\fitproof{
+  \dinfer[\mathrm{W, I}]{F(0), \Gamma \seq \Theta, F(0)}{F(0) \seq F(0)}
+}
+替换整个以该 $\CJ$ 结尾的子证明。
+
+由于我们现在只考虑位于末端部分的 $\CJ$ 推理，其下方不存在量词推理。因此，只要末矢列不含自由变元，通过命题 7.20 将非本征自由变元替换为 $0$，我们就能保证最下方 $\CJ$ 推理的主公式 $F(t)$ 中的 $t$ 是一个数词 $\num{n}$。\footnote{在我们假定证明不含 $+$ 和 $\cdot$ 时，上述结论直接成立。在更一般的情形下，我们还需要知道：若 $\val{t} = n$，则 $F(\num{n}) \seq F(t)$ 可以不用 $\CJ$ 或复合切来证明。这由命题 7.12 对 $F(a)$ 的度施简单归纳即可得出，但需要额外的等同公理作为初始矢列，即 $a = b \seq a + c = b + c$、$a = b \seq c + a = c + b$、$a = b \seq a \cdot c = b \cdot c$ 与 $a = b \seq c \cdot a = c \cdot b$。}一般而言，归纳规则允许右件出现任意代入例 $F(t)$（包括 $t$ 含自由变元的情形）。那时便不能将归纳推理替换为一系列切，而且如果该归纳下方有 $\forall\mathrm{l}$ 或 $\exists\mathrm{r}$ 作用于 $F(t)$，则含自由（本征）变元的实例 $F(t)$ 是不可避免的。但在那种情形下，该归纳推理不会位于证明的末端部分。
+
+现在我们施归纳以得出完整结果。注意，归纳不能直接对末端部分中 $\CJ$ 推理的总数进行，因为移除最下方的 $\CJ$ 推理可能会产生一个末端部分含更多 $\CJ$ 推理的新证明：$\pi'(a)$ 本身可能包含 $\CJ$ 推理，而新证明包含 $n$ 份 $\pi'(a)$ 的拷贝——$\pi'(0), \dots, \pi'(\num{n-1})$——因而末端部分中的 $\CJ$ 总数可能增大到原来的 $n$ 倍。但是，新证明中每个 $\CJ$ 推理上方所含的 $\CJ$ 推理数目仍与它在 $\pi'(a)$ 中相同。因此，归纳是对“从边界推理到末矢列的线上 $\CJ$ 推理的最大数目”进行的；移除最下方的 $\CJ$ 推理会降低这一度量。
+
+更精确地说：称 $I_1, \dots, I_k$ 为 $\pi$ 末端部分中的一条\textbf{归纳链}（induction chain），当且仅当每个 $I_j$ 都是末端部分中的 $\CJ$ 推理，$I_{j+1}$ 出现在 $\pi$ 中 $I_j$ 的下方，并且在末端部分中，$I_1$ 上方、$I_j$ 与 $I_{j+1}$ 之间以及 $I_k$ 下方都不再有其他 $\CJ$ 推理。记 $m(\pi)$ 为 $\pi$ 末端部分中归纳链的最大长度，记 $o(\pi)$ 为 $\pi$ 末端部分中长度为 $m(\pi)$ 的归纳链的个数。显然，$m(\pi) = o(\pi) = 0$ 当且仅当末端部分中不含任何 $\CJ$ 推理。现在考虑一条最大长度 $m = m(\pi)$ 的归纳链。以 $I_m$ 的前提结尾的子证明 $\pi'(a)$ 不可能包含长度为 $m$ 的归纳链，否则加上 $I_m$ 就会产生一条更长的归纳链，与最大长度矛盾。按定义，该链的最后一个推理 $I_m$ 下方没有 $\CJ$ 推理。由于 $I_m$ 下方没有 $\CJ$ 推理，$I_m$ 的右主公式必形如 $F(\num{n})$。我们按上述方法用以 $I_m$ 结尾的子证明替换为一系列 $n$ 个切推理。通向这些新切推理前提的每个子证明 $\pi'(\num{k})$ 仅包含长度 $< m$ 的归纳链。因此，在新证明中，归纳链的最大长度 $\le m$，而长度为 $m$ 的归纳链的数目至少减少了 $1$。对 $m(\pi)$ 和 $o(\pi)$ 施双重归纳，命题得证。
+\end{proof}
+
+\begin{bookdef}{例}{7.29}
+下面用一个例子来说明这部分证明。考虑如下推导 $\pi$：
+\fitproof{
+  \infer[I_2 = \CJ]{0 = 0 \seq \num{2} = \num{2}}{
+    \infer[\CUT]{a = a \seq a' = a'}{
+      \infer[\WL]{a = a \seq 0 = 0}{\seq 0 = 0}
+      &
+      \infer[I_1 = \CJ]{0 = 0 \seq a' = a'}{
+        \infer[\WL]{b = b \seq b' = b'}{\seq b' = b'}
+      }
+    }
+  }
+}
+记以 $a = a \seq a' = a'$ 结尾的子证明为 $\pi_1(a)$，以 $b = b \seq b' = b'$ 结尾的子证明为 $\pi_2(b)$。这个推导具有原子末矢列，且其仅有的自由变元是两次 $\CJ$ 推理的本征变元。正如命题 7.27 所预言的，最下方 $\CJ$ 推理（$I_2$）的主公式 $F(t)$ 不含自由变元，即项 $t$ 形如 $\num{n}$（此处 $n = 2$）。该推导是正则的，并且它本身就是自己的末端部分。因此命题 7.28 适用。由于存在两个 $\CJ$ 推理，我们需要用到归纳步骤。这里有一条由 $I_1$ 与 $I_2$ 构成的长度为 $2$ 的归纳链；它是唯一的归纳链，故为最大长度，$m(\pi) = 2, o(\pi) = 1$。我们把最大长度归纳链中最下方的 $\CJ$ 推理 $I_2$ 替换为切。在本例中 $F(a)$ 是 $a = a$，因此取 $I_2$ 的前提 $a = a \seq a' = a'$，对 $k = 0, \dots, n-1$ 用 $\num{k}$ 代入 $a$，得到两个矢列 $0 = 0 \seq 0' = 0'$ 与 $0' = 0' \seq 0'' = 0''$ 及其推导 $\pi_1(0)$ 与 $\pi_1(0')$：
+\fitproof{
+  \pi_1(0): \quad
+  \infer[\CUT]{0 = 0 \seq 0' = 0'}{
+    \infer[\WL]{0 = 0 \seq 0 = 0}{\seq 0 = 0}
+    &
+    \infer[I_1 = \CJ]{0 = 0 \seq 0' = 0'}{
+      \infer[\WL]{b = b \seq b' = b'}{\seq b' = b'}
+    }
+  }
+  \qquad\qquad
+  \pi_1(0'): \quad
+  \infer[\CUT]{0' = 0' \seq 0'' = 0''}{
+    \infer[\WL]{0' = 0' \seq 0 = 0}{\seq 0 = 0}
+    &
+    \infer[I_1' = \CJ]{0 = 0 \seq 0'' = 0''}{
+      \infer[\WL]{b = b \seq b' = b'}{\seq b' = b'}
+    }
+  }
+}
+合并后的证明 $\pi'$ 为：
+\fitproof{
+  \infer[\CUT]{0 = 0 \seq \num{2} = \num{2}}{
+    \vproof{\pi_1(0)}{0 = 0 \seq 0' = 0'}
+    &
+    \vproof{\pi_1(0')}{0' = 0' \seq 0'' = 0''}
+  }
+}
+若将各处的 $t = t$ 简记为 $F(t)$，则可将 $\pi'$ 完整写出如下：
+\fitproof{
+  \infer[\CUT]{F(0) \seq F(0'')}{
+    \infer[\CUT]{F(0) \seq F(0')}{
+      \infer[\WL]{F(0) \seq F(0)}{\seq F(0)}
+      &
+      \infer[I_1 = \CJ]{F(0) \seq F(0')}{
+        \infer[\WL]{F(b) \seq F(b')}{\seq F(b')}
+      }
+    }
+    &
+    \infer[\CUT]{F(0') \seq F(0'')}{
+      \infer[\WL]{F(0') \seq F(0)}{\seq F(0)}
+      &
+      \infer[I_1' = \CJ]{F(0) \seq F(0'')}{
+        \infer[\WL]{F(b) \seq F(b')}{\seq F(b')}
+      }
+    }
+  }
+}
+新推导 $\pi'$ 仍然包含两个归纳推理，与原推导 $\pi$ 一样。它现在有两条归纳链（$I_1$ 与 $I_1'$）而非一条，但每条链的长度都只有 $1$。因此，尽管 $o(\pi') = 2$ 大于 $o(\pi) = 1$，归纳链的最大长度 $m(\pi')$ 却从 $2$ 降到了 $1$。事实上，剩下的两个 $\CJ$ 推理（$I_1, I_1'$）现在都是最下方的，从而由命题 7.27，其主公式都形如 $F(\num{n})$：在 $I_1$ 中 $n = 1$，在 $I_1'$ 中 $n = 2$。考察以 $I_1$ 和 $I_1'$ 结尾的两个子证明：
+\fitproof{
+  \infer[I_1 = \CJ]{F(0) \seq F(0')}{\infer[\WL]{F(b) \seq F(b')}{\seq F(b')}}
+  \qquad\qquad
+  \infer[I_1' = \CJ]{F(0) \seq F(0'')}{\infer[\WL]{F(b) \seq F(b')}{\seq F(b')}}
+}
+我们可以把以 $I_1$ 结尾的子证明替换为
+\fitproof{
+  \infer[\WL]{F(0) \seq F(0')}{\seq F(0')}
+}
+把以 $I_1'$ 结尾的子证明替换为
+\fitproof{
+  \infer[\CUT]{F(0) \seq F(0'')}{
+    \infer[\WL]{F(0) \seq F(0')}{\seq F(0')}
+    &
+    \infer[\WL]{F(0') \seq F(0'')}{\seq F(0'')}
+  }
+}
+所得证明 $\pi^*$ 不再包含任何 $\CJ$ 推理。
+\end{bookdef}
+
+\section{归约合适的切}
+\label{sec:7.6}
+
+复合切的归约是整个归约程序中最复杂的部分。要完整描述它，我们首先必须考虑如何用序数记号度量 $\PA$ 中证明的复杂度，这要等到第 9 章才会展开。不过，我们可以先描述最简单的情形：所要替换的复合切下方没有任何度大于或等于它的切。下面展示切公式 $C$ 为 $\forall x\, F(x)$ 时的归约方式。我们从如下形式的证明 $\pi$ 出发（其中上方直到 $\Gamma, \Delta \seq \Theta, \Lambda$ 的子证明记为 $\pi'$）：
+\fitproof{
+  \vproof{
+    \infer[\CUT]{\Gamma, \Delta \seq \Theta, \Lambda}{
+      \vproof{\pi_1'}{
+        \vproof{
+          \dashinfer[\forall\mathrm{r}]{\Gamma_1 \seq \Theta_1, \forall x\, F(x)}{
+            \vproof{\pi_1(a)}{\Gamma_1 \seq \Theta_1, F(a)}
+          }
+        }{\Gamma \seq \Theta, \forall x\, F(x)}
+      }
+      &
+      \vproof{\pi_2'}{
+        \vproof{
+          \dashinfer[\forall\mathrm{l}]{\forall x\, F(x), \Delta_1 \seq \Lambda_1}{
+            \vproof{\pi_2}{F(\num{n}), \Delta_1 \seq \Lambda_1}
+          }
+        }{\forall x\, F(x), \Delta \seq \Lambda}
+      }
+    }
+    \\[4pt]
+    \pi_4
+  }{\Pi \seq \Xi}
+}
+虚线表示边界推理。切公式 $\forall x\, F(x)$ 的两个出现都是边界推理主公式的后代。我们将 $\pi$ 中以 $\Gamma, \Delta \seq \Theta, \Lambda$ 结尾的子证明 $\pi'$ 替换为如下证明：\footnote{此处及下文有时为节省版面会将一个矢列中的公式分多行排版。}
+\fitproof{
+  \dinfer[\mathrm{I, C}]{\Gamma, \Delta \seq \Theta, \Lambda}{
+    \infer[\CUT]{\Gamma, \Delta, \Gamma, \Delta \seq \Theta, \Lambda, \Theta, \Lambda}{
+      \dinfer[\mathrm{I}]{\Gamma, \Delta \seq \Theta, \Lambda, F(\num{n})}{
+        \infer[\CUT]{\Gamma, \Delta \seq F(\num{n}), \Theta, \Lambda}{
+          \vproof{
+            \infer[\WR]{\Gamma_1 \seq F(\num{n}), \Theta_1, \forall x\, F(x)}{
+              \dinfer[\mathrm{I}]{\Gamma_1 \seq F(\num{n}), \Theta_1}{
+                \vproof{\pi_1(\num{n})}{\Gamma_1 \seq \Theta_1, F(\num{n})}
+              }
+            }
+            \\[2pt] \pi_1''
+          }{\Gamma \seq F(\num{n}), \Theta, \forall x\, F(x)}
+          &
+          \vproof{
+            \dashinfer[\forall\mathrm{l}]{\forall x\, F(x), \Delta_1 \seq \Lambda_1}{
+              \vproof{\pi_2}{F(\num{n}), \Delta_1 \seq \Lambda_1}
+            }
+            \\[2pt] \pi_2'
+          }{\forall x\, F(x), \Delta \seq \Lambda}
+        }
+      }
+      &
+      \dinfer[\mathrm{I}]{F(\num{n}), \Gamma, \Delta \seq \Theta, \Lambda}{
+        \infer[\CUT]{\Gamma, \Delta, F(\num{n}) \seq \Theta, \Lambda}{
+          \vproof{
+            \dashinfer[\forall\mathrm{r}]{\Gamma_1 \seq \Theta_1, \forall x\, F(x)}{
+              \vproof{\pi_1(a)}{\Gamma_1 \seq \Theta_1, F(a)}
+            }
+            \\[2pt] \pi_1'
+          }{\Gamma \seq \Theta, \forall x\, F(x)}
+          &
+          \vproof{
+            \infer[\WL]{\forall x\, F(x), \Delta_1, F(\num{n}) \seq \Lambda_1}{
+              \dinfer[\mathrm{I}]{\Delta_1, F(\num{n}) \seq \Lambda_1}{
+                \vproof{\pi_2}{F(\num{n}), \Delta_1 \seq \Lambda_1}
+              }
+            }
+            \\[2pt] \pi_2''
+          }{\forall x\, F(x), \Delta, F(\num{n}) \seq \Lambda}
+        }
+      }
+    }
+  }
+}
+子证明 $\pi_1''$ 和 $\pi_2''$ 分别与原证明中的 $\pi_1'$ 和 $\pi_2'$ 完全类似，只不过其中的每个矢列都在矢列箭头紧右侧（或紧左侧）额外携带了公式 $F(\num{n})$。
+
+显然，所得证明大得多。原先的两个运算边界推理仍然存在（分别在左侧 $\pi_2$ 拷贝的末尾与 $\pi_1(a)$ 的末尾），此外还多出了以它们的前提结尾、并将原运算推理替换为弱化的各一份拷贝（$\pi_1(\num{n})$ 与右侧的 $\pi_2$ 拷贝）。由于在后两个子证明中我们把运算推理替换成了弱化，它们不再以边界推理结尾——边界现在位于 $\pi_1(\num{n})$ 内部和右侧 $\pi_2$ 拷贝内部。原来只有一个切，现在变成了三个，其中只有一个切是在原切公式的真子公式上进行的。因此，反复应用这一归约是否构成一个必然终止的程序，这一点完全不是显而易见的。与切消程序不同，归约步骤 1--3 的应用次序并非由复合切与归纳推理的某种局部复杂度量决定，而是由整个证明的一个更复杂的度量决定。我们将在第 9 章证明整个归约程序确实必然终止。
+
+\begin{bookprob}{7.30}
+自行确信，归约 $\exists x\, F(x)$ 上的切与归约 $\forall x\, F(x)$ 上的切具有相同的程序。
+\end{bookprob}
+
+\begin{bookprob}{7.31}
+设你在末端部分中有一个公式 $A \supset B$ 上的合适切，例如：
+\fitproof{
+  \vproof{
+    \infer[\CUT]{\Gamma, \Delta \seq \Theta, \Lambda}{
+      \vproof{
+        \dashinfer[\supset\mathrm{r}]{\Gamma_1 \seq \Theta_1, A \supset B}{
+          \vproof{\pi_1}{A, \Gamma_1 \seq \Theta_1, B}
+        }
+        \\[2pt] \pi_1'
+      }{\Gamma \seq \Theta, A \supset B}
+      &
+      \vproof{
+        \dashinfer[\supset\mathrm{l}]{A \supset B, \Delta_1, \Delta_2 \seq \Lambda_1, \Lambda_2}{
+          \vproof{\pi_2}{\Delta_1 \seq \Lambda_1, A}
+          &
+          \vproof{\pi_3}{B, \Delta_2 \seq \Lambda_2}
+        }
+        \\[2pt] \pi_{23}'
+      }{A \supset B, \Delta \seq \Lambda}
+    }
+  }{\Pi \seq \Xi}
+}
+归约后的证明是什么？
+\end{bookprob}
+
+\begin{bookprob}{7.32}
+给出切公式为 $A \wedge B$ 的复合切归约中，原证明与新证明的形式。在 $A \vee B$ 的情形下，该归约应如何修改？
+\end{bookprob}
+
+\section{第一个完整示例}
+\label{sec:7.7}
+
+下面我们给出第一个示例，展示末端部分中 $\CJ$ 与复合切的消去。为此，我们对例 7.29 稍作修改：
+\fitproof{
+  \infer[I_2 = \CJ]{0 = 0 \seq \num{2} = \num{2}}{
+    \infer[\CUT]{a = a \seq a' = a'}{
+      \dashinfer[\wedge\mathrm{r}]{a = a \seq 0 = 0 \wedge \num{1} = \num{1}}{
+        \infer[\WL]{a = a \seq 0 = 0}{\seq 0 = 0}
+        &
+        \infer[\WL]{a = a \seq \num{1} = \num{1}}{\seq \num{1} = \num{1}}
+      }
+      &
+      \dashinfer[\wedge\mathrm{l}]{0 = 0 \wedge \num{1} = \num{1} \seq a' = a'}{
+        \infer[I_1 = \CJ]{0 = 0 \seq a' = a'}{
+          \infer[\WL]{b = b \seq b' = b'}{\seq b' = b'}
+        }
+      }
+    }
+  }
+}
+与前面一样，我们用虚线标出边界推理。为了提高可读性，再次把 $a = a$ 简记为 $F(a)$，并将左、右边界推理结尾的子证明分别记为 $\pi_1(a)$ 和 $\pi_2(a)$：
+\fitproof{
+  \infer[I_2 = \CJ]{F(0) \seq F(\num{2})}{
+    \infer[\CUT]{F(a) \seq F(a')}{
+      \dashinfer[\wedge\mathrm{r}]{F(a) \seq F(0) \wedge F(\num{1})}{
+        \infer[\WL]{F(a) \seq F(0)}{\seq F(0)}
+        &
+        \infer[\WL]{F(a) \seq F(\num{1})}{\seq F(\num{1})}
+      }
+      &
+      \dashinfer[\wedge\mathrm{l}]{F(0) \wedge F(\num{1}) \seq F(a')}{
+        \infer[I_1 = \CJ]{F(0) \seq F(a')}{
+          \infer[\WL]{F(b) \seq F(b')}{\seq F(b')}
+        }
+      }
+    }
+  }
+}
+在步骤 1 中，我们要将末端部分中的 $\CJ$ 推理替换为切。此处末端部分中只有一个 $\CJ$ 推理，即 $I_2$。令 $\pi_3(a)$ 为以其前提 $F(a) \seq F(a')$ 结尾的子证明。像前面一样，我们用 $\pi_3(0)$ 与 $\pi_3(\num{1})$ 所得的 $F(0) \seq F(0')$ 和 $F(\num{1}) \seq F(\num{1}')$ 之间的一次切来替换它：
+\fitproof{
+  \infer[\CUT]{F(0) \seq F(\num{2})}{
+    \infer[\CUT]{F(0) \seq F(0')}{
+      \vproof{\pi_1(0)}{F(0) \seq F(0) \wedge F(\num{1})}
+      &
+      \vproof{\pi_2(0)}{F(0) \wedge F(\num{1}) \seq F(0')}
+    }
+    &
+    \infer[\CUT]{F(\num{1}) \seq F(\num{1}')}{
+      \vproof{\pi_1(\num{1})}{F(\num{1}) \seq F(0) \wedge F(\num{1})}
+      &
+      \vproof{\pi_2(\num{1})}{F(0) \wedge F(\num{1}) \seq F(\num{1}')}
+    }
+  }
+}
+子证明 $\pi_1(0)$、$\pi_1(\num{1})$、$\pi_2(0)$ 与 $\pi_2(\num{1})$ 均以运算推理结尾，因此图中显示的矢列正是新证明末端部分的全部矢列。可以看到末端部分中不含弱化，故暂时跳过步骤 2。步骤 3 要求归约一个最下方的复合切。两个复合切都是最下方的复合切，任选其一即可。我们选取左侧那个结论为 $F(0) \seq F(0')$ 的切。前面的习题 7.32 要求给出此类切的一般归约形式；下面给出这一具体情形的结果。以左侧切结尾的子证明为：
+\fitproof{
+  \infer[\CUT]{F(0) \seq F(0')}{
+    \dashinfer[\wedge\mathrm{r}]{F(0) \seq F(0) \wedge F(\num{1})}{
+      \infer[\WL]{F(0) \seq F(0)}{\seq F(0)}
+      &
+      \infer[\WL]{F(0) \seq F(\num{1})}{\seq F(\num{1})}
+    }
+    &
+    \dashinfer[\wedge\mathrm{l}]{F(0) \wedge F(\num{1}) \seq F(0')}{
+      \infer[\CJ]{F(0) \seq F(0')}{
+        \infer[\WL]{F(b) \seq F(b')}{\seq F(b')}
+      }
+    }
+  }
+}
+它被替换为：
+\fitproof{
+  \dinfer[\CL, \CR]{F(0) \seq F(0')}{
+    \infer[\CUT]{F(0), F(0) \seq F(0'), F(0')}{
+      \vproof{\pi_4}{F(0) \seq F(0'), F(0)}
+      &
+      \vproof{\pi_4'}{F(0), F(0) \seq F(0')}
+    }
+  }
+}
+其中 $\pi_4$ 为：
+\fitproof{
+  \infer[\IR]{F(0) \seq F(0'), F(0)}{
+    \infer[\CUT]{F(0) \seq F(0), F(0')}{
+      \infer[\WR]{F(0) \seq F(0), F(0) \wedge F(\num{1})}{
+        \infer[\WL]{F(0) \seq F(0)}{\seq F(0)}
+      }
+      &
+      \dashinfer[\wedge\mathrm{l}]{F(0) \wedge F(\num{1}) \seq F(0')}{
+        \infer[\CJ]{F(0) \seq F(0')}{
+          \infer[\WL]{F(b) \seq F(b')}{\seq F(b')}
+        }
+      }
+    }
+  }
+}
+而 $\pi_4'$ 为：
+\fitproof{
+  \infer[\CUT]{F(0), F(0) \seq F(0')}{
+    \dashinfer[\wedge\mathrm{r}]{F(0) \seq F(0) \wedge F(\num{1})}{
+      \infer[\WL]{F(0) \seq F(0)}{\seq F(0)}
+      &
+      \infer[\WL]{F(0) \seq F(\num{1})}{\seq F(\num{1})}
+    }
+    &
+    \infer[\WL]{F(0) \wedge F(\num{1}), F(0) \seq F(0')}{
+      \infer[\CJ]{F(0) \seq F(0')}{
+        \infer[\WL]{F(b) \seq F(b')}{\seq F(b')}
+      }
+    }
+  }
+}
+注意，$\wedge\mathrm{r}$ 推理在 $\pi_4$ 中变成了 $\WR$，而 $\wedge\mathrm{l}$ 推理在 $\pi_4'$ 中变成了 $\WL$。因此，在所得证明中，位于这些新弱化上方的推理现在进入了末端部分，其中包括 $\pi_4'$ 中的一个 $\CJ$ 推理。回到步骤 1，必须将其移除。在此例中，这只需把
+\fitproof{
+  \infer[\CJ]{F(0) \seq F(0')}{\infer[\WL]{F(b) \seq F(b')}{\seq F(b')}}
+  \qquad\text{替换为}\qquad
+  \infer[\WL]{F(0) \seq F(0')}{\seq F(0')}
+}
+新证明的左半部分看起来如下：
+\fitproof{
+  \dinfer[\CL, \CR]{F(0) \seq F(0')}{
+    \infer[\CUT]{F(0), F(0) \seq F(0'), F(0')}{
+      \infer[\IR]{F(0) \seq F(0'), F(0)}{
+        \infer[\CUT]{F(0) \seq F(0), F(0')}{
+          \infer[\WR]{F(0) \seq F(0), F(0) \wedge F(\num{1})}{
+            \infer[\WL]{F(0) \seq F(0)}{\seq F(0)}
+          }
+          &
+          \vproof{\pi_2(0)}{F(0) \wedge F(\num{1}) \seq F(0')}
+        }
+      }
+      &
+      \infer[\CUT]{F(0), F(0) \seq F(0')}{
+        \vproof{\pi_1(0)}{F(0) \seq F(0) \wedge F(\num{1})}
+        &
+        \infer[\WL]{F(0) \wedge F(\num{1}), F(0) \seq F(0')}{
+          \infer[\WL]{F(0) \seq F(0')}{\seq F(0')}
+        }
+      }
+    }
+  }
+}
+回想 $\pi_1(0)$ 以 $\wedge\mathrm{r}$ 结尾，而 $\pi_2(0)$ 以 $\wedge\mathrm{l}$ 结尾，因此此处显示的所有矢列都属于末端部分。当然，这还不是完整证明：上述证明的末矢列是一个切的左前提，右前提是 $F(\num{1}) \seq F(\num{2})$。接下来我们要对该证明施加步骤 2，移除弱化。我们将在下一节讨论这一过程。事实上，这一过程最终会把整个左半部分简化为单条公理 $\seq F(0')$。连同未画出的右半部分，我们得到如下证明：
+\fitproof{
+  \infer[\CUT]{\seq F(\num{2})}{
+    \seq F(\num{1})
+    &
+    \infer[\CUT]{F(\num{1}) \seq F(\num{2})}{
+      \vproof{\pi_1(\num{1})}{F(\num{1}) \seq F(0) \wedge F(\num{1})}
+      &
+      \vproof{\pi_2(\num{1})}{F(0) \wedge F(\num{1}) \seq F(\num{1}')}
+    }
+  }
+}
+
+\begin{bookprob}{7.33}
+完成上述例子：对剩余的 $F(0) \wedge F(\num{1})$ 上的切应用步骤 3，并替换所得推导末端部分中的 $\CJ$ 推理。
+\end{bookprob}
+
+\section{弱化的消去}
+\label{sec:7.8}
+
+确保末端部分中存在可对其施加步骤 3 的合适复合切，要稍微复杂一些。步骤 3 要求一个复合切，其切公式在左右两侧都是边界推理主公式的后代。例如，如果切是在 $\forall x\, F(x)$ 上进行的，那么在左侧它必须是某个 $\forall\mathrm{r}$ 前提后件中 $F(a)$ 的后代，而在右侧它必须是某个 $\forall\mathrm{l}$ 前提前件中 $F(t)$ 的后代。然而一般说来，并非每个复合公式都是相应逻辑推理主公式的后代——它也可能是某个弱化引入公式的后代。因此，我们首先必须从末端部分移除弱化，从而得到一个简化的证明。新证明的末矢列未必与原末矢列完全相同，但一定是原末矢列的一个\textbf{子矢列}（sub-sequent）。（在假想的空矢列证明的情形下，末矢列必然不变，因为空矢列没有真子矢列。）
+
+\begin{bookthm}{命题}{7.34}
+设 $\pi$ 是一个原子末矢列 $\Gamma \seq \Theta$ 的证明，其末端部分不含自由变元，也不含归纳推理。则存在一个证明 $\pi^*$，其末端部分不含弱化，且其末矢列为 $\Gamma^* \seq \Theta^*$，其中 $\Gamma^* \subseteq \Gamma$ 且 $\Theta^* \subseteq \Theta$。
+\end{bookthm}
+
+\begin{proof}
+首先，如果 $\pi$ 的末端部分本身就不含弱化，显然直接取 $\pi^* = \pi$ 即可。
+
+下面对 $\pi$ 末端部分中的推理次数施归纳。
+
+\textbf{归纳基础}。若该次数为 $0$，则末端部分仅由末矢列构成，当然不含弱化推理，取 $\pi^* = \pi$ 即可。
+
+\textbf{归纳步骤}。设末端部分至少包含一次推理，并按 $\pi$ 的最后一次推理分情形讨论。最后一次推理不可能是边界推理（否则末端部分就只包含末矢列，因而不含弱化），故它只能是结构推理（弱化、收缩、交换或切）。按该推理逐一讨论：
+
+若最后一次推理是 $\WL$，则 $\pi$ 形如：
+\fitproof{
+  \infer[\WL]{A, \Gamma \seq \Theta}{\vproof{\pi_1}{\Gamma \seq \Theta}}
+}
+由归纳假设，存在末矢列为 $\Gamma^* \seq \Theta^*$ 且末端部分不含弱化的证明 $\pi_1^*$。令 $\pi^* = \pi_1^*$。（当末端部分中的推理次数为 $1$ 时，这就相当于直接删去弱化引入的公式。）最后一次推理为 $\WR$ 的情形完全相同。
+
+若最后一次推理是 $\CL$，则 $\pi$ 形如：
+\fitproof{
+  \infer[\CL]{A, \Gamma \seq \Theta}{\vproof{\pi_1}{A, A, \Gamma \seq \Theta}}
+}
+由归纳假设，存在末端部分不含弱化的证明 $\pi_1^*$，其末矢列为 $\Gamma^* \seq \Theta^*$、$A, \Gamma^* \seq \Theta^*$ 或 $A, A, \Gamma^* \seq \Theta^*$。在前两种情形下，令 $\pi^* = \pi_1^*$；在最后一种情形下，令 $\pi^*$ 为：
+\fitproof{
+  \infer[\CL]{A, \Gamma^* \seq \Theta^*}{\vproof{\pi_1^*}{A, A, \Gamma^* \seq \Theta^*}}
+}
+最后一次推理为 $\CR$ 的情形完全相同。
+
+若最后一次推理是 $\IL$，则 $\pi$ 形如：
+\fitproof{
+  \infer[\IL]{\Gamma, B, A, \Delta \seq \Theta}{\vproof{\pi_1}{\Gamma, A, B, \Delta \seq \Theta}}
+}
+由归纳假设得到证明 $\pi_1^*$，其末矢列为 $\Gamma^*, A, \Delta^* \seq \Theta^*$、$\Gamma^*, B, \Delta^* \seq \Theta^*$ 或 $\Gamma^*, A, B, \Delta^* \seq \Theta^*$。在前两种情形下，令 $\pi^* = \pi_1^*$；在第三种情形下，令 $\pi^*$ 为：
+\fitproof{
+  \infer[\IL]{\Gamma^*, B, A, \Delta^* \seq \Theta^*}{\vproof{\pi_1^*}{\Gamma^*, A, B, \Delta^* \seq \Theta^*}}
+}
+最后一次推理为 $\IR$ 的情形类似。
+
+若最后一次推理是切，则 $\pi$ 形如：
+\fitproof{
+  \infer[\CUT]{\Gamma, \Delta \seq \Theta, \Lambda}{
+    \vproof{\pi_1}{\Gamma \seq \Theta, A}
+    &
+    \vproof{\pi_2}{A, \Delta \seq \Lambda}
+  }
+}
+由归纳假设，存在末端部分不含弱化的证明 $\pi_1^*$ 与 $\pi_2^*$，其末矢列分别为 $\Gamma^* \seq \Theta^*, A^*$ 与 $A^*, \Delta^* \seq \Lambda^*$（其中任一侧的 $A^*$ 要么是 $A$，要么为空）。首先设 $\pi_1^*$ 的末矢列中 $A^*$ 为空，即其末矢列为 $\Gamma^* \seq \Theta^*$。由于 $\Gamma^* \subseteq \Gamma, \Delta$ 且 $\Theta^* \subseteq \Theta, \Lambda$，取 $\pi^* = \pi_1^*$ 即可满足要求：它是 $\pi$ 末矢列的子矢列的证明，且末端部分不含弱化。同理，若 $\pi_2^*$ 的末矢列中 $A^*$ 为空，则取 $\pi^* = \pi_2^*$。
+
+若 $\pi_1^*$ 和 $\pi_2^*$ 的末矢列中都保留了 $A$，则取 $\pi^*$ 为：
+\fitproof{
+  \infer[\CUT]{\Gamma^*, \Delta^* \seq \Theta^*, \Lambda^*}{
+    \vproof{\pi_1^*}{\Gamma^* \seq \Theta^*, A}
+    &
+    \vproof{\pi_2^*}{A, \Delta^* \seq \Lambda^*}
+  }
+}
+注意，弱化的消去可能会删去证明的某些部分，从而改变末端部分。但是，由于我们在运算（即边界）推理处停止弱化消去，新证明中的任何边界推理原本也都是旧证明中的边界推理。旧证明中位于边界之上的任何推理都不会进入新证明的末端部分。
+\end{proof}
+
+下面给出一个例子，说明如何从末端部分消去弱化。考察证明（其中 $\pi_1$ 以 $C \seq C, \neg B$ 结尾，$\pi_2$ 以 $\neg B, B \seq D$ 结尾，$\pi_3$ 以 $C, B \seq C, D$ 结尾，$\pi_4$ 以 $C, B \seq C, D, A \wedge B$ 结尾，$\pi_5$ 以 $A \wedge B \seq B$ 结尾）：
+\fitproof{
+  \infer[\CUT]{C, B \seq C, D, B}{
+    \infer[\WR]{C, B \seq C, D, A \wedge B}{
+      \infer[\CUT]{C, B \seq C, D}{
+        \dashinfer[\neg\mathrm{r}]{C \seq C, \neg B}{
+          \infer[\WL]{B, C \seq C}{C \seq C}
+        }
+        &
+        \infer[\WR]{\neg B, B \seq D}{
+          \dashinfer[\neg\mathrm{l}]{\neg B, B \seq}{B \seq B}
+        }
+      }
+    }
+    &
+    \dashinfer[\wedge\mathrm{l}]{A \wedge B \seq B}{B \seq B}
+  }
+}
+我们从边界推理出发向下推进，逐步消去弱化。子证明 $\pi_1$ 与 $\pi_5$ 的末端部分中不含任何推理，特别是不含弱化（尽管 $\pi_1$ 包含一次弱化，但该弱化不在末端部分中）。以 $\neg B, B \seq D$ 结尾的子证明 $\pi_2$ 在其末端部分中仅含一次推理 $\WR$；移除它便得到子矢列 $\neg B, B \seq$ 的证明 $\pi_2^*$：
+\fitproof{
+  \dashinfer[\neg\mathrm{l}]{\neg B, B \seq}{B \seq B}
+}
+接下来考虑以左侧切结尾的证明 $\pi_3$。由归纳假设，我们已有其前提子矢列的末端无弱化证明 $\pi_1$ 与 $\pi_2^*$。由于两者的末矢列都仍包含切公式 $\neg B$，我们用切将它们合并，得到 $\pi_3^*$：
+\fitproof{
+  \infer[\CUT]{C, B \seq C}{
+    \dashinfer[\neg\mathrm{r}]{C \seq C, \neg B}{
+      \infer[\WL]{B, C \seq C}{C \seq C}
+    }
+    &
+    \dashinfer[\neg\mathrm{l}]{\neg B, B \seq}{B \seq B}
+  }
+}
+证明 $\pi_4$ 以一次弱化结尾；我们刚刚求得其前提 $C, B \seq C, D$ 的子矢列证明为 $\pi_3^*$。省去这次弱化，取 $\pi_4^* = \pi_3^*$ 作为 $\pi_4$ 末矢列的子矢列的末端无弱化证明。
+
+最后考察底部的切。归纳假设给出了其两个前提的子矢列证明：$\pi_4^* = \pi_3^*$（证明 $C, B \seq C$）与 $\pi_5$（证明 $A \wedge B \seq B$）。这里，新的左前提不再包含切公式 $A \wedge B$，并且它本身已经是末矢列的子矢列。因此，$\pi_4^* = \pi_3^*$ 就已经是所求证明，而 $\Gamma^* \seq \Theta^*$ 即 $C, B \seq C$。
+
+\begin{bookprob}{7.35}
+将消去弱化的程序应用于习题 7.33 所得的结果。
+\end{bookprob}
+
+\section{合适切的存在性}
+\label{sec:7.9}
+
+归约程序的最后一步（步骤 3）作用于末端部分中的“合适切”。一个切称为\textbf{合适切}（suitable cut），如果它是复合切（即切公式非原子），并且前提中切公式的两个出现都是边界上运算推理主公式的后代。例如，若切在 $\neg A$ 上进行，证明可能形如：
+\fitproof{
+  \vproof{
+    \infer[\CUT]{\Gamma, \Delta \seq \Theta, \Pi}{
+      \vproof{
+        \dashinfer[\neg\mathrm{r}]{\Gamma_1 \seq \Theta_1, \neg A}{A, \Gamma_1 \seq \Theta_1}
+      }{\Gamma \seq \Theta, \neg A}
+      &
+      \vproof{
+        \dashinfer[\neg\mathrm{l}]{\neg A, \Delta_1 \seq \Pi_1}{\Delta_1 \seq \Pi_1, A}
+      }{\neg A, \Delta \seq \Pi}
+    }
+  }{\Pi' \seq \Xi}
+}
+其中虚线推理是边界上的运算推理，其结论中的 $\neg A$ 为主公式。
+
+换言之，这类切消去的复合公式满足：(a) 在左右两侧均由运算推理引入；(b) 在这些运算推理与该切之间只出现结构推理（可能包括其他切）。归约随后将该切替换为新的切，以使归约程序继续推进。因此，验证合适切总是存在是至关重要的。
+
+并非末端部分中的每个复合切都必然是合适切。为什么会这样？回想一下，合适切要求切公式在左、右前提中的两个出现都是边界上运算推理主公式的后代。下面给出一个末端部分中最下方的复合切\emph{不是}合适切的例子：
+\fitproof{
+  \infer[\CR]{A, B \seq A}{
+    \infer[\CUT]{A, B \seq A, A}{
+      \dashinfer[\neg\mathrm{r}]{\seq A, \neg A}{A \seq A}
+      &
+      \infer[\IL]{\neg A, A, B \seq A}{
+        \infer[\CUT]{A, B, \neg A \seq A}{
+          \dashinfer[\wedge\mathrm{r}]{A, B \seq A \wedge B}{
+            \dinfer[\WL, \IL]{A, B \seq A}{A \seq A}
+            &
+            \infer[\WL]{A, B \seq B}{B \seq B}
+          }
+          &
+          \dashinfer[\wedge\mathrm{l}]{A \wedge B, \neg A \seq A}{
+            \dinfer[\WR, \IL]{A, \neg A \seq A}{
+              \infer[\neg\mathrm{l}]{\neg A, A \seq}{A \seq A}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+在右侧分支中，$\neg A$ 并不是边界上隐式运算推理主公式的后代——它只是那次 $\neg\mathrm{l}$ 推理主公式的后代，而该 $\neg\mathrm{l}$ 虽是隐式的，却并不在边界上。
+
+顺便一提，对上述证明稍作改动还能看出：即使末端部分中的所有弱化都已消去，末端部分中的切公式仍然可能是某个弱化的后代。如下图所示，右侧分支中的 $\neg A$ 现在源自边界上方的一次弱化：
+\fitproof{
+  \infer[\CR]{A, B \seq A}{
+    \infer[\CUT]{A, B \seq A, A}{
+      \dashinfer[\neg\mathrm{r}]{\seq A, \neg A}{A \seq A}
+      &
+      \infer[\IL]{\neg A, A, B \seq A}{
+        \infer[\CUT]{A, B, \neg A \seq A}{
+          \dashinfer[\wedge\mathrm{r}]{A, B \seq A \wedge B}{
+            \dinfer[\WL, \IL]{A, B \seq A}{A \seq A}
+            &
+            \infer[\WL]{A, B \seq B}{B \seq B}
+          }
+          &
+          \dashinfer[\wedge\mathrm{l}]{A \wedge B, \neg A \seq A}{
+            \infer[\IL]{A, \neg A \seq A}{
+              \infer[\WL]{\neg A, A \seq A}{A \seq A}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+在这两个证明中，$A \wedge B$ 上的切都是合适切。这展示了一个普遍现象：只要末端部分中存在复合切，就至少存在一个合适切（合适切未必是最下方的切，尽管有时也可能是）。下面的命题严格确立了这一点。
+
+\begin{bookthm}{命题}{7.36}
+设 $\pi$ 是一个证明，其末端部分不含归纳推理、不含非原子逻辑初始矢列，且不含弱化。则要么 $\pi$ 本身就是它的末端部分，要么其末端部分包含一个复合切，使得该切的两个切公式都是边界推理主公式的后代。
+\end{bookthm}
+
+\begin{proof}
+注意，这里我们不要求 $\pi$ 的末矢列是原子的。再次回顾 $\pi$ 的末端部分的定义（定义 7.26）：若某推理的结论在末端部分中，且该推理不是隐式运算推理，则其前提也属于末端部分。在原子矢列的证明中，每次运算推理都是隐式的：其主公式是非原子的，故必属于一个终结于切公式的束（隐式束）。若末矢列非原子，末端部分可以包含显式运算推理；然而，如果 $\pi$ 中的每次运算推理都是显式的，那么 $\pi$ 本身就是它的末端部分。因此，只要 $\pi$ 不是自身的末端部分，它就必定包含隐式运算推理，从而也必定包含复合切（其切公式是从该隐式运算推理主公式出发的隐式束的末公式）。
+
+现在我们对 $\pi$ 末端部分中复合切的数目施归纳来证明命题。若 $\pi$ 不是自身的末端部分，则如上所述，其末端部分必含复合切。考虑 $\pi$ 末端部分中的一个最下方的复合切：
+\fitproof{
+  \vproof{
+    \infer[\CUT]{\Gamma, \Delta \seq \Theta, \Lambda}{
+      \vproof{\pi_1}{\Gamma \seq \Theta, A}
+      &
+      \vproof{\pi_2}{A, \Delta \seq \Lambda}
+    }
+  }{\Pi \seq \Xi}
+}
+假设这不是一个合适切，即切公式 $A$ 的两个出现中至少有一个不是边界推理主公式的后代。不妨设左前提 $\Gamma \seq \Theta, A$ 中 $A$ 的出现不是边界推理主公式的后代（右前提的情形完全同理）。
+
+首先，$\pi_1$ 中必定包含 $\pi$ 的某个边界推理。否则，整个 $\pi_1$ 都属于 $\pi$ 的末端部分。这意味着 $\pi_1$ 中的所有运算推理都是显式的，因此它们的主公式不可能是切公式 $A$ 的祖先。由于 $\pi$ 的末端部分不含弱化，左前提中 $A$ 的出现必是某个初始矢列中同一公式出现的后代。但 $\pi$ 不含非原子逻辑初始矢列，且所有非逻辑初始矢列都是原子的，故 $A$ 必为原子公式——这与所考虑的切是复合切（即 $A$ 非原子）矛盾。
+
+现在考察左前提 $\Gamma \seq \Theta, A$ 的证明 $\pi_1$。单独来看，$\pi_1$ 自身的末端部分恰好等于 $\pi_1$ 中落入 $\pi$ 末端部分的那一部分。一方面，任何在 $\pi_1$ 中算作隐式的运算推理，在 $\pi$ 中显然也是隐式的：若某运算推理的主公式有后代是 $\pi_1$ 中某次切的切公式，则该切也是 $\pi$ 中的切，故该推理在 $\pi$ 中亦为隐式。另一方面，不可能存在在 $\pi$ 中算作隐式、但在 $\pi_1$ 中不算隐式的运算推理。否则，其主公式必有后代是 $\pi$ 中某次不属于 $\pi_1$ 的切的切公式；但我们假定了所考虑的切是 $\pi$ 中最下方的复合切，其下方再无复合切，而它自身的切公式 $A$ 又按假设不是边界推理的后代。
+
+综上所述，$\pi_1$ 是一个非自身末端部分的证明（因为如前所证，它包含边界推理）。由于它的末端部分包含在 $\pi$ 的末端部分中，其末端部分不含非原子逻辑初始矢列、不含归纳推理且不含弱化，同时它所含的复合切数目严格少于 $\pi$ 的末端部分。由归纳假设，$\pi_1$ 的末端部分必包含一个合适切；而该切同样是 $\pi$ 末端部分中的合适切。（注意，$\pi_1$ 的末矢列未必是原子的。这正是为什么我们必须对非原子末矢列的证明表述该定理，否则就无法对 $\pi_1$ 应用归纳假设。）
+\end{proof}
+
+\section{一个简单示例}
+\label{sec:7.10}
+
+下面我们给出一个完整例子，演示一致性证明程序如何运作。末矢列与我们之前看过的简单证明类似：$\seq 0 + 0''' = 0''' + 0$。但该证明通过一次切从一般定律 $\seq \forall x\, 0 + x = x + 0$ 推导它；而要推导这条一般定律，我们必须使用归纳。首先证明归纳步骤，它也是 $\CJ$ 推理的前提：$0 + a = a + 0 \seq 0 + a' = a' + 0$，即取公式 $F(a)$ 为 $0 + a = a + 0$：
+\fitproof{
+  \infer[\mathrm{tr}]{0 + a = a + 0 \seq 0 + a' = a' + 0}{
+    \infer[\mathrm{tr}]{0 + a = a + 0 \seq 0 + a' = a'}{
+      \infer[\mathrm{tr}]{0 + a = a + 0 \seq 0 + a' = (a + 0)'}{
+        \seq 0 + a' = (0 + a)'
+        &
+        0 + a = a + 0 \seq (0 + a)' = (a + 0)'
+      }
+      &
+      \infer[\mathrm{fnc}]{\seq (a + 0)' = a'}{\seq a + 0 = a}
+    }
+    &
+    \infer[\mathrm{sym}]{\seq a' = a' + 0}{\seq a' + 0 = a'}
+  }
+}
+记此证明为 $\pi_1(a)$。注意它不使用逻辑公理，且只含原子切。完整证明如下：
+\fitproof{
+  \infer[\CUT]{\seq 0 + 0''' = 0''' + 0}{
+    \dashinfer[\forall\mathrm{r}]{\seq \forall x\, 0 + x = x + 0}{
+      \infer[\CUT]{\seq 0 + b = b + 0}{
+        \seq 0 + 0 = 0 + 0
+        &
+        \infer[\CJ]{0 + 0 = 0 + 0 \seq 0 + b = b + 0}{
+          \vproof{\pi_1(a)}{0 + a = a + 0 \seq 0 + a' = a' + 0}
+        }
+      }
+    }
+    &
+    \dashinfer[\forall\mathrm{l}]{\forall x\, 0 + x = x + 0 \seq 0 + 0''' = 0''' + 0}{
+      0 + 0''' = 0''' + 0 \seq 0 + 0''' = 0''' + 0
+    }
+  }
+}
+虚线推理是边界推理。因此末端部分仅包含最下方的三个矢列，即 $\forall\mathrm{r}$ 和 $\forall\mathrm{l}$ 的结论以及末矢列。为了将该证明转化为简单证明，我们必须消去其中的 $\CJ$ 推理与最后一次切（其余所有切都是原子的）。
+
+注意，$\CJ$ 推理不在末端部分中，因此跳过步骤 1；末端部分中也不含弱化，因此跳过步骤 2。由于末端部分不含 $\CJ$ 推理、不含弱化且不含非原子初始矢列，由命题 7.36，它必包含一个合适切。如何消去这样的合适切呢？思路如下：若末端部分中存在复合切，其切公式必非原子，且该复合切公式的两个出现必在证明上方有祖先。若这些祖先源自弱化，我们可以消去弱化并简化下方证明从而消去切；若祖先是逻辑公理中的公式，我们可先从原子公理推导该公理。由此可假定该公式在左前提的证明中由右运算规则引入，在右前提的证明中由左运算规则引入。在最简单的情形下，切的前提紧接在切上方被引入，正如本例所示：$\forall x\, 0 + x = x + 0$ 在左前提上方由 $\forall\mathrm{r}$ 引入，在右前提上方由 $\forall\mathrm{l}$ 引入。但在更复杂的情形下，切公式可能是左、右两侧多次逻辑推理（经收缩合并成一个切公式）的后代。
+
+在定义归约时，我们不假定左子证明中只有一次运算推理产出左前提中的切公式，也不假定右子证明中只有一次运算推理产出右切公式。为了兼顾这种一般情形，归约被构造成在新证明中保留原切公式上的切，同时引入在运算推理前提上进行的复杂度更低的切。归约之后，原公式上的切所依赖的运算推理对数减少了一对。
+
+我们再次考察本例，将 $0 + a = a + 0$ 简记为 $F(a)$，则证明写作（记以 $\seq F(b)$ 结尾的子证明为 $\pi_2(b)$）：
+\fitproof{
+  \infer[\CUT]{\seq F(0''')}{
+    \dashinfer[\forall\mathrm{r}]{\seq \forall x\, F(x)}{
+      \infer[\CUT]{\seq F(b)}{
+        \seq F(0)
+        &
+        \infer[\CJ]{F(0) \seq F(b)}{\vproof{\pi_1(a)}{F(a) \seq F(a')}}
+      }
+    }
+    &
+    \dashinfer[\forall\mathrm{l}]{\forall x\, F(x) \seq F(0''')}{F(0''') \seq F(0''')}
+  }
+}
+若把 $\pi_2(b)$ 中各处的 $b$ 替换为某项 $t$，所得证明 $\pi_2(t)$ 的末矢列为 $\seq F(t)$。现在我们构造两个证明：一个移除了 $\forall\mathrm{r}$ 推理，另一个移除了 $\forall\mathrm{l}$ 推理。注意在 $\forall\mathrm{l}$ 推理中被全称量化的项是 $0'''$，我们将其记作 $t$ 以便与后文一般情形对照。第一个证明为：
+\fitproof{
+  \infer[\IR]{\seq F(0'''), F(t)}{
+    \infer[\CUT]{\seq F(t), F(0''')}{
+      \infer[\WR]{\seq F(t), \forall x\, F(x)}{\vproof{\pi_2(t)}{\seq F(t)}}
+      &
+      \dashinfer[\forall\mathrm{l}]{\forall x\, F(x) \seq F(0''')}{F(t) \seq F(0''')}
+    }
+  }
+}
+第二个证明为：
+\fitproof{
+  \infer[\CUT]{F(t) \seq F(0''')}{
+    \dashinfer[\forall\mathrm{r}]{\seq \forall x\, F(x)}{\vproof{\pi_2(b)}{\seq F(b)}}
+    &
+    \infer[\WL]{\forall x\, F(x), F(t) \seq F(0''')}{F(t) \seq F(0''')}
+  }
+}
+现在我们可以用一次切将它们合并，得到 $\seq F(0''')$ 的证明：
+\fitproof{
+  \infer[\CR]{\seq F(0''')}{
+    \infer[\CUT]{\seq F(0'''), F(0''')}{
+      \infer[\IR]{\seq F(0'''), F(t)}{
+        \infer[\CUT]{\seq F(t), F(0''')}{
+          \infer[\WR]{\seq F(t), \forall x\, F(x)}{\vproof{\pi_2(t)}{\seq F(t)}}
+          &
+          \dashinfer[\forall\mathrm{l}]{\forall x\, F(x) \seq F(0''')}{F(t) \seq F(0''')}
+        }
+      }
+      &
+      \infer[\CUT]{F(t) \seq F(0''')}{
+        \dashinfer[\forall\mathrm{r}]{\seq \forall x\, F(x)}{\vproof{\pi_2(b)}{\seq F(b)}}
+        &
+        \infer[\WL]{\forall x\, F(x), F(t) \seq F(0''')}{F(t) \seq F(0''')}
+      }
+    }
+  }
+}
+
+注意，我们在两个子证明中都通过弱化引入了 $\forall x\, F(x)$。这只是为了确保该公式在到达切之前一直留在证明中；如果原证明中在 $\forall$-推理与切之间（或现在在弱化与切之间）还有其他推理，期间同一公式 $\forall x\, F(x)$ 可能会经由另一次运算推理引入并被收缩。
+
+本例中并未发生那种情况，因此可以直接应用步骤 2：从末端部分移除弱化。\footnote{注意，随着我们变换证明，新证明的末端部分与最初不同，如前所述，可能会出现新的弱化与归纳。}在此步骤中，我们删去所有弱化推理及它们引入的公式，由此使冗余推理随之消失。例如在此例中，一旦删去弱化引入的 $\forall x\, F(x)$，它上面的两次切就变得多余，不涉及弱化公式 $\forall x\, F(x)$ 的另一侧前提子证明也一并省去。剩下的证明是：
+\fitproof{
+  \infer[\CUT]{\seq F(0''')}{
+    \vproof{\pi_2(t)}{\seq F(t)}
+    &
+    F(t) \seq F(0''')
+  }
+}
+现在注意，切的右前提实际上是一条逻辑公理：因为 $t$ 就是 $0'''$，该前提其实就是 $F(0''') \seq F(0''')$。而且，凡是以逻辑公理为前提之一的切，其结论总是与另一个非公理前提完全相同：一般地，形如
+\fitproof{
+  \infer[\CUT]{\Gamma \seq \Theta, A}{\Gamma \seq \Theta, A & A \seq A}
+}
+因此这样的切推理可以直接删去。事实上，在移除了全部弱化的末端部分中，任何逻辑公理必是某次切的前提：它不可能是 $\CJ$ 的前提（因为 $\CJ$ 前提左侧是 $F(a)$、右侧是 $F(a')$）；也不可能是收缩或交换的前提（两者都要求矢列一侧至少有两个公式）；而移除弱化之后，末端部分剩下的推理就只有切了。\footnote{在更一般的情形下还有一种可能：整个证明本身就是自己的末端部分且仅由该逻辑公理构成，这种情形显然是平凡的。}
+
+删去最后这次带逻辑公理的切后，我们剩下如下证明：
+\fitproof{
+  \infer[\CUT]{\seq F(t)}{
+    \seq F(0)
+    &
+    \infer[\CJ]{F(0) \seq F(t)}{\vproof{\pi_1(a)}{F(a) \seq F(a')}}
+  }
+}
+发生了什么变化呢？通过移除“边界推理” $\forall\mathrm{l}$ 和 $\forall\mathrm{r}$，先前位于它们上方的证明部分不再处于边界之上，而是落入了末端部分。回想子证明 $\pi_1$ 只包含数学公理与原子切，不含任何逻辑推理。这意味着新证明本身就是它的末端部分。由于不含弱化，步骤 2 不适用。于是我们应用步骤 1，移除 $\CJ$ 推理。末端部分中最下方 $\CJ$ 推理的结论绝不含自由变元——在本例中，结论右件归纳公式 $F(t)$ 中的项 $t$ 现在是一个无变元项，实际上就是数词 $\num{n} = 0'''$。任何具有此性质的 $\CJ$ 推理都可以替换为一系列切，其前提由依次将数词 $\num{k}$（$k = 0, \dots, n-1$）代入本征变元得到。此处 $n = 3$，于是得到证明：
+\fitproof{
+  \infer[\CUT]{\seq F(t)\ \text{[即 $F(\num{3})$]}}{
+    \seq F(0)
+    &
+    \infer[\CUT]{F(0) \seq F(0''')}{
+      \infer[\CUT]{F(0) \seq F(0'')}{
+        \vproof{\pi_1(0)}{F(0) \seq F(0')}
+        &
+        \vproof{\pi_1(\num{1})}{F(0') \seq F(0'')}
+      }
+      &
+      \vproof{\pi_1(\num{2})}{F(0'') \seq F(0''')}
+    }
+  }
+}
+现在大功告成：这是一个简单证明，因为 $\pi_1(\num{k})$ 仅包含数学公理与原子切（回想 $F(a)$ 是原子公式 $0 + a = a + 0$），其余推理也全是原子切。
+
+在更一般的情形下，用来替换 $\CJ$ 的切可能是复合切（即当归纳公式 $F(a)$ 非原子时）。此时我们必须继续消去这些复合切。另一种可能出现的情形是 $\CJ$ 结论中的无变元项 $t$ 不是数词：此时需要追加一次与 $F(\num{n}) \seq F(t)$ 的切。由于（若在 $\PA$ 公理中加入等同公理）对任意无变元项 $t$ 及其值 $n = \val{t}$ 总存在 $\seq t = \num{n}$ 的简单证明，这样的矢列总可以不用复合切或 $\CJ$ 证明出来。
+
+\section{小结}
+\label{sec:7.11}
+
+让我们回顾一下本章所做的工作。在矢列演算中，我们可以通过在逻辑初始矢列 $A \seq A$ 之外再加入非逻辑初始矢列来刻画皮亚诺算术等理论。这些非逻辑初始矢列起着公理化算术 $\PA_K$ 中公理的作用。由于矢列的句法更加灵活，我们考虑的所有非逻辑初始矢列实际上都是原子的。例如，我们可以把公理 $(a = b \wedge b = c) \supset a = c$ 替换为 $a = b, b = c \seq a = c$ 的实例。$\PA_K$ 中唯一无法翻译为原子初始矢列的公理是归纳公理模式，我们用归纳规则替代它：
+\fitproof{
+  \infer[\CJ]{F(0), \Gamma \seq \Theta, F(t)}{F(a), \Gamma \seq \Theta, F(a')}
+}
+$\PA_K$ 中的任意证明都可转化为矢列演算版 $\PA$ 中的证明，反之亦然。
+
+证明 $\PA$ 是一致的，就是要证明在 $\PA$（即 $\LK$ 加上归纳规则 $\CJ$，从逻辑与数学初始矢列出发）中不存在空矢列的证明。我们的策略是：证明 $\PA$ 中任意无变元原子矢列的证明都可以转化为同一矢列（或其子矢列）的简单证明（简单证明是指每个矢列都是原子的且不使用 $\CJ$ 的证明）。空矢列是无变元原子矢列，且我们在第 7.2 节中已经证明简单证明不可能是空矢列的证明。因此，如果空矢列的任意证明（假如存在的话）都能转化为简单证明，而空矢列又不可能有简单证明，那么空矢列就不存在任何证明（无论简单与否）。
+
+将原子矢列的证明转化为简单证明的过程相当复杂，涉及反复执行以下三个步骤：步骤 1 从末端部分移除归纳推理；步骤 2 从末端部分移除弱化；步骤 3 归约末端部分中的合适切。证明的“末端部分”位于末矢列与那些主公式在下方经由切“消失”的运算推理之间。这类运算推理称为隐式运算推理，其中最下方的称为边界推理；末端部分正是由边界推理与末矢列之间的所有矢列构成的。
+
+步骤 1 如何移除 $\CJ$ 推理？考察末端部分中最下方的一个 $\CJ$ 推理。由于末矢列不含自由变元，可以保证该推理结论 $F(0), \Gamma \seq \Theta, F(t)$ 中的项 $t$ 也不含变元，从而是数词 $\num{n}$。\footnote{若不含 $+$ 和 $\cdot$，项 $t$ 就是数词 $\num{n}$；否则可用 $\num{\val{t}}$ 替换它，并追加一次与 $F(\num{\val{t}}) \seq F(t)$ 的切，后者有简单证明。}该 $\CJ$ 推理的前提是 $F(a), \Gamma \seq \Theta, F(a')$。通过将该前提证明中的本征变元 $a$ 依次替换为 $0, \num{1}, \dots, \num{n-1}$，我们得到对所有 $k < n$ 的 $F(\num{k}), \Gamma \seq \Theta, F(\num{k+1})$ 的证明。于是可以用一个更大的、由一系列切推理组成的证明替换以该 $\CJ$ 结尾的子证明。尽管这可能会使 $\CJ$ 推理的总数倍增（并使证明体积膨胀），但边界与末矢列之间的 $\CJ$ 推理链长度减小了。因此，通过对从末矢列到边界的线上 $\CJ$ 推理最大数目施归纳，可以证明重复这一过程最终必定得到末端部分不含 $\CJ$ 推理的证明（命题 7.28）。
+
+步骤 2 只是步骤 3 的准备步骤：它保证末端部分中不含弱化（第 7.8 节），且不会增大证明的规模。一旦从末端部分移除了所有弱化，就能保证末端部分包含一个“合适切”，即切公式非原子且其两个出现都是边界上运算推理主公式后代的切推理（第 7.9 节）。下面给出一个极其简化的示意图，切公式为 $\neg A$，并省去全部旁公式：
+\fitproof{
+  \infer[\CUT]{\seq}{
+    \vproof{
+      \dashinfer[\neg\mathrm{r}]{\seq \neg A}{\vproof{\pi_1}{A \seq}}
+      \\[2pt] \pi_1'
+    }{\seq \neg A}
+    &
+    \vproof{
+      \dashinfer[\neg\mathrm{l}]{\neg A \seq}{\vproof{\pi_2}{\seq A}}
+      \\[2pt] \pi_2'
+    }{\neg A \seq}
+  }
+}
+我们将其替换为：
+\fitproof{
+  \infer[\CUT]{\seq}{
+    \infer[\CUT]{\seq A}{
+      \vproof{
+        \dashinfer[\neg\mathrm{r}]{\seq \neg A}{\vproof{\pi_1}{A \seq}}
+        \\[2pt] \pi_1'
+      }{\seq \neg A}
+      &
+      \vproof{
+        \infer[\WL]{\neg A \seq A}{\vproof{\pi_2}{\seq A}}
+        \\[2pt] \pi_2''
+      }{\neg A \seq A}
+    }
+    &
+    \infer[\CUT]{A \seq}{
+      \vproof{
+        \infer[\WR]{A \seq \neg A}{\vproof{\pi_1}{A \seq}}
+        \\[2pt] \pi_1''
+      }{A \seq \neg A}
+      &
+      \vproof{
+        \dashinfer[\neg\mathrm{l}]{\neg A \seq}{\vproof{\pi_2}{\seq A}}
+        \\[2pt] \pi_2'
+      }{\neg A \seq}
+    }
+  }
+}
+发生了什么呢？我们把一个切变成了三个，其中只有一个切的度降低了，而新证明的规模大约是原来的两倍。乍看之下，很难明白这如何让我们更接近简单证明！
+
+但请注意两点。第一，在新证明中，中间的 $\pi_1$ 与 $\pi_2$ 拷贝现在以弱化推理而非运算推理结尾。因此，这两个子证明的更多部分落入了新证明的末端部分——我们“抬高了边界”，使证明的更多部分进入步骤 1--3 的作用范围。新证明的末端部分现在可能包含（位于这两个 $\pi_1, \pi_2$ 拷贝内部的）$\CJ$ 推理，步骤 1 会将它们移除并替换为切推理。最终，程序在所有线上不断抬高边界，直到全部边界推理都被移除。
+
+第二，在我们抬高边界的地方，我们用弱化替换了运算推理。这些弱化现在出现在新证明的末端部分中（并且也出现在用切替换掉 $\pi_1, \pi_2$ 拷贝内 $\CJ$ 推理后的新末端部分中）。在步骤 2 中，我们移除这些弱化推理。这会对弱化下方的证明产生什么影响呢？例如，若移除 $\pi_2''$ 顶部的 $\neg A$ 的 $\WL$，则 $\pi_2''$ 的末矢列也将不再在左件包含 $\neg A$。既然左件不再有 $\neg A$，消去它的那次切就多余了！我们仅凭移除了相关前件中 $\neg A$ 的 $\pi_2$ 与 $\pi_2''$ 就得到了 $\seq A$ 的证明。右侧 $\pi_1$ 拷贝之后的 $\neg A$ 的 $\WR$ 亦然。因此实际上，在抬高边界、移除新进入末端部分的 $\CJ$ 推理并移除末端部分的弱化之后，我们把原先 $\neg A$ 上的切替换为了仅在 $A$ 上的切，从而实质上降低了切的度。
+
+当然，这一小结略去了许多细节。在步骤 1 和步骤 3 中，我们都把证明替换为可能大得多的证明，且步骤 3 把一个切变成三个，其中只有一个的度更低。那两个同度的切最终会在步骤 2 中被消去，这一点绝非显而易见；步骤 3 的“抬高边界”最终必能将边界一直抬高到初始矢列（一旦如此，证明本身就是其末端部分，移除所有 $\CJ$ 推理后即得简单证明），这一点同样远非显然。另外请注意，我们尚未指明步骤 3 应当作用于哪一个合适切：人们或许以为既然实质上是在降低切的度，就应该总选一个度最大的合适切——但事实上我们必须选取末端部分中\textbf{最上方}的一个合适切。
+
+为了证明按此顺序反复执行步骤 1--3 最终必定产生简单证明，我们必须找到一种度量 $\PA$ 证明复杂度的方法，使得连续步骤产生的证明的复杂度严格下降。我们不能再像切消定理那样只用单个或一对自然数来度量，而需要更复杂的度量，并且必须证明这些度量与自然数（及自然数对）共享一个关键性质：不能无限地走向越来越小的度量而不最终终止。根岑为此发展的度量，正是所谓的\textbf{序数记号}（ordinal notations）。

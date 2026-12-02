@@ -1,0 +1,415 @@
+\chapter{算术的一致性（续）}
+\label{ch:ch9}
+
+\section{为证明指派小于 \texorpdfstring{$\varepsilon_0$}{ε₀} 的序数记号}
+\label{sec:9.1}
+
+在第 7.10 节考察过一个例子之后，现在我们讨论归约步骤的一般情形。给定 $\PA$ 中一个末矢列仅由原子语句构成的证明。公理均为原子的（命题 5.17），证明已经正则化（命题 7.16），且其中所有自由变元都是本征变元（命题 7.20）。
+
+回顾我们需要对证明的末端部分施加的三种变换：
+\begin{enumerate}
+  \item 将末端部分中合适的归纳推理（即结论后件中公式 $F(\num{n})$ 不含自由变元的归纳推理）替换为一系列切；
+  \item 从末端部分消去弱化；
+  \item 归约末端部分中合适的复合切。
+\end{enumerate}
+归约复合切可能会引入新的弱化，而且由于它移除了运算推理，边界可能发生变化，从而原先位于边界推理之上的弱化、逻辑公理与归纳推理现在可能会落入末端部分。
+
+我们已经证明（命题 7.36）这一程序不会卡住：只要末端部分存在归纳推理，就必有合适的归纳推理；一旦充分执行步骤 1 和步骤 2 使末端部分不再含归纳推理和弱化，就必定存在可施加步骤 3 的合适复合切。我们尚未证明的是：这一程序最终必然终止，并且在终止时必定产出简单证明。
+
+这正是序数记号大显身手之处。我们为每个证明指派一个小于 $\varepsilon_0$ 的序数记号：简单证明被指派的序数记号 $\olt \ow^{\oone}$，而非简单证明被指派的序数记号 $\ogt \ow^{\oone}$。我们将证明：在步骤 2 的归约中，指派给证明的序数记号不会增大，但证明在结构上变得更简单，因此步骤 2 只能连续应用有限次；而在消去 $\CJ$ 推理与归约复合切时，所得新证明的序数记号严格小于原证明的序数记号。由于小于 $\varepsilon_0$ 的序数记号构成良序（推论 8.46），程序最终必到达一个序数记号 $\olt \ow^{\oone}$ 的证明。被指派序数记号 $\olt \ow^{\oone}$ 的证明不可能包含复合切，因此若其末矢列仅含原子语句，它必为简单证明。
+
+需要强调，为证明指派序数记号的方式在一定程度上具有任意性：它取决于我们所定义的具体归约方法。\footnote{事实上，根岑的原始方法与本书略有不同：他允许证明中出现非原子逻辑公理，但单独设了一步将其从末端部分移除。}然而，序数记号系统的\emph{序型}并不任意：任何序型 $< \varepsilon_0$ 的自然序数记号系统都无法奏效。事实上，Gentzen (1943) 证明了：对每个 $\alpha < \varepsilon_0$，直到 $\alpha$ 的超穷归纳法在 $\PA$ 中皆可证。因此若能仅用小于某个 $\alpha < \varepsilon_0$ 的序数记号证明 $\PA$ 的一致性，则 $\PA$ 就能证明自身的一致性，这与哥德尔第二不完备定理矛盾。根岑还在不诉诸哥德尔不完备定理的情况下直接证明了直到 $\varepsilon_0$ 的归纳法本身在 $\PA$ 中不可证（该证明超出本书范围）。
+
+为了描述如何给证明中的矢列和推理指派序数记号，我们首先定义证明中矢列的\textbf{层}（level）。称一次切或一次 $\CJ$ 推理的\textbf{度}（degree）为其切公式或归纳公式 $A(a)$ 的度。
+
+\begin{bookdef}{定义}{9.1}
+证明 $\pi$ 中一个矢列 $S$ 的\textbf{层}（level）是 $\pi$ 中位于 $S$ 下方的所有切与归纳推理的度的最大值；若 $S$ 下方没有此类推理，则其层为 $0$。\footnote{此处我们也与根岑略有不同：根岑把原子公式的度定为 $1$，因而下方有切或 $\CJ$ 的矢列其层恒 $> 0$。这使他指派的序数记号与本书不同，且他的程序消去包括原子切在内的所有切——但这只在假定末矢列为空矢列时才可能做到。}
+\end{bookdef}
+
+要计算一个矢列的层，只需沿着从该矢列到末矢列的路径记下沿途每次切与归纳推理的度，取其最大值。因此，沿路径向下行进时，矢列的层要么保持不变，要么下降，绝不会上升。我们称位于 $S$ 下方、前提与 $S$ 同层而结论层更低的最上方那次推理为 $S$ 的\textbf{层跃迁}（level transition，根岑类似地称之为“层线” level line）。该推理必为切或归纳推理，因为其他推理不会改变层。显然，若一次切或 $\CJ$ 推理是层跃迁，其前提的层等于它的度，而下方所有归纳和切的度都严格更低。
+
+例如，考虑第 7.10 节的例子（见原书第 305 页），在每个矢列左侧标出其层：
+\fitproof{
+  \infer[\CUT]{0\;\; \seq F(\num{3})}{
+    \infer[\forall\mathrm{r}]{1\;\; \seq \forall x\, F(x)}{
+      \infer[\CUT]{1\;\; \seq F(b)}{
+        1\;\; \seq F(0)
+        &
+        \infer[\CJ]{1\;\; F(0) \seq F(b)}{
+          \vproof{\pi_1(a)}{1\;\; F(a) \seq F(a')}
+        }
+      }
+    }
+    &
+    \infer[\forall\mathrm{l}]{1\;\; \forall x\, F(x) \seq F(\num{3})}{
+      1\;\; F(\num{3}) \seq F(\num{3})
+    }
+  }
+}
+只有最后一次切的切公式度为 $1$；$\pi_1(a)$ 中的所有切、$\CJ$ 推理及紧随其后的切度皆为 $0$（因为 $F(a)$ 是原子公式 $0 + a = a + 0$）。因此除末矢列层为 $0$ 外，其余所有矢列的层均为 $1$。
+
+\begin{bookprob}{9.2}
+为第 7.3 节（原书第 286 页）推导中的每个矢列标出其层。
+\end{bookprob}
+
+现在我们归纳定义指派给证明 $\pi$ 中推理 $I$ 与矢列 $S$ 的序数记号 $o(I; \pi)$ 与 $o(S; \pi)$；若 $S$ 是 $\pi$ 的末矢列，则令 $o(\pi) = o(S; \pi)$。
+
+\begin{bookdef}{定义}{9.3}
+我们根据推理的类型及其前提的序数记号，归纳定义 $o(I; \pi)$ 与 $o(S; \pi)$ 如下：
+\begin{enumerate}
+  \item \textbf{基础条款}：若 $S$ 是初始矢列，则 $o(S; \pi) = \oone = \ow^{\ozero}$。
+  \item \textbf{结构规则（切除外）}：若 $I$ 是前提为 $S'$ 的弱化、收缩或交换，则 $o(I; \pi) = o(S'; \pi)$。
+  \item \textbf{单前提运算规则}：若 $I$ 是仅有一个前提 $S'$ 的运算推理，则 $o(I; \pi) = o(S'; \pi) + \oone$（即 $o(S'; \pi) \nsum \oone$）。
+  \item \textbf{双前提运算规则}：若 $I$ 是前提为 $S'$ 与 $S''$ 的运算推理，则 $o(I; \pi) = o(S'; \pi) \nsum o(S''; \pi)$。\footnote{根岑原先指派的是两者最大值加 $\oone$；这里采用竹内外史（Takeuti）的指派方式，二者效果相同，但采用自然和可避免额外定义序数记号的最大值。}
+  \item \textbf{切规则}：若 $I$ 是前提为 $S'$ 与 $S''$ 的切，则 $o(I; \pi) = o(S'; \pi) \nsum o(S''; \pi)$。
+  \item \textbf{归纳规则}：若 $I$ 是前提为 $S'$ 的归纳推理，且 $o(S'; \pi) = \ow^{\alpha_1} + \cdots + \ow^{\alpha_n}$，则 $o(I; \pi) = \ow^{\alpha_1 \nsum \oone}$。
+  \item \textbf{结论的序数记号}：若 $S$ 是推理 $I$ 的结论，前提的层为 $k$ 而结论的层为 $\ell$，则 $o(S; \pi) = \omega_{k-\ell}(o(I; \pi))$。
+\end{enumerate}
+\end{bookdef}
+
+注意，若 $I$ 不是层跃迁，则 $k = \ell$，故 $k - \ell = 0$，从而 $o(S; \pi) = o(I; \pi)$。只有切和 $\CJ$ 推理才可能是层跃迁。\footnote{对非层跃迁推理当然可以不经由 $o(I; \pi)$ 而直接定义 $o(S; \pi)$，但我们在第 9.3 节需要这种更一般的定义。}
+
+下面将 $\oone + \cdots + \oone$（$n$ 个 $\oone$）简记为 $\on{n} = \ow^{\ozero} \cdot n$。对于第 7.10 节中的推导模式 $\mathrm{tr}$，若其两前提分别被指派 $\alpha, \beta$，则其结论被指派 $\alpha \nsum (\beta \nsum \oone)$；对于 $\mathrm{sym}$ 与 $\mathrm{fnc}$，若前提被指派 $\alpha$，则结论被指派 $\alpha + \oone$。
+
+\begin{bookprob}{9.4}
+验证：在证明 $\pi$ 中，若 $\mathrm{tr}$ 的“前提”被指派 $\alpha$ 与 $\beta$，则其“结论”被指派 $\alpha \nsum (\beta \nsum \oone)$；若 $\mathrm{sym}$ 或 $\mathrm{fnc}$ 的“前提”被指派 $\alpha$，则其“结论”被指派 $\alpha + \oone$。
+\end{bookprob}
+
+由此算出第 7.10 节中子证明 $\pi_1(a)$ 的末矢列 $F(a) \seq F(a')$ 被指派 $\on{9}$：
+\fitproof{
+  \infer[\mathrm{tr}]{\on{9}\;\; F(a) \seq F(a')}{
+    \infer[\mathrm{tr}]{\on{6}\;\; F(a) \seq 0 + a' = a'}{
+      \infer[\mathrm{tr}]{\on{3}\;\; F(a) \seq 0 + a' = (a + 0)'}{
+        \on{1}\;\; \seq 0 + a' = (0 + a)'
+        &
+        \on{1}\;\; F(a) \seq (0 + a)' = (a + 0)'
+      }
+      &
+      \infer[\mathrm{fnc}]{\on{2}\;\; \seq (a + 0)' = a'}{\on{1}\;\; \seq a + 0 = a}
+    }
+    &
+    \infer[\mathrm{sym}]{\on{2}\;\; \seq a' = a' + 0}{\on{1}\;\; \seq a' + 0 = a'}
+  }
+}
+进而整个证明的序数指派为（最后一次切是层从 $1$ 降到 $0$ 的层跃迁，故其结论获得 $\omega_{1-0}(\ow^{\oone} + \on{4}) = \ow^{\ow^{\oone} + \on{4}}$）：
+\fitproof{
+  \infer[\CUT]{\ow^{\ow^{\oone} + \on{4}}\;\; \seq F(\num{3})}{
+    \infer[\forall\mathrm{r}]{\ow^{\oone} + \on{2}\;\; \seq \forall x\, F(x)}{
+      \infer[\CUT]{\ow^{\oone} + \oone\;\; \seq F(b)}{
+        \oone\;\; \seq F(0)
+        &
+        \infer[\CJ]{\ow^{\oone}\;\; F(0) \seq F(b)}{
+          \vproof{\pi_1(a)}{\on{9}\;\; F(a) \seq F(a')}
+        }
+      }
+    }
+    &
+    \infer[\forall\mathrm{l}]{\on{2}\;\; \forall x\, F(x) \seq F(\num{3})}{
+      \oone\;\; F(\num{3}) \seq F(\num{3})
+    }
+  }
+}
+
+\begin{bookprob}{9.5}
+计算例 7.1 所给证明中各个矢列被指派的序数记号（尽管该例末矢列并非原子公式，序数指派同样适用）。
+\end{bookprob}
+
+下面记录关于证明序数指派的三条基本命题。
+
+\begin{bookthm}{命题}{9.6}
+若在证明 $\pi$ 中矢列 $S$ 出现在 $S'$ 下方，则 $o(S; \pi) \ogeq o(S'; \pi)$。
+\end{bookthm}
+
+\begin{proof}
+只需证明每次推理结论的序数记号均 $\ogeq$ 其任一前提的序数记号。对弱化、收缩与交换两者相等；对单前提运算推理，结论为 $\alpha + \oone \ogeq \alpha$；对切，结论为 $\omega_{k-\ell}(\alpha \nsum \beta) \ogeq \alpha \nsum \beta \ogeq \alpha$（由命题 8.33 与 8.40）。其余情形留作习题。
+\end{proof}
+
+\begin{bookprob}{9.7}
+验证其余推理情形，完成命题 9.6 的证明。
+\end{bookprob}
+
+\begin{bookthm}{命题}{9.8}
+设 $\pi$ 是无变元原子末矢列的证明。则 $o(\pi) \olt \ow^{\oone}$ 当且仅当 $\pi$ 是简单证明。
+\end{bookthm}
+
+\begin{proof}
+若 $\pi$ 是简单证明，则其中仅有原子切与结构规则，所有矢列层为 $0$，无层跃迁，故每个矢列的序数记号均形如 $\oone + \cdots + \oone \olt \ow^{\oone}$。
+
+反之，设 $o(\pi) \olt \ow^{\oone}$ 且末矢列为无变元原子矢列。由命题 9.6，对 $\pi$ 中每个矢列 $S$ 有 $o(S; \pi) \oleq o(\pi) \olt \ow^{\oone}$。首先，$\pi$ 不可能包含 $\CJ$ 推理 $I$：否则其前提序数记号 $\alpha = \ow^{\ozero} + \cdots + \ow^{\ozero}$，从而 $o(I; \pi) = \ow^{\ozero \nsum \oone} = \ow^{\oone} \oleq o(\pi) \olt \ow^{\oone}$，矛盾。其次，$\pi$ 不可能包含复合切：否则取最下方的一个复合切 $I$（设度为 $n > 0$），其结论层为 $0$、前提层为 $n$，结论序数记号为 $\omega_n(\alpha \nsum \beta) \ogt \ow^{\oone}$，矛盾。最后，因末矢列为原子且无复合切，$\pi$ 中不可能有运算推理。故 $\pi$ 是简单证明。
+\end{proof}
+
+\begin{bookthm}{命题}{9.9}
+设 $\pi_1$ 与 $\pi_2$ 为如下两个证明（仅在 $S'$ 上方的子证明 $\pi_1'$ 与 $\pi_2'$ 处不同，下方公共部分 $\pi_3$ 相同）：
+\fitproof{
+  \vproof{\vproof{\pi_1'}{\beta_1\;\; S'} \\[2pt] \pi_3}{\alpha_1\;\; S}
+  \qquad\qquad
+  \vproof{\vproof{\pi_2'}{\beta_2\;\; S'} \\[2pt] \pi_3}{\alpha_2\;\; S}
+}
+其中 $S'$ 在 $\pi_1, \pi_2$ 中分别被指派 $\beta_1, \beta_2$，末矢列 $S$ 分别被指派 $\alpha_1, \alpha_2$。若 $\beta_1 \ogt \beta_2$ 且 $\pi_3$ 中 $S'$ 下方没有 $\CJ$ 推理，则 $\alpha_1 \ogt \alpha_2$。
+\end{bookthm}
+
+\begin{proof}
+对 $\pi_3$ 中位于 $S'$ 与 $S$ 之间的推理次数 $n$ 施归纳。$n = 0$ 时 $S' = S$，结论显然成立。设 $n > 0$，且 $S'$ 是推理 $I$（结论为 $S''$）的前提。下面证明最难的情形——$I$ 为切（设右前提为 $S_0'$，序数记号为 $\delta$；因下方推理相同，两证明中 $S', S_0'$ 的层同为 $k$，$S''$ 的层同为 $\ell$）：
+\[
+  \gamma_1 = \omega_{k-\ell}(\beta_1 \nsum \delta) \ogt \omega_{k-\ell}(\beta_2 \nsum \delta) = \gamma_2
+\]
+（由命题 8.36 与 8.41）。再对 $S''$ 与剩余 $n-1$ 次推理应用归纳假设即得 $\alpha_1 \ogt \alpha_2$。其余推理情形留作习题。
+\end{proof}
+
+\begin{bookprob}{9.10}
+验证命题 9.9 归纳步骤的其余情形。
+\end{bookprob}
+
+\section{从末端部分消去归纳推理}
+\label{sec:9.2}
+
+现在我们证明：对证明 $\pi$ 施加步骤 1 后所得证明 $\pi^*$ 满足 $o(\pi^*) \olt o(\pi)$。取 $\pi$ 末端部分中的一个最下方的归纳推理 $I$：
+\fitproof{
+  \vproof{
+    \infer[\CJ]{\omega_{k-\ell}(\ow^{\alpha_1 \nsum \oone}),\, \ell\;\; F(0), \Gamma \seq \Theta, F(\num{n})}{
+      \vproof{\pi'(a)}{\alpha = \ow^{\alpha_1} + \cdots + \ow^{\alpha_m},\, k\;\; F(a), \Gamma \seq \Theta, F(a')}
+    }
+    \\[2pt] \pi_0
+  }{\Pi \seq \Xi}
+}
+若 $n = 0$，则用仅含运算规则、弱化与交换的 $F(0), \Gamma \seq \Theta, F(0)$ 的无切证明替换之，其序数记号 $\olt \ow^{\oone} \oleq \omega_{k-\ell}(\ow^{\alpha_1 \nsum \oone})$。
+
+若 $n \ge 1$，按第 7.5 节用一系列切替换 $I$（其中 $n$ 份 $\pi'(\num{i})$ 均被指派与 $\pi'(a)$ 相同的序数记号 $\alpha$，且因除最后一次切外下方均有同度切，只有最后一次切可能是从 $k$ 到 $\ell$ 的层跃迁）：
+\fitproof{
+  \vproof{
+    \dinfer[\mathrm{I, C}]{\omega_{k-\ell}(\alpha \nsum \cdots \nsum \alpha),\, \ell\;\; F(0), \Gamma \seq \Theta, F(\num{n})}{
+      \infer[\CUT]{\omega_{k-\ell}(\alpha \nsum \cdots \nsum \alpha),\, \ell\;\; F(0), \Gamma, \Gamma \seq \Theta, \Theta, F(\num{n})}{
+        \vproof{\vdots}{\alpha \nsum \cdots \nsum \alpha,\, k\;\; F(0), \Gamma \seq \Theta, F(\num{n-1})}
+        &
+        \vproof{\pi'(\num{n-1})}{\alpha,\, k\;\; F(\num{n-1}), \Gamma \seq \Theta, F(\num{n})}
+      }
+    }
+    \\[2pt] \pi_0
+  }{\Pi \seq \Xi}
+}
+由命题 9.9 与命题 8.41，只需证明 $\ow^{\alpha_1 \nsum \oone} \ogt \underbrace{\alpha \nsum \cdots \nsum \alpha}_{n\text{ 份}}$。而
+\[
+  \underbrace{\alpha \nsum \cdots \nsum \alpha}_{n\text{ 份}} = \underbrace{\ow^{\alpha_1} + \cdots + \ow^{\alpha_1}}_{n\text{ 份}} + \cdots + \underbrace{\ow^{\alpha_m} + \cdots + \ow^{\alpha_m}}_{n\text{ 份}}.
+\]
+由命题 8.38（当 $\alpha_1 = \ozero$ 时高度比较；当 $\alpha_1 \neq \ozero$ 时首位指数 $\alpha_1 \olt \alpha_1 \nsum \oone$），严格不等式 $\ow^{\alpha_1 \nsum \oone} \ogt \alpha \nsum \cdots \nsum \alpha$ 恒成立！\footnote{这里清楚地解释了为何给 $\CJ$ 推理指派 $\ow^{\alpha_1 \nsum \oone}$：由于 $n$ 没有上界，指派给 $\CJ$ 的序数记号必须大于任意有限份 $\alpha$ 的自然和。}\footnote{若证明包含 $+$ 和 $\cdot$，则取 $n = \val{t}$ 并追加一次与 $F(\num{n}) \seq F(t)$ 的切（后者无 $\CJ$ 且无复合切，序数记号 $\olt \ow^{\oone}$），新证明的序数记号依然严格减小。}
+
+\begin{bookthm}{命题}{9.11}
+若 $\pi$ 是末矢列为 $\Pi \seq \Xi$ 的证明，且其末端部分除属于归纳推理的本征变元外不含其他自由变元，则存在 $\Pi \seq \Xi$ 的证明 $\pi^*$，满足 $o(\pi^*) \olt o(\pi)$ 且其末端部分不含归纳推理。
+\end{bookthm}
+
+\begin{proof}
+反复执行上述过程直至末端部分不再含归纳推理。由于每步所得新证明的序数记号严格减小，由良序性该过程必在有限步内终止。
+\end{proof}
+
+例如，考虑例 7.5 中 $\seq a + b = b + a$ 的证明 $\eta_5(a, b)$ 在 $a = \num{1}, b = \num{2}$ 时的实例 $\eta_5(\num{1}, \num{2})$。将 $a + b = b + a$ 简记为 $A(a, b)$，$0 + a = a$ 简记为 $B(a)$，$a = 0 + a$ 简记为 $B'(a)$，$g' + a = g + a'$ 简记为 $C(g, a)$，$g + a' = g' + a$ 简记为 $C'(g, a)$，并把各个 $\CJ$ 推理的前提与结论分别记为 $S_B(f), S'_B(\num{1}), S_C(g, e), S'_C(g, \num{1}), S_A(\num{1}, g), S'_A(\num{1}, \num{2})$，其余矢列记为 $S_1, \dots, S_{10}$。由于全证明均为原子公式，所有矢列层皆为 $0$，最初的序数记号为 $\ow^{\on{2}} + \ow^{\oone} + \on{4}$：\footnote{只有当 $\CJ$ 推理同时也是层跃迁时，才会用到直到 $\varepsilon_0$ 的全部序数记号；没有层跃迁时，证明的序数记号始终低于 $\ow^{\ow^{\oone}}$。}
+\begin{enumerate}
+  \item 先消去左侧最下方以 $S'_B(\num{1})$ 结尾的 $\CJ$（因 $n = 1$，直接替换为 $\eta'_2(0)$），整篇证明的序数记号从 $\ow^{\on{2}} + \ow^{\oone} + \on{4}$ 降至 $\ow^{\on{2}} + \on{7}$。
+  \item 再消去右侧最下方以 $S'_A(\num{1}, \num{2})$ 结尾的 $\CJ$（因 $n = 2$，替换为 $S_A(\num{1}, 0)$ 与 $S_A(\num{1}, \num{1})$ 之间的一次切），虽然内部 $S'_C$ 处的 $\CJ$ 被复制成了两份，但整篇证明的序数记号仍严格降至 $\ow^{\oone} + \ow^{\oone} + \on{37}$。
+  \item 最后消去剩余两个 $n = 1$ 的 $\CJ$ 推理 $S'_C(0, \num{1})$ 与 $S'_C(\num{1}, \num{1})$，序数记号进一步降至 $\on{49} \olt \ow^{\oone}$，证明变为简单证明。
+\end{enumerate}
+
+\section{移除弱化}
+\label{sec:9.3}
+
+在步骤 2 中，我们将命题 7.34 的消去弱化程序施加于末端部分不含 $\CJ$ 推理的证明 $\pi$，得到末矢列为原末矢列子矢列的新证明 $\pi^*$。现在证明 $o(\pi^*) \oleq o(\pi)$。
+
+难点在于：移除弱化可能导致某些高层的切随之变得冗余而被删除，从而使上方某个原先不是层跃迁的切变成新的层跃迁，导致局部矢列的序数记号反而上升！为了克服这一困难，我们采取“两步标号法”：
+\begin{enumerate}
+  \item 先给 $\pi$ 中的每个矢列贴上其在 $\pi$ 中的实际层作为\textbf{标号}（label）；按标号（而非实际层）计算出的序数记号记作 $o_\ell(S; \pi)$，显然与 $o(S; \pi)$ 相同。
+  \item 执行命题 7.34 的弱化移除程序得到 $\pi^*$，并\emph{保留}每个留存矢列原先的标号，证明 $o_\ell(\pi^*) \oleq o_\ell(\pi)$（命题 9.12），且每个矢列在 $\pi^*$ 中的实际层 $\le$ 其标号（命题 9.13）。
+  \item 每次将某个标号高于实际层的最下方推理的前提标号减 $1$，逐步把所有标号校正为实际层，并证明每步校正都不会增大 $o_\ell(\pi^*)$（命题 9.14）。
+\end{enumerate}
+
+\begin{bookthm}{命题}{9.12}
+设 $\pi$ 是 $\Gamma \seq \Theta$ 的证明，其末端部分不含自由变元与归纳推理，且每个矢列都标有它在 $\pi$ 中的层。则存在带标号的证明 $\pi^*$，满足：
+\begin{enumerate}
+  \item $\pi^*$ 的末端部分不含弱化；
+  \item $\pi^*$ 的末矢列是 $\Gamma^* \seq \Theta^*$，其中 $\Gamma^* \subseteq \Gamma$ 且 $\Theta^* \subseteq \Theta$；
+  \item $\pi^*$ 中的每个矢列 $S^*$ 恰好对应于 $\pi$ 中的一个矢列 $S$，且带有相同标号；
+  \item 特别地，$\pi^*$ 的末矢列对应于 $\pi$ 的末矢列；
+  \item $o_\ell(S^*; \pi^*) \oleq o_\ell(S; \pi)$（其中 $o_\ell$ 按定义 9.3 用标号代替层来计算）。
+\end{enumerate}
+\end{bookthm}
+
+\begin{proof}
+完全沿用命题 7.34 对 $\pi$ 末端部分推理次数的归纳构造 $\pi^*$：初始矢列与运算推理直接保留标号，$o_\ell$ 相等；弱化、收缩与交换由归纳假设直接保持 $o_\ell(S^*; \pi^*) \oleq \alpha$；对于切，若有一侧子证明 $\pi_i^*$ 不再包含切公式 $A$，则取 $\pi^* = \pi_i^*$，由命题 8.33 与 8.40 有 $\alpha_i^* \oleq \alpha_i \oleq \alpha_1 \nsum \alpha_2 \oleq \omega_{k-\ell}(\alpha_1 \nsum \alpha_2)$；若两侧均保留 $A$，则仍做切，由命题 8.34 与 8.41 得 $\omega_{k-\ell}(\alpha_1^* \nsum \alpha_2^*) \oleq \omega_{k-\ell}(\alpha_1 \nsum \alpha_2)$。
+\end{proof}
+
+\begin{bookthm}{命题}{9.13}
+若 $\pi^*$ 是命题 9.12 给出的带标号证明，$S^*$ 是其中标号为 $k$ 的矢列，则 $S^*$ 在 $\pi^*$ 中的实际层 $\le k$。
+\end{bookthm}
+
+\begin{proof}
+$\pi^*$ 中位于 $S^*$ 下方的任意度为 $\ell$ 的切或 $\CJ$ 推理 $I^*$ 都对应于 $\pi$ 中位于对应矢列 $S$ 下方、度同为 $\ell$ 的推理 $I$，故 $\ell \le k$。
+\end{proof}
+
+\begin{bookthm}{命题}{9.14}
+设 $\pi^*$ 是带标号的证明，$I$ 是其中前提标号为 $k$、结论标号为 $\ell < k$ 的推理，将 $I$ 的前提标号改为 $k - 1$ 得到 $\pi^{**}$。则 $o_\ell(\pi^{**}) \oleq o_\ell(\pi^*)$。
+\end{bookthm}
+
+\begin{proof}
+设 $m = k - \ell - 1 \ge 0$。先看单前提推理 $I$（设前提 $S_1$ 在 $\pi^*$ 中由推理 $I'$ 得出，其序数记号为 $\alpha_1^*$）：将 $S_1$ 的标号从 $k$ 降为 $k - 1$ 后，其序数记号变为 $\alpha_1^{**} = \ow^{\alpha_1^*}$。于是：
+\begin{itemize}
+  \item 若 $I$ 为弱化、收缩或交换：$\alpha^* = \omega_{k-\ell}(\alpha_1^*) = \omega_m(\ow^{\alpha_1^*}) = \alpha^{**}$。
+  \item 若 $I$ 为单前提运算推理：$\alpha^* = \omega_m(\ow^{\alpha_1^* \nsum \oone})$ 而 $\alpha^{**} = \omega_m(\ow^{\alpha_1^*} \nsum \oone)$；因 $\ow^{\alpha_1^* \nsum \oone} \ogt \ow^{\alpha_1^*} + \oone$，故 $\alpha^* \ogt \alpha^{**}$。
+  \item 若 $I$ 为 $\CJ$ 且 $\alpha_1^* = \ow^\gamma + \cdots$：$\alpha^* = \omega_{m+1}(\ow^{\gamma \nsum \oone})$ 而 $\alpha^{**} = \omega_{m+1}(\alpha_1^* \nsum \oone)$；由 $\ow^{\gamma \nsum \oone} \ogt \alpha_1^* \nsum \oone$ 得 $\alpha^* \ogt \alpha^{**}$。
+\end{itemize}
+再看双前提推理 $I$（运算推理或切，两前提在 $\pi^*$ 中序数记号为 $\alpha_1^*, \alpha_2^*$）：$\alpha^* = \omega_m(\ow^{\alpha_1^* \nsum \alpha_2^*})$ 而 $\alpha^{**} = \omega_m(\ow^{\alpha_1^*} \nsum \ow^{\alpha_2^*})$。因 $\alpha_1^*, \alpha_2^* \neq \ozero$，有 $\alpha_1^* \nsum \alpha_2^* \ogt \alpha_1^*, \alpha_2^*$，故 $\ow^{\alpha_1^* \nsum \alpha_2^*} \ogt \ow^{\alpha_1^*} \nsum \ow^{\alpha_2^*}$，从而 $\alpha^* \ogt \alpha^{**}$。
+
+前提为初始矢列的情形留作习题。因 $I$ 下方推理与标号完全不变，类似命题 9.9 可得 $o_\ell(\pi^{**}) \oleq o_\ell(\pi^*)$。
+\end{proof}
+
+\begin{bookprob}{9.15}
+验证 $I$ 上方没有推理（即前提是初始矢列）的情形，完成命题 9.14 的证明。
+\end{bookprob}
+
+\section{合适切的归约}
+\label{sec:9.4}
+
+现在我们验证执行步骤 3（归约一个最上方的合适切 $I$）时，指派给证明的序数记号严格减小。在一般情形下，合适切 $I$ 本身未必是层跃迁；此时我们不是仅替换以 $I$ 结尾的子证明，而是替换以位于 $I$ 下方的\textbf{最上方层跃迁} $J$ 结尾的子证明。
+
+\begin{bookthm}{命题}{9.16}
+设 $\pi$ 是末端部分不含 $\CJ$ 推理与弱化推理的证明，$\pi^*$ 是归约 $\pi$ 中一个最上方合适切 $I$ 所得的证明。则 $o(\pi^*) \olt o(\pi)$。
+\end{bookthm}
+
+\begin{proof}
+设 $I$ 的切公式为非原子公式 $C$。我们以 $C = \forall x\, F(x)$ 为例给出完整证明，其余联结词与量词情形留作习题。
+
+\textbf{情形 1：$I$ 本身是层跃迁}（前提层为 $r$，结论层为 $s < r$）。原证明 $\pi$ 形如：
+\fitproof{
+  \vproof{
+    \infer[\CUT\ I]{\omega_{r-s}(\alpha_1 \nsum \alpha_2),\, s\;\; \Gamma, \Delta \seq \Theta, \Lambda}{
+      \vproof{
+        \dashinfer[\forall\mathrm{r}]{\beta_1 + \oone\;\; \Gamma_1 \seq \Theta_1, \forall x\, F(x)}{
+          \vproof{\pi_1(a)}{\beta_1\;\; \Gamma_1 \seq \Theta_1, F(a)}
+        }
+        \\[2pt] \pi_1'
+      }{\alpha_1,\, r\;\; \Gamma \seq \Theta, \forall x\, F(x)}
+      &
+      \vproof{
+        \dashinfer[\forall\mathrm{l}]{\beta_2 + \oone\;\; \forall x\, F(x), \Delta_1 \seq \Lambda_1}{
+          \vproof{\pi_2}{\beta_2\;\; F(\num{n}), \Delta_1 \seq \Lambda_1}
+        }
+        \\[2pt] \pi_2'
+      }{\alpha_2,\, r\;\; \forall x\, F(x), \Delta \seq \Lambda}
+    }
+    \\[2pt] \pi_4
+  }{\Pi \seq \Xi}
+}
+按第 7.6 节将 $I$ 结尾的子证明替换为 $\pi''$：
+\fitproof{
+  \dinfer[\mathrm{I, C}]{\omega_{(r-1)-s}(\gamma_L \nsum \gamma_R),\, s\;\; \Gamma, \Delta \seq \Theta, \Lambda}{
+    \infer[\CUT\ I']{\omega_{(r-1)-s}(\gamma_L \nsum \gamma_R),\, s\;\; \Gamma, \Delta, \Gamma, \Delta \seq \Theta, \Lambda, \Theta, \Lambda}{
+      \dinfer[\mathrm{I}]{\gamma_L,\, r-1\;\; \Gamma, \Delta \seq \Theta, \Lambda, F(\num{n})}{
+        \vproof{\pi_L}{\gamma_L,\, r-1\;\; \Gamma, \Delta \seq F(\num{n}), \Theta, \Lambda}
+      }
+      &
+      \dinfer[\mathrm{I}]{\gamma_R,\, r-1\;\; F(\num{n}), \Gamma, \Delta \seq \Theta, \Lambda}{
+        \vproof{\pi_R}{\gamma_R,\, r-1\;\; \Gamma, \Delta, F(\num{n}) \seq \Theta, \Lambda}
+      }
+    }
+  }
+}
+其中新切 $I'$ 是在度为 $r-1$ 的公式 $F(\num{n})$ 上进行的，故其前提层为 $r-1$，从而 $\pi_L$ 与 $\pi_R$ 末尾切 $I_L, I_R$ 均为从 $r$ 到 $r-1$ 的层跃迁。在 $\pi_L$ 中，原先的 $\forall\mathrm{r}$（贡献 $\beta_1 + \oone$）被替换为交换与弱化（贡献 $\beta_1$），故左前提序数记号变为 $\alpha_1' \olt \alpha_1$，从而 $\gamma_L = \ow^{\alpha_1' \nsum \alpha_2}$；对称地，在 $\pi_R$ 中右前提序数记号变为 $\alpha_2' \olt \alpha_2$，从而 $\gamma_R = \ow^{\alpha_1 \nsum \alpha_2'}$。由命题 8.36 有 $\alpha_1' \nsum \alpha_2 \olt \alpha_1 \nsum \alpha_2$ 与 $\alpha_1 \nsum \alpha_2' \olt \alpha_1 \nsum \alpha_2$，故由习题 8.32 与命题 8.25 得
+\[
+  \ow^{\alpha_1' \nsum \alpha_2} \nsum \ow^{\alpha_1 \nsum \alpha_2'} \olt \ow^{\alpha_1 \nsum \alpha_2},
+\]
+再由命题 8.41 得 $\omega_{(r-1)-s}(\gamma_L \nsum \gamma_R) \olt \omega_{r-s}(\alpha_1 \nsum \alpha_2)$。由命题 9.9 即得 $o(\pi^*) \olt o(\pi)$。
+
+\textbf{情形 2：$I$ 不是层跃迁}（其前提与结论层同为 $r > 0$）。因末矢列层为 $0$ 且末端部分无 $\CJ$，在 $I$ 下方必存在作为层跃迁的复合切。选取其中最上方的一个记为 $J$（切公式 $B$ 度为 $r$，前提层为 $r$，结论层为 $s < r$）。不妨设 $I$ 位于通向 $J$ 左前提的子证明中（右前提对称）：
+\fitproof{
+  \vproof{
+    \infer[\CUT\ J]{\omega_{r-s}(\lambda_1 \nsum \lambda_2),\, s\;\; \Gamma_3, \Gamma_4 \seq \Theta_3, \Theta_4}{
+      \vproof{
+        \infer[\CUT\ I]{\alpha_1 \nsum \alpha_2,\, r\;\; \Gamma, \Delta \seq \Theta, \Lambda}{
+          \vproof{\cdots}{\alpha_1,\, r\;\; \Gamma \seq \Theta, \forall x\, F(x)}
+          &
+          \vproof{\cdots}{\alpha_2,\, r\;\; \forall x\, F(x), \Delta \seq \Lambda}
+        }
+        \\[2pt] \pi_3
+      }{\lambda_1,\, r\;\; \Gamma_3 \seq \Theta_3, B}
+      &
+      \vproof{\pi_4}{\lambda_2,\, r\;\; B, \Gamma_4 \seq \Theta_4}
+    }
+    \\[2pt] \pi_5
+  }{\Pi \seq \Xi}
+}
+我们将以 $J$ 结尾的子证明替换为 $\pi''$，其中在 $J_L$（位于 $\pi_L$ 末尾，把 $\forall\mathrm{r}$ 替换为弱化并沿 $\pi_3'$ 向下携带 $F(\num{n})$）与 $J_R$（位于 $\pi_R$ 末尾，把 $\forall\mathrm{l}$ 替换为弱化并沿 $\pi_3''$ 向下携带 $F(\num{n})$）下方再对 $F(\num{n})$ 做一次新切 $I'$：
+\fitproof{
+  \vproof{
+    \dinfer[\mathrm{I, C}]{\omega_{t-s}(\mu_1 \nsum \mu_2),\, s\;\; \Gamma_3, \Gamma_4 \seq \Theta_3, \Theta_4}{
+      \infer[\CUT\ I']{\omega_{t-s}(\mu_1 \nsum \mu_2),\, s\;\; \Gamma_3, \Gamma_4, \Gamma_3, \Gamma_4 \seq \Theta_3, \Theta_4, \Theta_3, \Theta_4}{
+        \dinfer[\mathrm{I}]{\mu_1,\, t\;\; \Gamma_3, \Gamma_4 \seq \Theta_3, \Theta_4, F(\num{n})}{
+          \vproof{\pi_L}{\mu_1,\, t\;\; \Gamma_3, \Gamma_4 \seq F(\num{n}), \Theta_3, \Theta_4}
+        }
+        &
+        \dinfer[\mathrm{I}]{\mu_2,\, t\;\; F(\num{n}), \Gamma_3, \Gamma_4 \seq \Theta_3, \Theta_4}{
+          \vproof{\pi_R}{\mu_2,\, t\;\; \Gamma_3, \Gamma_4, F(\num{n}) \seq \Theta_3, \Theta_4}
+        }
+      }
+    }
+    \\[2pt] \pi_5
+  }{\Pi \seq \Xi}
+}
+设新切 $I'$ 前提的层为 $t$。由于 $I$ 不是层跃迁，其切公式 $\forall x\, F(x)$ 的度 $d + 1 \le r$，故 $F(\num{n})$ 的度 $d < r$，从而必有 $s \le t < r$。因此 $J_L$ 与 $J_R$ 是从层 $r$ 到层 $t$ 的层跃迁，其结论序数记号分别为
+\[
+  \mu_1 = \omega_{r-t}(\lambda_L \nsum \lambda_2), \qquad \mu_2 = \omega_{r-t}(\lambda_R \nsum \lambda_2),
+\]
+其中因 $\alpha_1' \olt \alpha_1$ 与 $\alpha_2' \olt \alpha_2$ 而有 $\lambda_L \olt \lambda_1$ 且 $\lambda_R \olt \lambda_1$。由命题 8.36 与 8.41 得
+\[
+  \omega_{r-t}(\lambda_L \nsum \lambda_2) \olt \omega_{r-t}(\lambda_1 \nsum \lambda_2), \qquad
+  \omega_{r-t}(\lambda_R \nsum \lambda_2) \olt \omega_{r-t}(\lambda_1 \nsum \lambda_2),
+\]
+又因 $r - t \ge 1$，由习题 8.32 与命题 8.25 得 $\mu_1 \nsum \mu_2 \olt \omega_{r-t}(\lambda_1 \nsum \lambda_2)$。再由 $\omega_{t-s}(\omega_{r-t}(\nu)) = \omega_{r-s}(\nu)$ 及命题 8.41 即得
+\[
+  \omega_{t-s}(\mu_1 \nsum \mu_2) \olt \omega_{r-s}(\lambda_1 \nsum \lambda_2).
+\]
+最后由命题 9.9 推出 $o(\pi^*) \olt o(\pi)$。
+\end{proof}
+
+\begin{bookprob}{9.17}
+验证归约 $A \wedge B$ 上的复合切后所得证明的序数记号严格小于原证明的序数记号。
+\end{bookprob}
+
+\begin{bookprob}{9.18}
+回顾你对习题 7.30 与习题 7.32 的解答，确认归约 $\exists$ 复合切与 $\forall$ 的序数变化相同，归约 $\vee$ 复合切与 $\wedge$ 的序数变化相同；并对主联结词为 $\supset$（习题 7.31）和 $\neg$（第 7.11 节）的情形作同样验证。
+\end{bookprob}
+
+\section{重温简单示例}
+\label{sec:9.5}
+
+让我们再次回到第 7.10 节的示例，追踪整个归约过程中序数记号的精确下降轨迹：
+\begin{enumerate}
+  \item \textbf{初始证明 $\pi$}：序数记号为 $\ow^{\ow^{\oone} + \on{4}}$。末端部分既无 $\CJ$ 也无弱化，存在唯一合适切（$\forall x\, F(x)$ 上的切，同时是层从 $1$ 到 $0$ 的层跃迁）。
+  \item \textbf{步骤 3（归约 $\forall x\, F(x)$ 上的切）}：构造 $\pi_L$（将 $\forall\mathrm{r}$ 换为 $\WR$，末矢列序数记号降为 $\ow^{\ow^{\oone} + \on{3}}$）与 $\pi_R$（将 $\forall\mathrm{l}$ 换为 $\WL$，末矢列序数记号降为 $\ow^{\ow^{\oone} + \on{3}}$），通过 $F(\num{3})$ 上的切合并得到 $\pi^*$，其序数记号严格下降为：
+  \[
+    \ow^{\ow^{\oone} + \on{3}} + \ow^{\ow^{\oone} + \on{3}} \olt \ow^{\ow^{\oone} + \on{4}}.
+  \]
+  \item \textbf{步骤 1（消去新进入末端部分的 $\CJ$）}：由于 $\pi_L$ 中的 $\forall\mathrm{r}$ 变成了 $\WR$，其上方的 $\CJ$（结论 $F(0) \seq F(\num{3})$）落入了末端部分。将其替换为 3 份 $\pi_1(\num{k})$（各为 $\on{9}$）串联的切，左侧子证明的序数记号从 $\ow^{\ow^{\oone} + \on{3}}$ 骤降至 $\ow^{\on{30}}$，全证明序数记号严格下降为：
+  \[
+    \ow^{\ow^{\oone} + \on{3}} + \ow^{\on{30}}.
+  \]
+  \item \textbf{步骤 2（移除左侧 $\WR$ 与右侧 $\WL$）}：移除左侧 $\WR$ 使左侧的 $\forall x\, F(x)$ 切变得多余，整块左支简化为仅含原子切的 $\on{28}$ 证明，全证明序数记号降至 $\ow^{\ow^{\oone} + \on{3}} + \on{28}$；再移除右侧 $\WL$ 使右侧整块坍缩为单条公理 $F(\num{3}) \seq F(\num{3})$，最终得到仅含原子切的简单证明：
+  \fitproof{
+    \infer[\CUT]{\on{29},\, 0\;\; \seq F(\num{3})}{
+      \infer[\CUT]{\on{28},\, 0\;\; \seq F(\num{3})}{
+        \on{1},\, 0\;\; \seq F(0)
+        &
+        \infer[\CUT]{\on{27},\, 0\;\; F(0) \seq F(\num{3})}{
+          \infer[\CUT]{\on{18},\, 0\;\; F(0) \seq F(\num{2})}{
+            \on{9},\, 0\;\; F(0) \seq F(\num{1})
+            &
+            \on{9},\, 0\;\; F(\num{1}) \seq F(\num{2})
+          }
+          &
+          \on{9},\, 0\;\; F(\num{2}) \seq F(\num{3})
+        }
+      }
+      &
+      \on{1},\, 0\;\; F(\num{3}) \seq F(\num{3})
+    }
+  }
+\end{enumerate}
+该证明现在本身就是自己的末端部分，不含任何 $\CJ$ 推理或复合切，序数记号 $\on{29} \olt \ow^{\oone}$——归约圆满结束，它已是一个简单证明。
+
+回顾全程：我们从一个原子末矢列的正则证明（初始矢列均为原子、自由变元皆为本征变元）出发，按顺序反复施加步骤 1--3。步骤 1（命题 9.11）与步骤 3（命题 9.16）都严格降低证明的序数记号，步骤 2（命题 9.12--9.14）不增大序数记号且每次应用都简化证明结构。由小于 $\varepsilon_0$ 的序数记号的良序性（推论 8.46），程序必在有限步内终止于一个简单证明（命题 9.8）；而由命题 7.10，空矢列不存在简单证明，从而皮亚诺算术 $\PA$ 是一致的。

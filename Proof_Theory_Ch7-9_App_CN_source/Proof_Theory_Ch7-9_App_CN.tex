@@ -1,0 +1,327 @@
+\documentclass[11pt,a4paper,openany]{book}
+
+% ==================== 语言与字体配置 (LuaLaTeX + babel) ====================
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import, main]{chinese}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\setmainfont{Noto Serif CJK SC}
+
+% ==================== 页面与版式 ====================
+\usepackage[
+  a4paper,
+  top=2.4cm,
+  bottom=2.4cm,
+  left=2.5cm,
+  right=2.5cm,
+  headheight=15pt
+]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{enumerate}
+
+% ==================== 数学与定理环境 ====================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+
+% ==================== 色彩方案 (Oxford Navy & Burgundy) ====================
+\definecolor{oupnavy}{RGB}{20, 48, 86}
+\definecolor{oupburgundy}{RGB}{136, 34, 51}
+\definecolor{oupslate}{RGB}{72, 86, 106}
+\definecolor{oupbg}{RGB}{246, 248, 252}
+\definecolor{oupborder}{RGB}{198, 210, 226}
+
+% ==================== 超链接与多级中文书签 ====================
+\usepackage[
+  unicode=true,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  colorlinks=true,
+  linkcolor=oupnavy,
+  citecolor=oupburgundy,
+  urlcolor=oupnavy,
+  pdftitle={证明论导论：正规化、切消与一致性证明（第7-9章、附录与参考文献）},
+  pdfauthor={Paolo Mancosu, Sergio Galvan, Richard Zach（中译本）}
+]{hyperref}
+\usepackage{bookmark}
+
+% ==================== 中文标题与目录本地化 ====================
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\chaptername}{第}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\proofname}{\textbf{证明}}
+
+% 章节编号与样式
+\newif\ifisappendix\isappendixfalse
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{18\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      \large\sffamily\bfseries\color{oupburgundy}
+      \ifisappendix
+        附录\,\thechapter
+      \else
+        第\,\thechapter\,章
+      \fi
+      \par\nobreak
+      \vskip 6\p@
+    \fi
+    \interlinepenalty\@M
+    \huge\sffamily\bfseries\color{oupnavy} #1\par\nobreak
+    \vskip 8\p@
+    {\color{oupnavy}\hrule height 1.2pt}
+    \vskip 24\p@
+  }}
+\renewcommand{\@makeschapterhead}[1]{%
+  \vspace*{18\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \interlinepenalty\@M
+    \huge\sffamily\bfseries\color{oupnavy} #1\par\nobreak
+    \vskip 8\p@
+    {\color{oupnavy}\hrule height 1.2pt}
+    \vskip 24\p@
+  }}
+\makeatother
+
+% 页眉页脚
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\sffamily\color{oupslate}\thepage\quad\nouppercase{\leftmark}}
+\fancyhead[RO]{\small\sffamily\color{oupslate}\nouppercase{\rightmark}\quad\thepage}
+\fancyfoot[C]{\small\color{oupslate}证明论导论：正规化、切消与一致性证明}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{oupslate}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% ==================== 定理、定义、命题、示例与习题环境 ====================
+\newtheoremstyle{oupthm}
+  {8pt}{8pt}{\normalfont}{}{\sffamily\bfseries\color{oupnavy}}{.}{0.6em}{}
+\newtheoremstyle{oupdef}
+  {8pt}{8pt}{\normalfont}{}{\sffamily\bfseries\color{oupburgundy}}{.}{0.6em}{}
+\newtheoremstyle{oupprob}
+  {6pt}{6pt}{\normalfont}{}{\sffamily\bfseries\color{oupslate}}{.}{0.6em}{}
+
+\theoremstyle{oupthm}
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+
+\theoremstyle{oupdef}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{example}[theorem]{例}
+\newtheorem{remark}[theorem]{注}
+
+\theoremstyle{oupprob}
+\newtheorem{problem}[theorem]{习题}
+
+% 保持与原书一致的编号（允许手动指定原书编号）
+\newenvironment{bookthm}[2]{%
+  \par\medskip\noindent{\sffamily\bfseries\color{oupnavy}#1\ #2.}\hspace{0.5em}\ignorespaces
+}{\par\medskip}
+
+\newenvironment{bookdef}[2]{%
+  \par\medskip\noindent{\sffamily\bfseries\color{oupburgundy}#1\ #2.}\hspace{0.5em}\ignorespaces
+}{\par\medskip}
+
+\newenvironment{bookprob}[1]{%
+  \par\smallskip\noindent{\sffamily\bfseries\color{oupslate}习题\ #1.}\hspace{0.5em}\ignorespaces
+}{\par\smallskip}
+
+% ==================== 纯 LaTeX 证明树宏 (兼容 LuaLaTeX，无额外依赖) ====================
+% 单实线推理规则: \infer[规则标签]{结论}{前提（多个前提用 & 分隔）}
+\newcommand{\infer}[3][]{%
+  \begin{array}[b]{@{}c@{}}
+    \begin{array}[b]{@{}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{}}#3\end{array} \\[2pt]
+    \hline
+    \rule{0pt}{2.4ex}#2
+  \end{array}%
+  \ifx\relax#1\relax\else\raisebox{0.55ex}{\,\mbox{\scriptsize\ensuremath{#1}}}\fi
+}
+
+% 双实线推理规则（多次结构规则 W, I, C）: \dinfer[标签]{结论}{前提}
+\newcommand{\dinfer}[3][]{%
+  \begin{array}[b]{@{}c@{}}
+    \begin{array}[b]{@{}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{}}#3\end{array} \\[2pt]
+    \hline\hline
+    \rule{0pt}{2.4ex}#2
+  \end{array}%
+  \ifx\relax#1\relax\else\raisebox{0.55ex}{\,\mbox{\scriptsize\ensuremath{#1}}}\fi
+}
+
+% 虚线推理规则（边界推理 / boundary inference）: \dashinfer[标签]{结论}{前提}
+\newcommand{\dashinfer}[3][]{%
+  \begin{array}[b]{@{}c@{}}
+    \begin{array}[b]{@{}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{}}#3\end{array} \\[-1pt]
+    \multicolumn{1}{@{}c@{}}{\leaders\hbox{\rule{2.5pt}{0.45pt}\hspace{1.8pt}}\hfill\mbox{}} \\[-1pt]
+    \rule{0pt}{2.4ex}#2
+  \end{array}%
+  \ifx\relax#1\relax\else\raisebox{0.55ex}{\,\mbox{\scriptsize\ensuremath{#1}}}\fi
+}
+
+% 竖向省略推导（带证明名标签）: \vproof{\pi_1}{矢列}
+\newcommand{\vproof}[2]{%
+  \begin{array}[b]{@{}c@{}}
+    #1 \\[-2pt]
+    \vdots \\[1pt]
+    #2
+  \end{array}%
+}
+
+% 无前提公理/初始矢列
+\newcommand{\axinfer}[2][]{%
+  \begin{array}[b]{@{}c@{}}
+    \hline
+    \rule{0pt}{2.3ex}#2
+  \end{array}%
+  \ifx\relax#1\relax\else\raisebox{0.55ex}{\,\mbox{\scriptsize\ensuremath{#1}}}\fi
+}
+
+\newcommand{\fitproof}[1]{%
+  \begin{center}
+  \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{$\displaystyle #1$}
+  \end{center}
+}
+
+% 实线框与虚线框（用于第 7 章隐式/显式公式束）
+\newcommand{\sboxf}[1]{\fbox{\ensuremath{#1}}}
+\newcommand{\dboxf}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{1.5pt}%
+  \fcolorbox{oupslate}{oupbg}{\ensuremath{#1}}%
+  \endgroup
+}
+
+% ==================== 证明论与序数论常用数学符号 ====================
+\newcommand{\seq}{\Rightarrow}
+\newcommand{\LK}{\mathbf{LK}}
+\newcommand{\LJ}{\mathbf{LJ}}
+\newcommand{\PA}{\mathbf{PA}}
+\newcommand{\PAe}{\mathbf{PA}^*}
+\newcommand{\Q}{\mathbf{Q}}
+\newcommand{\CJ}{\mathrm{CJ}}
+\newcommand{\CUT}{\mathrm{CUT}}
+\newcommand{\WL}{\mathrm{WL}}
+\newcommand{\WR}{\mathrm{WR}}
+\newcommand{\CL}{\mathrm{CL}}
+\newcommand{\CR}{\mathrm{CR}}
+\newcommand{\IL}{\mathrm{IL}}
+\newcommand{\IR}{\mathrm{IR}}
+\newcommand{\AX}{\mathrm{AX}}
+\newcommand{\num}[1]{\overline{#1}}
+\newcommand{\val}[1]{\mathrm{val}(#1)}
+\newcommand{\gr}[1]{\mathrm{gr}(#1)}
+\newcommand{\lv}[1]{\mathrm{lv}(#1)}
+\newcommand{\ord}[1]{\mathrm{o}(#1)}
+
+% 粗体序数记号（第 8、9 章）
+\newcommand{\ozero}{\boldsymbol{0}}
+\newcommand{\oone}{\boldsymbol{1}}
+\newcommand{\otwo}{\boldsymbol{2}}
+\newcommand{\othree}{\boldsymbol{3}}
+\newcommand{\ow}{\boldsymbol{\omega}}
+\newcommand{\on}[1]{\boldsymbol{#1}}
+\newcommand{\nsum}{\mathbin{\#}}
+\newcommand{\olt}{\mathbin{\prec}}
+\newcommand{\oleq}{\mathbin{\preceq}}
+\newcommand{\ogt}{\mathbin{\succ}}
+\newcommand{\ogeq}{\mathbin{\succeq}}
+\newcommand{\Tset}{\mathbb{T}}
+
+% 段落间距与行距
+\linespread{1.22}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\allowdisplaybreaks
+
+\begin{document}
+
+% ==================== 封面 ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.5cm}
+{\color{oupburgundy}\sffamily\large 牛津大学出版社经典逻辑学教材中文译本\par}
+\vspace{0.8cm}
+{\color{oupnavy}\rule{\textwidth}{1.8pt}\par}
+\vspace{0.9cm}
+{\Huge\sffamily\bfseries\color{oupnavy} 证明论导论\par}
+\vspace{0.45cm}
+{\Large\sffamily\color{oupslate} 正规化、切消与一致性证明\par}
+\vspace{0.6cm}
+{\large\itshape An Introduction to Proof Theory:\\
+Normalization, Cut-Elimination, and Consistency Proofs\par}
+\vspace{0.9cm}
+{\color{oupnavy}\rule{\textwidth}{1.8pt}\par}
+\vspace{1.2cm}
+{\large\sffamily 原著：Paolo Mancosu,\quad Sergio Galvan,\quad Richard Zach\par}
+\vspace{0.4cm}
+{\normalsize Oxford University Press, 2021\par}
+\vspace{1.6cm}
+\begin{center}
+\fcolorbox{oupborder}{oupbg}{%
+\begin{minipage}{0.82\textwidth}
+\vspace{0.4cm}
+\centering
+{\sffamily\bfseries\color{oupnavy} 本卷内容范围}\\[0.5em]
+\begin{tabular}{ll}
+第 7 章 & 算术的一致性（The consistency of arithmetic）\\
+第 8 章 & 序数记号与归纳法（Ordinal notations and induction）\\
+第 9 章 & 算术的一致性（续）（The consistency of arithmetic, continued）\\
+附录 A--G & 希腊字母表、集合论记号、公理演算、自然演绎、矢列演算与切消提纲\\
+参考文献 & 完整学术参考文献目录
+\end{tabular}
+\vspace{0.4cm}
+\end{minipage}%
+}
+\end{center}
+\vfill
+{\small\color{oupslate} 使用 LuaLaTeX 排版 \quad|\quad 含完整多级中文书签与原书示意图\par}
+\end{titlepage}
+
+% ==================== 目录 ====================
+\frontmatter
+\pdfbookmark[0]{目录}{toc}
+\tableofcontents
+\clearpage
+
+% ==================== 正文：第 7、8、9 章 ====================
+\mainmatter
+\setcounter{chapter}{6}
+\include{ch07}
+\include{ch08}
+\include{ch09}
+
+% ==================== 附录 A--G ====================
+\appendix
+\isappendixtrue
+\include{appA_C}
+\include{appD}
+\include{appE_G}
+
+% ==================== 参考文献 ====================
+\backmatter
+\include{bib}
+
+\end{document}
